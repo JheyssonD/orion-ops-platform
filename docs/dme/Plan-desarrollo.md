@@ -5,159 +5,116 @@ Este documento es la especificación técnica definitiva para la ejecución del 
 ---
 
 ## 🧱 Incremento 00: Bootstrap Funcional (Infraestructura Base)
-**Objetivo**: Establecer los cimientos transversales del sistema.
-
-### 🔹 Detalles Técnicos:
-*   **Solution Setup**: Consolidación de `services/` en `Orion.sln` con proyectos `Domain`, `Infrastructure`, `Api`, `Tests`.
-*   **Result Pattern**: Implementar `Orion.Domain.Common.Result<T>` para evitar el uso de excepciones en el flujo normal.
+**Objetivo**: Sistema base ejecutable con estándares de comunicación y logging.
+*   **Solution Setup**: Proyectos `Domain`, `Infrastructure`, `Api`, `Tests` (Cap 02).
+*   **Result Pattern**: Implementar `Result<T>` en `Domain.Common`.
+*   **MediatR**: Configurar Pipeline base y registro de Handlers.
 *   **Observabilidad**: 
-    *   Middleware en `Api` para inyectar `X-Correlation-Id`.
-    *   Configuración de Serilog con `LogContext.PushProperty("CorrelationId", ...)`.
-*   **Gobernanza**: `ArchitectureTests.cs` usando `NetArchTest` para validar las fronteras del DME.
-
-**Validación**: `GET /health` devuelve un JSON con `Status: Healthy` y el header `X-Correlation-Id`.
+    *   Middleware de `CorrelationId` (inyectar en Header y LogContext).
+    *   Serilog configurado con salida estructurada.
+*   **Gobernanza**: `ArchitectureTests.cs` (NetArchTest) validando pureza del Dominio.
 
 ---
 
-## 🔐 Incremento 01: Autenticación + Usuarios (Identidad)
-**Objetivo**: Identidad multi-tenant funcional.
-
-### 🔹 Detalles Técnicos:
-*   **Dominio**: Entidad `User` con `PasswordHash`, `Email` y `TenantId` (vinculante).
+## 🔐 Incremento 01: Identidad y RBAC (Autenticación + Permisos)
+**Objetivo**: Identidad operativa y control de acceso.
+*   **Dominio**: Entidad `User` con `TenantId`, `Email` y `PasswordHash`.
+*   **RBAC**: Modelo de Roles y Permisos granulares (ej. `orders:start`).
 *   **Seguridad**: 
-    *   `IdentityService` en `Infrastructure` usando BCrypt.Net.
-    *   Generador JWT con claims: `sub`, `email`, `tenant_id`, `role`.
+    *   BCrypt para hashing de passwords.
+    *   JWT HS256 con claims: `tenant_id`, `permissions`, `sub`.
 *   **Endpoints**: `POST /auth/login` y `POST /auth/register`.
-
-**Validación**: Test que registra un usuario y verifica que el JWT retornado contiene el `tenant_id` correcto.
 
 ---
 
 ## 🏢 Incremento 02: Tenancy + Seguridad Base
-**Objetivo**: Aislamiento forzado por diseño.
-
-### 🔹 Detalles Técnicos:
-*   **Infrastructure**: 
-    *   `ITenantProvider` inyectado en el `DbContext`.
-    *   `OnModelCreating` configura `HasQueryFilter` automáticamente para toda entidad que herede de `BaseEntity`.
-*   **BaseEntity**: Propiedades `TenantId`, `CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`.
-
-**Validación**: Crear datos con Tenant A, autenticar como Tenant B, y verificar que `dbContext.Set<T>().ToList()` devuelve cero registros.
+**Objetivo**: Aislamiento real de datos a nivel framework.
+*   **Persistence**: `Global Query Filter` en EF Core filtrando por `TenantId`.
+*   **Context**: `ITenantProvider` real extrayendo datos del JWT Claims.
+*   **BaseEntity**: Propiedades de auditoría automática (`TenantId`, `CreatedAt`).
 
 ---
 
 ## 📦 Incremento 03: Catálogos Base (Data Maestra)
-**Objetivo**: Entidades de configuración para el MES.
-
-### 🔹 Detalles Técnicos:
-*   **Features (VSA)**: Implementar Slices para `WorkCenters`, `Machines`, `Products`, `Operations`.
-*   **Seed**: Mecanismo de `IDataSeeder` para poblar datos maestros iniciales por tenant.
-
-**Validación**: CRUD completo funcional para `Machines` validando que no se pueden crear máquinas sin un `WorkCenter` asociado.
+**Objetivo**: Establecer la data maestra del MES.
+*   **Entidades**: `WorkCenters`, `Machines`, `Products`, `Operations`, `Shifts`.
+*   **Reglas**: 
+    *   Mecanismo de **Soft Delete** (`IsActive`).
+    *   `IDataSeeder` para carga inicial por Tenant.
+*   **VSA**: CRUDs básicos con filtrado multi-tenant obligatorio.
 
 ---
 
 ## ⚙️ Incremento 04: Configuración de Órdenes (Routing)
-**Objetivo**: El "Cómo" de la fabricación.
-
-### 🔹 Detalles Técnicos:
-*   **Dominio**: 
-    *   `Process`: Agregado raíz.
-    *   `ProcessVersion`: Versionado semántico. Al cambiar el routing, se crea una nueva versión (Inmutable).
-    *   `ProcessStep`: Value Object que define secuencia y tiempos estándar.
-
-**Validación**: Crear un proceso con 3 pasos y verificar que el sistema valida la secuencia correlativa.
+**Objetivo**: Definir el proceso de fabricación.
+*   **Entidades**: `Process`, `ProcessStep`, `ProcessVersion`.
+*   **Versioning**: Modelo "Append-only" (Inmutable) para trazabilidad histórica.
+*   **Validación**: Validación de DAG (grafo acíclico dirigido) para la secuencia de pasos.
 
 ---
 
 ## 📑 Incremento 05: Creación de Órdenes (Core MES)
-**Objetivo**: Lanzamiento de producción.
-
-### 🔹 Detalles Técnicos:
-*   **Comando**: `CreateOrderCommand` (Api Feature).
-*   **Lógica**: 
-    *   Carga del `ProcessVersion` activo.
-    *   Generación de lista de `OrderOperations`.
-    *   Inserción atómica (Order + Outbox Event `OrderCreated`).
-
-**Validación**: Verificar que tras crear la orden, la tabla `OrderOperations` tiene el número correcto de pasos.
+**Objetivo**: Inicio del flujo productivo.
+*   **Comando**: `CreateOrderCommand`.
+*   **Lógica**: Generación automática de `OrderOperations` basada en la ruta del proceso.
+*   **Atomicidad**: Persistencia de Estado + Outbox Event `OrderCreated`.
 
 ---
 
 ## 🚀 Incremento 06: Ejecución de Orden (FSM)
-**Objetivo**: Registro de piso de planta.
-
-### 🔹 Detalles Técnicos:
-*   **Aggregate Root `Order`**:
-    *   Método `StartOperation(operationId)` con guardias: ¿La anterior terminó? ¿Ya está iniciada?
-    *   Método `CompleteOperation(operationId, goodQty, scrapQty)`.
-*   **Events**: `OperationStarted`, `OperationCompleted`.
-
-**Validación**: Intentar iniciar la Operación 2 sin terminar la 1 y verificar que el dominio arroja un `Result.Failure`.
+**Objetivo**: Ejecución real industrial en planta.
+*   **Operaciones**: `StartOperation`, `CompleteOperation`, `FailOperation`.
+*   **Dominio**: 
+    *   Máquina de Estados (FSM) protegida en el Agregado.
+    *   **Asignación**: Registro obligatorio de `MachineId` y `UserId` en la ejecución.
+*   **Eventos**: Emisión de eventos de ejecución para analítica.
 
 ---
 
-## 💓 Incremento 07: Background Processing (Outbox)
-**Objetivo**: Desacoplamiento confiable.
-
-### 🔹 Detalles Técnicos:
-*   **Worker**: `OutboxProcessor` usando `BackgroundService`.
-*   **Transacción**: `SELECT FOR UPDATE` (o equivalente SQL) para evitar race conditions en el worker.
-*   **Dispatcher**: Invocar `IMediator.Publish(event)` para cada evento del Outbox.
-
-**Validación**: Simular caída del worker, crear eventos, reiniciar worker y verificar procesamiento automático.
+## 💓 Incremento 07: Background Processing (Outbox Worker)
+**Objetivo**: Sistema vivo y resiliente.
+*   **Worker**: `OutboxProcessor` (BackgroundService) con polling de 1s.
+*   **Resiliencia**: Lógica de **Retry** con contador y marca de `ProcessedDate`.
+*   **Dispatch**: Publicación interna vía MediatR.
 
 ---
 
 ## 📊 Incremento 08: Proyecciones (Read Model)
-**Objetivo**: Dashboards de alta performance.
-
-### 🔹 Detalles Técnicos:
-*   **Proyecciones**: Handlers que escuchan `OrderCreated`, `OperationStarted` y actualizan tablas planas `OrdersDashboard` y `EquipmentStatus`.
-*   **SQL**: Uso de UPSERTs para mantener las proyecciones actualizadas.
-
-**Validación**: Comparar el estado del Aggregate en el Write Model con el registro en la tabla de Proyección.
+**Objetivo**: Dashboards operativos rápidos.
+*   **Read Models**: Tablas planas para Dashboard, Estado de Máquinas y Operaciones.
+*   **Persistencia**: Uso de **SQL UPSERT** para garantizar consistencia eventual rápida.
 
 ---
 
 ## 📈 Incremento 09: OEE Básico
-**Objetivo**: Analítica industrial (Cap 06).
-
-### 🔹 Detalles Técnicos:
-*   **OeeCalculator**: Servicio de dominio que calcula `Disponibilidad = TiempoProd / TiempoTotal`.
-*   **Bucketing**: Handler que actualiza la tabla `OeeSnapshots` cada vez que una operación cambia de estado.
-
-**Validación**: Ejecutar un ciclo completo de una orden y verificar que el % de OEE calculado coincide con el modelo matemático.
+**Objetivo**: Generar valor industrial real.
+*   **Math**: Motor de cálculo puro (A x P x Q).
+*   **Snapshots**: Guardado de histórico de OEE por hora.
 
 ---
 
-## 📡 Incremento 10: Auditoría y Trazabilidad
-**Objetivo**: Compliance total.
-
-### 🔹 Detalles Técnicos:
-*   **AuditLog**: Interceptor de EF Core que guarda cambios granulares (OldValue, NewValue) por campo.
-*   **Event Envelope**: Incluir `CausationId` (ID del comando) en cada evento.
-
-**Validación**: Consultar el rastro de una orden y reconstruir quién la inició y cuándo.
+## 📡 Incremento 10: Eventos + Auditoría (Trazabilidad)
+**Objetivo**: Compliance y auditoría total.
+*   **AuditLog**: Registro de cambios granulares en entidades.
+*   **Envelope**: `CorrelationId` + `CausationId` en todos los eventos.
 
 ---
 
-## 🔐 Incremento 11: Hardening (Resiliencia)
-**Objetivo**: Blindaje contra el caos.
-
-### 🔹 Detalles Técnicos:
-*   **Idempotencia**: Middleware que verifica la tabla `IdempotencyKeys` usando el `clientKey`.
-*   **Polly**: Implementar políticas de reintento simple para la base de datos.
-
-**Validación**: Enviar el mismo comando de "Start Order" dos veces y verificar que el segundo retorna el mismo `Result` sin duplicar la orden.
+## 🔐 Incremento 11: Hardening (Resiliencia Low-Cost)
+**Objetivo**: Blindaje contra fallos de red y duplicados.
+*   **Idempotencia**: Verificación de `clientKey` en tabla `IdempotencyKeys`.
+*   **Timeouts**: Configuración de límites de tiempo en DB y API.
+*   **Polly**: Reintentos simples en la capa de persistencia.
 
 ---
 
 ## 📊 Incremento 12: Observabilidad Operativa
-**Objetivo**: Telemetría de producción.
+**Objetivo**: Trazabilidad completa en producción.
+*   **Logging**: Serilog enriquecido con contexto de Negocio (Order, Tenant, Machine).
 
-### 🔹 Detalles Técnicos:
-*   **Logs**: Enriquecimiento con `MachineId` y `OperationId`.
-*   **Métricas**: Contadores simples de órdenes completadas / fallidas expuestos vía logs estructurados.
+---
 
-**Validación**: Localizar en los logs el flujo completo de una orden específica usando su `CorrelationId`.
+## 🔔 Incremento 13: Servicio de Notificaciones (Alertas)
+**Objetivo**: Notificación de GAPs y fallos al usuario.
+*   **Alertas**: Handler que genera notificaciones tras eventos críticos.
+*   **Smart Polling**: Frontend consultando notificaciones no leídas.

@@ -29,10 +29,10 @@ ORION elimina este problema modelando la realidad como **eventos inmutables con 
 
 Mediante un modelo:
 
-* **Event-Driven First**
-* **CQRS con separación física**
-* **Outbox Pattern obligatorio**
-* **Procesamiento asíncrono para analítica**
+*   **Event-Driven First**
+*   **CQRS (Separación Lógica en Phase 1, preparada para Física en Phase 3)**
+*   **Outbox Pattern obligatorio**
+*   **Procesamiento asíncrono para analítica**
 
 > ⚠️ El incumplimiento de estos principios invalida el sistema para uso industrial.
 
