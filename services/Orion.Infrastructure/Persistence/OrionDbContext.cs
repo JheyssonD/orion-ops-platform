@@ -40,6 +40,8 @@ public class OrionDbContext : DbContext
     public DbSet<OrderOperation> OrderOperations => Set<OrderOperation>();
     public DbSet<DefectCode> DefectCodes => Set<DefectCode>();
     public DbSet<ScrapReport> ScrapReports => Set<ScrapReport>();
+    public DbSet<DowntimeReason> DowntimeReasons => Set<DowntimeReason>();
+    public DbSet<DowntimeEvent> DowntimeEvents => Set<DowntimeEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

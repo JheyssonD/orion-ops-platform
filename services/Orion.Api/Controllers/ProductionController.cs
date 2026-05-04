@@ -40,4 +40,18 @@ public class ProductionController : ControllerBase
         var result = await _sender.Send(command);
         return result.IsSuccess ? NoContent() : BadRequest(result.Error);
     }
+
+    [HttpPost("downtime/start")]
+    public async Task<IActionResult> StartDowntime([FromBody] StartDowntimeCommand command)
+    {
+        var result = await _sender.Send(command);
+        return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+    }
+
+    [HttpPost("downtime/{id}/end")]
+    public async Task<IActionResult> EndDowntime(Guid id)
+    {
+        var result = await _sender.Send(new EndDowntimeCommand(id));
+        return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+    }
 }
