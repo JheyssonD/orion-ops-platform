@@ -49,12 +49,19 @@ public class Machine : BaseEntity
 
 public class Shift : BaseEntity
 {
-    private Shift(Guid id, Guid tenantId, string name, TimeSpan startTime, TimeSpan endTime) 
+    private Shift(
+        Guid id, 
+        Guid tenantId, 
+        string name, 
+        TimeSpan startTime, 
+        TimeSpan endTime,
+        bool mon, bool tue, bool wed, bool thu, bool fri, bool sat, bool sun) 
         : base(id, tenantId)
     {
         Name = name;
         StartTime = startTime;
         EndTime = endTime;
+        Monday = mon; Tuesday = tue; Wednesday = wed; Thursday = thu; Friday = fri; Saturday = sat; Sunday = sun;
     }
 
     private Shift() { }
@@ -62,9 +69,21 @@ public class Shift : BaseEntity
     public string Name { get; private set; } = null!;
     public TimeSpan StartTime { get; private set; }
     public TimeSpan EndTime { get; private set; }
+    public bool Monday { get; private set; }
+    public bool Tuesday { get; private set; }
+    public bool Wednesday { get; private set; }
+    public bool Thursday { get; private set; }
+    public bool Friday { get; private set; }
+    public bool Saturday { get; private set; }
+    public bool Sunday { get; private set; }
 
-    public static Shift Create(Guid tenantId, string name, TimeSpan startTime, TimeSpan endTime)
+    public static Shift Create(
+        Guid tenantId, 
+        string name, 
+        TimeSpan startTime, 
+        TimeSpan endTime,
+        bool mon = true, bool tue = true, bool wed = true, bool thu = true, bool fri = true, bool sat = false, bool sun = false)
     {
-        return new Shift(Guid.NewGuid(), tenantId, name, startTime, endTime);
+        return new Shift(Guid.NewGuid(), tenantId, name, startTime, endTime, mon, tue, wed, thu, fri, sat, sun);
     }
 }
