@@ -24,4 +24,18 @@ public class ProductionController : ControllerBase
         var result = await _sender.Send(command);
         return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
     }
+
+    [HttpPost("orders/{orderId}/operations/{operationId}/start")]
+    public async Task<IActionResult> StartOperation(Guid orderId, Guid operationId)
+    {
+        var result = await _sender.Send(new StartOperationCommand(orderId, operationId));
+        return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+    }
+
+    [HttpPost("orders/{orderId}/operations/{operationId}/complete")]
+    public async Task<IActionResult> CompleteOperation(Guid orderId, Guid operationId)
+    {
+        var result = await _sender.Send(new CompleteOperationCommand(orderId, operationId));
+        return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+    }
 }

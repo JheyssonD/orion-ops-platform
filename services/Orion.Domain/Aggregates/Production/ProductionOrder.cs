@@ -83,6 +83,40 @@ public class ProductionOrder : AggregateRoot
         
         State = OrderState.Released;
     }
+
+    public void StartOperation(Guid operationId)
+    {
+        var op = _operations.FirstOrDefault(o => o.Id == operationId);
+        if (op is null) throw new ArgumentException("Operation not found.");
+
+        // Check sequence
+        var previousOps = _operations.Where(o => o.Sequence < op.Sequence);
+        if (previousOps.Any(o => o.Status != OperationStatus.Completed && o.Status != OperationStatus.Skipped))
+        {
+            throw new InvalidOperationException("Cannot start operation. Previous operations are not completed.");
+        }
+
+        op.Start();
+
+        if (State == OrderState.Released)
+        {
+            State = OrderState.InProgress;
+        }
+    }
+
+    public void CompleteOperation(Guid operationId)
+    {
+        var op = _operations.FirstOrDefault(o => o.Id == operationId);
+        if (op is null) throw new ArgumentException("Operation not found.");
+
+        op.Complete();
+
+        // If last operation, complete order
+        if (_operations.All(o => o.Status == OperationStatus.Completed || o.Status == OperationStatus.Skipped))
+        {
+            State = OrderState.Completed;
+        }
+    }
 }
 
 public class OrderOperation : BaseEntity
@@ -113,6 +147,8 @@ public class OrderOperation : BaseEntity
     public Guid WorkCenterId { get; private set; }
     public double StandardTime { get; private set; }
     public OperationStatus Status { get; private set; }
+    public DateTime? ActualStartTime { get; private set; }
+    public DateTime? ActualEndTime { get; private set; }
 
     public static OrderOperation Create(
         Guid tenantId, 
@@ -123,6 +159,20 @@ public class OrderOperation : BaseEntity
         double standardTime)
     {
         return new OrderOperation(Guid.NewGuid(), tenantId, productionOrderId, sequence, operationId, workCenterId, standardTime);
+    }
+
+    public void Start()
+    {
+        if (Status != OperationStatus.Pending) throw new InvalidOperationException("Operation already started or completed.");
+        Status = OperationStatus.InProgress;
+        ActualStartTime = DateTime.UtcNow;
+    }
+
+    public void Complete()
+    {
+        if (Status != OperationStatus.InProgress) throw new InvalidOperationException("Operation must be in progress to complete.");
+        Status = OperationStatus.Completed;
+        ActualEndTime = DateTime.UtcNow;
     }
 }
 
