@@ -36,6 +36,9 @@ public abstract class BaseEntity : Entity, ITenantEntity
     public string? CreatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
+    
+    // Optimistic Concurrency Control
+    public byte[] RowVersion { get; protected set; } = Array.Empty<byte>();
 }
 
 public abstract class AggregateRoot : BaseEntity

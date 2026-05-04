@@ -1,11 +1,13 @@
-using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Catalogs;
 using Orion.Domain.Aggregates.Production;
 using Orion.Domain.Aggregates.Routing;
 using Orion.Domain.Aggregates.Users;
 using Orion.Domain.Common;
+using Orion.Infrastructure.Persistence.Idempotency;
+using Orion.Infrastructure.Persistence.Outbox;
 using System.Linq.Expressions;
 
 namespace Orion.Infrastructure.Persistence;
@@ -13,36 +15,16 @@ namespace Orion.Infrastructure.Persistence;
 public class OrionDbContext : DbContext
 {
     protected ITenantProvider TenantProvider { get; }
-    private readonly IMediator _mediator;
+    private readonly IClock _clock;
 
     public OrionDbContext(
         DbContextOptions<OrionDbContext> options, 
-        ITenantProvider tenantProvider, 
-        IMediator mediator)
+        ITenantProvider tenantProvider,
+        IClock clock)
         : base(options)
     {
         TenantProvider = tenantProvider;
-        _mediator = mediator;
-    }
-
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        var domainEntities = ChangeTracker.Entries<AggregateRoot>()
-            .Select(x => x.Entity)
-            .Where(x => x.DomainEvents.Any())
-            .ToList();
-
-        foreach (var entity in domainEntities)
-        {
-            var events = entity.DomainEvents.ToList();
-            entity.ClearDomainEvents();
-            foreach (var domainEvent in events)
-            {
-                await _mediator.Publish(domainEvent, cancellationToken);
-            }
-        }
-
-        return await base.SaveChangesAsync(cancellationToken);
+        _clock = clock;
     }
 
     public DbSet<User> Users => Set<User>();
@@ -70,6 +52,54 @@ public class OrionDbContext : DbContext
     public DbSet<DowntimeEvent> DowntimeEvents => Set<DowntimeEvent>();
     public DbSet<Alert> Alerts => Set<Alert>();
 
+    // Infrastructure
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        // 1. Convert Domain Events to Outbox Messages
+        var domainEntities = ChangeTracker.Entries<AggregateRoot>()
+            .Select(x => x.Entity)
+            .Where(x => x.DomainEvents.Any())
+            .ToList();
+
+        foreach (var entity in domainEntities)
+        {
+            var events = entity.DomainEvents.ToList();
+            entity.ClearDomainEvents();
+            
+            foreach (var domainEvent in events)
+            {
+                var outboxMessage = new OutboxMessage
+                {
+                    Id = Guid.NewGuid(),
+                    Type = domainEvent.GetType().Name,
+                    Content = JsonConvert.SerializeObject(domainEvent, new JsonSerializerSettings
+                    {
+                        TypeNameHandling = TypeNameHandling.All
+                    }),
+                    CreatedAtUtc = _clock.UtcNow
+                };
+                await OutboxMessages.AddAsync(outboxMessage, cancellationToken);
+            }
+        }
+
+        // 2. Multi-tenancy and Auditing
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                if (entry.Entity.TenantId == Guid.Empty)
+                {
+                    // TenantId is usually set in constructor, but can be enforced here
+                }
+            }
+        }
+
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -81,13 +111,11 @@ public class OrionDbContext : DbContext
             {
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
                 
-                // e.TenantId == _tenantProvider.TenantId
                 var tenantProperty = Expression.Property(parameter, nameof(ITenantEntity.TenantId));
                 var tenantProvider = Expression.Property(Expression.Constant(this), nameof(TenantProvider));
                 var tenantIdValue = Expression.Property(tenantProvider, nameof(ITenantProvider.TenantId));
                 var tenantFilter = Expression.Equal(tenantProperty, tenantIdValue);
 
-                // && e.IsActive == true
                 var isActiveProperty = Expression.Property(parameter, nameof(BaseEntity.IsActive));
                 var isActiveConstant = Expression.Constant(true);
                 var isActiveFilter = Expression.Equal(isActiveProperty, isActiveConstant);
@@ -97,9 +125,19 @@ public class OrionDbContext : DbContext
 
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
             }
+
+            // Configure RowVersion for Concurrency
+            if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
+            {
+                modelBuilder.Entity(entityType.ClrType)
+                    .Property(nameof(BaseEntity.RowVersion))
+                    .IsRowVersion();
+            }
         }
 
-        // Additional configurations (indexes, etc.)
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        
+        // Idempotency Key
+        modelBuilder.Entity<IdempotencyKey>().HasKey(k => new { k.Key, k.TenantId });
     }
 }

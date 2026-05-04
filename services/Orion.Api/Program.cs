@@ -5,7 +5,9 @@ using Orion.Api.Middleware;
 using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Users;
 using Orion.Infrastructure.Persistence;
+using Orion.Infrastructure.Persistence.Outbox;
 using Orion.Infrastructure.Security;
+using Orion.Infrastructure.Services;
 using Serilog;
 using System.Text;
 
@@ -39,6 +41,7 @@ builder.Services.AddScoped<IJwtProvider, JwtProvider>();
 builder.Services.AddScoped<ITenantProvider, TenantProvider>();
 builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddScoped<Orion.Infrastructure.Services.IShiftService, Orion.Infrastructure.Services.ShiftService>();
+builder.Services.AddScoped<IClock, SystemClock>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => options.TokenValidationParameters = new TokenValidationParameters
@@ -53,7 +56,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!))
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("CanManageCatalogs", p => p.RequireClaim("permissions", "catalogs:manage"));
+    options.AddPolicy("CanExecuteProduction", p => p.RequireClaim("permissions", "production:execute"));
+    options.AddPolicy("CanViewDashboards", p => p.RequireClaim("permissions", "dashboards:view"));
+});
+
+// Infrastructure
+builder.Services.AddHostedService<OutboxProcessor>();
 
 // Add MediatR
 builder.Services.AddMediatR(cfg => 
