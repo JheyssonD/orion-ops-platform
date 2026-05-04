@@ -1,0 +1,37 @@
+2026-05-04 15:46:37.389 -04:00 [WRN] You do not have a valid license key for the Lucky Penny software MediatR. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-05-04 15:46:42.610 -04:00 [WRN] You do not have a valid license key for the Lucky Penny software MediatR. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2026-05-04 15:46:44.564 -04:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2026-05-04 15:46:44.583 -04:00 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+2026-05-04 15:46:44.584 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2026-05-04 15:46:44.585 -04:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+2026-05-04 15:46:44.593 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [MigrationId], [ProductVersion]
+FROM [__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-05-04 15:46:44.601 -04:00 [INF] Applying migration '20260504194639_AddAlertsTable'.
+2026-05-04 15:46:44.640 -04:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE [Alerts] (
+    [Id] uniqueidentifier NOT NULL,
+    [Message] nvarchar(max) NOT NULL,
+    [Severity] int NOT NULL,
+    [MachineId] uniqueidentifier NOT NULL,
+    [ProductionOrderId] uniqueidentifier NULL,
+    [Timestamp] datetime2 NOT NULL,
+    [IsAcknowledged] bit NOT NULL,
+    [AcknowledgedAt] datetime2 NULL,
+    [AcknowledgedBy] nvarchar(max) NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NULL,
+    [UpdatedAt] datetime2 NULL,
+    [UpdatedBy] nvarchar(max) NULL,
+    CONSTRAINT [PK_Alerts] PRIMARY KEY ([Id])
+);
+2026-05-04 15:46:44.641 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260504194639_AddAlertsTable', N'8.0.0');

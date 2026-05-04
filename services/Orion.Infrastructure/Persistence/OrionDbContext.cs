@@ -1,3 +1,4 @@
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Catalogs;
@@ -12,11 +13,36 @@ namespace Orion.Infrastructure.Persistence;
 public class OrionDbContext : DbContext
 {
     protected ITenantProvider TenantProvider { get; }
+    private readonly IMediator _mediator;
 
-    public OrionDbContext(DbContextOptions<OrionDbContext> options, ITenantProvider tenantProvider)
+    public OrionDbContext(
+        DbContextOptions<OrionDbContext> options, 
+        ITenantProvider tenantProvider, 
+        IMediator mediator)
         : base(options)
     {
         TenantProvider = tenantProvider;
+        _mediator = mediator;
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var domainEntities = ChangeTracker.Entries<AggregateRoot>()
+            .Select(x => x.Entity)
+            .Where(x => x.DomainEvents.Any())
+            .ToList();
+
+        foreach (var entity in domainEntities)
+        {
+            var events = entity.DomainEvents.ToList();
+            entity.ClearDomainEvents();
+            foreach (var domainEvent in events)
+            {
+                await _mediator.Publish(domainEvent, cancellationToken);
+            }
+        }
+
+        return await base.SaveChangesAsync(cancellationToken);
     }
 
     public DbSet<User> Users => Set<User>();
@@ -42,6 +68,7 @@ public class OrionDbContext : DbContext
     public DbSet<ScrapReport> ScrapReports => Set<ScrapReport>();
     public DbSet<DowntimeReason> DowntimeReasons => Set<DowntimeReason>();
     public DbSet<DowntimeEvent> DowntimeEvents => Set<DowntimeEvent>();
+    public DbSet<Alert> Alerts => Set<Alert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

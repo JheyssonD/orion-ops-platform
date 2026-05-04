@@ -51,7 +51,9 @@ public class DowntimeEvent : AggregateRoot
 
     public static DowntimeEvent Create(Guid tenantId, Guid machineId, Guid downtimeReasonId)
     {
-        return new DowntimeEvent(Guid.NewGuid(), tenantId, machineId, downtimeReasonId, DateTime.UtcNow);
+        var downtime = new DowntimeEvent(Guid.NewGuid(), tenantId, machineId, downtimeReasonId, DateTime.UtcNow);
+        downtime.AddDomainEvent(new Events.DowntimeStartedEvent(tenantId, machineId, downtimeReasonId));
+        return downtime;
     }
 
     public void End()

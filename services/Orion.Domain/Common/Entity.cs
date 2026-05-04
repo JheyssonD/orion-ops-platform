@@ -1,3 +1,4 @@
+using MediatR;
 using System;
 
 namespace Orion.Domain.Common;
@@ -39,6 +40,22 @@ public abstract class BaseEntity : Entity, ITenantEntity
 
 public abstract class AggregateRoot : BaseEntity
 {
+    private readonly List<IDomainEvent> _domainEvents = new();
+
     protected AggregateRoot(Guid id, Guid tenantId) : base(id, tenantId) { }
     protected AggregateRoot() { }
+
+    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+
+    public void AddDomainEvent(IDomainEvent domainEvent)
+    {
+        _domainEvents.Add(domainEvent);
+    }
+
+    public void ClearDomainEvents()
+    {
+        _domainEvents.Clear();
+    }
 }
+
+public interface IDomainEvent : INotification { }
