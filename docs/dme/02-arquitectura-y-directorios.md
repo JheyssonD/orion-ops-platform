@@ -200,12 +200,6 @@ Para garantizar la integridad total, se define la secuencia única de ejecución
 *   **🔹 Para Qué**: Aislar mensajes problemáticos sin detener el procesamiento del resto del flujo, permitiendo intervención manual.
 *   **🔹 Cómo**: Se configura un "Canal de Letras Muertas" (cola o tabla específica) donde se envían eventos que fallan múltiples reintentos. Un operador puede inspeccionar, corregir y reenviar el mensaje.
 
-*   **🔹 Event Envelope**: Metadata obligatoria (`CorrelationId`, `CausationId`, `TenantId`).
-*   **🔹 Time Model**: Triple marca temporal (`eventTime`, `processedTime`, `computedTime`).
-*   **🔹 Late Arrival**: Ventana de 15 min. Eventos excedidos disparan `Correction Tasks`.
-
-
-
 ---
 
 ## 4. Infraestructura, Resiliencia y Persistencia
