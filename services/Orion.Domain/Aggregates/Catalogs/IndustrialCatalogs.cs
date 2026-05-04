@@ -1,0 +1,70 @@
+using Orion.Domain.Common;
+using System;
+
+namespace Orion.Domain.Aggregates.Catalogs;
+
+public class WorkCenter : BaseEntity
+{
+    private WorkCenter(Guid id, Guid tenantId, string name, string? description) 
+        : base(id, tenantId)
+    {
+        Name = name;
+        Description = description;
+    }
+
+    private WorkCenter() { }
+
+    public string Name { get; private set; } = null!;
+    public string? Description { get; private set; }
+
+    public static WorkCenter Create(Guid tenantId, string name, string? description = null)
+    {
+        return new WorkCenter(Guid.NewGuid(), tenantId, name, description);
+    }
+}
+
+public class Machine : BaseEntity
+{
+    private Machine(Guid id, Guid tenantId, string name, string code, Guid workCenterId) 
+        : base(id, tenantId)
+    {
+        Name = name;
+        Code = code;
+        WorkCenterId = workCenterId;
+    }
+
+    private Machine() { }
+
+    public string Name { get; private set; } = null!;
+    public string Code { get; private set; } = null!;
+    public Guid WorkCenterId { get; private set; }
+    
+    public WorkCenter WorkCenter { get; private set; } = null!;
+
+    public static Machine Create(Guid tenantId, string name, string code, Guid workCenterId)
+    {
+        return new Machine(Guid.NewGuid(), tenantId, name, code, workCenterId);
+    }
+}
+
+public class Shift : BaseEntity
+{
+    private Shift(Guid id, Guid tenantId, string name, TimeSpan startTime, TimeSpan endTime) 
+        : base(id, tenantId)
+    {
+        Name = name;
+        StartTime = startTime;
+        EndTime = endTime;
+    }
+
+    private Shift() { }
+
+    public string Name { get; private set; } = null!;
+    public TimeSpan StartTime { get; private set; }
+    public TimeSpan EndTime { get; private set; }
+
+    public static Shift Create(Guid tenantId, string name, TimeSpan startTime, TimeSpan endTime)
+    {
+        return new Shift(Guid.NewGuid(), tenantId, name, startTime, endTime);
+    }
+}

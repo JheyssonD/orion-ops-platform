@@ -30,6 +30,7 @@ public abstract class BaseEntity : Entity, ITenantEntity
     protected BaseEntity() { }
 
     public Guid TenantId { get; protected set; }
+    public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; protected set; }
     public string? CreatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }

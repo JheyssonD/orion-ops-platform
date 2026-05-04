@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orion.Domain.Abstractions;
+using Orion.Domain.Aggregates.Catalogs;
 using Orion.Domain.Aggregates.Users;
 using Orion.Domain.Common;
 using System.Linq.Expressions;
@@ -19,23 +20,38 @@ public class OrionDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Permission> Permissions => Set<Permission>();
+    
+    // Industrial Catalogs
+    public DbSet<WorkCenter> WorkCenters => Set<WorkCenter>();
+    public DbSet<Machine> Machines => Set<Machine>();
+    public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Operation> Operations => Set<Operation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        // Apply Multi-tenancy Global Query Filter
+        // Apply Multi-tenancy and Soft Delete Global Query Filter
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (typeof(ITenantEntity).IsAssignableFrom(entityType.ClrType))
             {
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
-                var property = Expression.Property(parameter, nameof(ITenantEntity.TenantId));
-                var tenantId = Expression.Property(Expression.Constant(this), nameof(TenantProvider));
-                var tenantIdValue = Expression.Property(tenantId, nameof(ITenantProvider.TenantId));
                 
-                var body = Expression.Equal(property, tenantIdValue);
-                var lambda = Expression.Lambda(body, parameter);
+                // e.TenantId == _tenantProvider.TenantId
+                var tenantProperty = Expression.Property(parameter, nameof(ITenantEntity.TenantId));
+                var tenantProvider = Expression.Property(Expression.Constant(this), nameof(TenantProvider));
+                var tenantIdValue = Expression.Property(tenantProvider, nameof(ITenantProvider.TenantId));
+                var tenantFilter = Expression.Equal(tenantProperty, tenantIdValue);
+
+                // && e.IsActive == true
+                var isActiveProperty = Expression.Property(parameter, nameof(BaseEntity.IsActive));
+                var isActiveConstant = Expression.Constant(true);
+                var isActiveFilter = Expression.Equal(isActiveProperty, isActiveConstant);
+
+                var combinedBody = Expression.AndAlso(tenantFilter, isActiveFilter);
+                var lambda = Expression.Lambda(combinedBody, parameter);
 
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
             }

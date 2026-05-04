@@ -26,6 +26,14 @@ public class User : AggregateRoot
     {
         return new User(Guid.NewGuid(), email, passwordHash, tenantId, roleId);
     }
+
+    public void UpdateRole(Guid roleId)
+    {
+        RoleId = roleId;
+    }
+
+    public void Deactivate() => IsActive = false;
+    public void Activate() => IsActive = true;
 }
 
 // Keeping Role and Permission simple for now as they are shared/tenant-specific?
