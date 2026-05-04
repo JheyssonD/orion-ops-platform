@@ -4,6 +4,7 @@ using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Catalogs;
 using Orion.Domain.Aggregates.Production;
 using Orion.Domain.Aggregates.Routing;
+using Orion.Domain.Aggregates.Tenancy;
 using Orion.Domain.Aggregates.Users;
 using Orion.Domain.Common;
 using Orion.Infrastructure.Persistence.Idempotency;
@@ -27,6 +28,8 @@ public class OrionDbContext : DbContext
         _clock = clock;
     }
 
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<TenantFeature> TenantFeatures => Set<TenantFeature>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Permission> Permissions => Set<Permission>();
