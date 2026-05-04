@@ -4,13 +4,19 @@
       <h1 class="text-3xl font-black text-white uppercase tracking-widest">Gestión de Plantas</h1>
       <p class="text-slate-500 font-medium mt-1">Configuración global de clientes y provisión de módulos.</p>
     </div>
-    <button class="px-6 py-2 bg-orion-cyan text-slate-900 font-bold rounded-lg shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:scale-105 transition-transform">
+    <button (click)="createPlant()" 
+            class="px-6 py-2 bg-orion-cyan text-slate-900 font-bold rounded-lg shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:scale-105 transition-transform active:scale-95">
       + NUEVA PLANTA
     </button>
   </div>
 
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex justify-center p-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-orion-cyan"></div>
+  </div>
+
   <!-- Plant Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div *ngIf="!isLoading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     <div *ngFor="let plant of plants()" 
          class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl hover:border-slate-700 transition-colors">
       
@@ -20,13 +26,13 @@
           <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center text-2xl shadow-inner">
             🏢
           </div>
-          <span [class]="plant.status === 'Active' ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
+          <span [class]="plant.isActive ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
                 class="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded border">
-            {{ plant.status }}
+            {{ plant.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
         <h3 class="text-lg font-bold text-white mt-4">{{ plant.name }}</h3>
-        <p class="text-xs text-slate-500 font-mono mt-1">ID: {{ plant.id }}</p>
+        <p class="text-xs text-slate-500 font-mono mt-1">Slug: {{ plant.identifier }}</p>
       </div>
 
       <!-- Modules List -->
@@ -35,7 +41,7 @@
         <div class="flex flex-wrap gap-2">
           <div *ngFor="let module of availableModules"
                (click)="toggleModule(plant.id, module.id)"
-               [class]="plant.modules.includes(module.id) ? 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan shadow-[0_0_10px_rgba(6,182,212,0.1)]' : 'bg-slate-800 border-slate-700 text-slate-500 opacity-50 grayscale'"
+               [class]="plant.features.includes(module.id) ? 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan shadow-[0_0_10px_rgba(6,182,212,0.1)]' : 'bg-slate-800 border-slate-700 text-slate-500 opacity-50 grayscale'"
                class="px-3 py-1.5 rounded-md border text-[11px] font-bold cursor-pointer transition-all hover:scale-105 active:scale-95 select-none">
             {{ module.label }}
           </div>
