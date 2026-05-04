@@ -47,6 +47,8 @@ appsettings.Local.json
 
 # Logs y bases de datos locales
 *.log
+[Ll]ogs/
+**/[Ll]ogs/
 *.sqlite
 *.db
 
