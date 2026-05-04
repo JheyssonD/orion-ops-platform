@@ -33,9 +33,11 @@ public class ProductionController : ControllerBase
     }
 
     [HttpPost("orders/{orderId}/operations/{operationId}/complete")]
-    public async Task<IActionResult> CompleteOperation(Guid orderId, Guid operationId)
+    public async Task<IActionResult> CompleteOperation(Guid orderId, Guid operationId, [FromBody] CompleteOperationCommand command)
     {
-        var result = await _sender.Send(new CompleteOperationCommand(orderId, operationId));
+        if (orderId != command.OrderId || operationId != command.OperationId) return BadRequest();
+        
+        var result = await _sender.Send(command);
         return result.IsSuccess ? NoContent() : BadRequest(result.Error);
     }
 }

@@ -216,6 +216,46 @@ namespace Orion.Infrastructure.Migrations
                     b.ToTable("WorkCenters");
                 });
 
+            modelBuilder.Entity("Orion.Domain.Aggregates.Production.DefectCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DefectCodes");
+                });
+
             modelBuilder.Entity("Orion.Domain.Aggregates.Production.OrderOperation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -242,6 +282,12 @@ namespace Orion.Infrastructure.Migrations
 
                     b.Property<Guid>("ProductionOrderId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("QuantityOk")
+                        .HasColumnType("float");
+
+                    b.Property<double>("QuantityScrap")
+                        .HasColumnType("float");
 
                     b.Property<int>("Sequence")
                         .HasColumnType("int");
@@ -314,6 +360,49 @@ namespace Orion.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ProductionOrders");
+                });
+
+            modelBuilder.Entity("Orion.Domain.Aggregates.Production.ScrapReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DefectCodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("OrderOperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("Quantity")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderOperationId");
+
+                    b.ToTable("ScrapReports");
                 });
 
             modelBuilder.Entity("Orion.Domain.Aggregates.Routing.Process", b =>
@@ -575,6 +664,15 @@ namespace Orion.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Orion.Domain.Aggregates.Production.ScrapReport", b =>
+                {
+                    b.HasOne("Orion.Domain.Aggregates.Production.OrderOperation", null)
+                        .WithMany("ScrapReports")
+                        .HasForeignKey("OrderOperationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Orion.Domain.Aggregates.Routing.ProcessStep", b =>
                 {
                     b.HasOne("Orion.Domain.Aggregates.Routing.ProcessVersion", null)
@@ -609,6 +707,11 @@ namespace Orion.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Orion.Domain.Aggregates.Production.OrderOperation", b =>
+                {
+                    b.Navigation("ScrapReports");
                 });
 
             modelBuilder.Entity("Orion.Domain.Aggregates.Production.ProductionOrder", b =>

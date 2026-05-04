@@ -3,12 +3,20 @@ using Microsoft.EntityFrameworkCore;
 using Orion.Domain.Common;
 using Orion.Infrastructure.Persistence;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace Orion.Api.Features.Production;
 
-public record CompleteOperationCommand(Guid OrderId, Guid OperationId) : IRequest<Result>;
+public record CompleteOperationCommand(
+    Guid OrderId, 
+    Guid OperationId, 
+    double QuantityOk, 
+    List<ScrapItemRequest> ScrapItems) : IRequest<Result>;
+
+public record ScrapItemRequest(Guid DefectId, double Qty, string? Notes);
 
 public class CompleteOperationHandler : IRequestHandler<CompleteOperationCommand, Result>
 {
@@ -29,7 +37,12 @@ public class CompleteOperationHandler : IRequestHandler<CompleteOperationCommand
 
         try 
         {
-            order.CompleteOperation(request.OperationId);
+            var scrapItems = request.ScrapItems
+                .Select(s => (s.DefectId, s.Qty, s.Notes))
+                .ToList();
+
+            order.CompleteOperation(request.OperationId, request.QuantityOk, scrapItems);
+            
             await _context.SaveChangesAsync(cancellationToken);
             return Result.Success();
         }

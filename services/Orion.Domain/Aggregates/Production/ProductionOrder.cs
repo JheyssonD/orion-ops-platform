@@ -104,12 +104,12 @@ public class ProductionOrder : AggregateRoot
         }
     }
 
-    public void CompleteOperation(Guid operationId)
+    public void CompleteOperation(Guid operationId, double quantityOk, List<(Guid DefectId, double Qty, string? Notes)> scrapItems)
     {
         var op = _operations.FirstOrDefault(o => o.Id == operationId);
         if (op is null) throw new ArgumentException("Operation not found.");
 
-        op.Complete();
+        op.Complete(quantityOk, scrapItems);
 
         // If last operation, complete order
         if (_operations.All(o => o.Status == OperationStatus.Completed || o.Status == OperationStatus.Skipped))
@@ -121,6 +121,8 @@ public class ProductionOrder : AggregateRoot
 
 public class OrderOperation : BaseEntity
 {
+    private readonly List<ScrapReport> _scrapReports = new();
+
     private OrderOperation(
         Guid id, 
         Guid tenantId, 
@@ -149,6 +151,9 @@ public class OrderOperation : BaseEntity
     public OperationStatus Status { get; private set; }
     public DateTime? ActualStartTime { get; private set; }
     public DateTime? ActualEndTime { get; private set; }
+    public double QuantityOk { get; private set; }
+    public double QuantityScrap { get; private set; }
+    public IReadOnlyCollection<ScrapReport> ScrapReports => _scrapReports.AsReadOnly();
 
     public static OrderOperation Create(
         Guid tenantId, 
@@ -168,9 +173,20 @@ public class OrderOperation : BaseEntity
         ActualStartTime = DateTime.UtcNow;
     }
 
-    public void Complete()
+    public void Complete(double quantityOk, List<(Guid DefectId, double Qty, string? Notes)> scrapItems)
     {
         if (Status != OperationStatus.InProgress) throw new InvalidOperationException("Operation must be in progress to complete.");
+        
+        QuantityOk = quantityOk;
+        _scrapReports.Clear();
+
+        foreach (var scrap in scrapItems)
+        {
+            var report = ScrapReport.Create(TenantId, Id, scrap.DefectId, scrap.Qty, scrap.Notes);
+            _scrapReports.Add(report);
+            QuantityScrap += scrap.Qty;
+        }
+
         Status = OperationStatus.Completed;
         ActualEndTime = DateTime.UtcNow;
     }
