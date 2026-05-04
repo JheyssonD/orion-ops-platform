@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Orion.Domain.Aggregates.Catalogs;
 using System;
 using System.Threading.Tasks;

@@ -162,3 +162,68 @@ CREATE INDEX [IX_Machines_WorkCenterId] ON [Machines] ([WorkCenterId]);
 2026-05-04 15:21:35.351 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES (N'20260504192131_AddCatalogs', N'8.0.0');
+2026-05-04 15:24:56.809 -04:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2026-05-04 15:24:56.844 -04:00 [INF] Executed DbCommand (10ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+2026-05-04 15:24:56.845 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2026-05-04 15:24:56.846 -04:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+2026-05-04 15:24:56.856 -04:00 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [MigrationId], [ProductVersion]
+FROM [__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-05-04 15:24:56.864 -04:00 [INF] Applying migration '20260504192452_AddRouting'.
+2026-05-04 15:24:56.933 -04:00 [INF] Executed DbCommand (37ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE [Processes] (
+    [Id] uniqueidentifier NOT NULL,
+    [Name] nvarchar(max) NOT NULL,
+    [Code] nvarchar(max) NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NULL,
+    [UpdatedAt] datetime2 NULL,
+    [UpdatedBy] nvarchar(max) NULL,
+    CONSTRAINT [PK_Processes] PRIMARY KEY ([Id])
+);
+2026-05-04 15:24:56.939 -04:00 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE [ProcessVersions] (
+    [Id] uniqueidentifier NOT NULL,
+    [ProcessId] uniqueidentifier NOT NULL,
+    [VersionNumber] int NOT NULL,
+    [Description] nvarchar(max) NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NULL,
+    [UpdatedAt] datetime2 NULL,
+    [UpdatedBy] nvarchar(max) NULL,
+    CONSTRAINT [PK_ProcessVersions] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_ProcessVersions_Processes_ProcessId] FOREIGN KEY ([ProcessId]) REFERENCES [Processes] ([Id]) ON DELETE CASCADE
+);
+2026-05-04 15:24:56.940 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE [ProcessSteps] (
+    [Id] uniqueidentifier NOT NULL,
+    [ProcessVersionId] uniqueidentifier NOT NULL,
+    [Sequence] int NOT NULL,
+    [OperationId] uniqueidentifier NOT NULL,
+    [WorkCenterId] uniqueidentifier NOT NULL,
+    [StandardTime] float NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NULL,
+    [UpdatedAt] datetime2 NULL,
+    [UpdatedBy] nvarchar(max) NULL,
+    CONSTRAINT [PK_ProcessSteps] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_ProcessSteps_ProcessVersions_ProcessVersionId] FOREIGN KEY ([ProcessVersionId]) REFERENCES [ProcessVersions] ([Id]) ON DELETE CASCADE
+);
+2026-05-04 15:24:56.940 -04:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX [IX_ProcessSteps_ProcessVersionId] ON [ProcessSteps] ([ProcessVersionId]);
+2026-05-04 15:24:56.941 -04:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX [IX_ProcessVersions_ProcessId] ON [ProcessVersions] ([ProcessId]);
+2026-05-04 15:24:56.941 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260504192452_AddRouting', N'8.0.0');
