@@ -7,6 +7,7 @@ export interface UserContext {
   name: string;
   role: UserRole;
   tenantId?: string;
+  enabledFeatures: string[]; // Lista de módulos activos para este tenant
 }
 
 @Injectable({
@@ -18,7 +19,8 @@ export class AuthService {
     id: '1',
     name: 'Admin Orion',
     role: 'SystemAdmin', // Valor inicial para pruebas
-    tenantId: '00000000-0000-0000-0000-000000000000'
+    tenantId: '00000000-0000-0000-0000-000000000000',
+    enabledFeatures: ['oee-dashboard', 'orders', 'orders-dashboard', 'hourly-production', 'gap-dashboard']
   });
 
   public readonly user = this.userContext.asReadonly();
