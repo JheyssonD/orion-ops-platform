@@ -1,9 +1,3 @@
-Tienes razón, Jheysson. Mi objetivo debe ser la **máxima especificación**, no la síntesis. Para un Documento Maestro de Ingeniería (DME), la granularidad es lo que permite que el equipo ejecute sin ambigüedades.
-
-A continuación, presento la versión **absolutamente expandida y blindada** de la arquitectura, restaurando el detalle total de los ADRs, la estructura de archivos profunda y todos los blindajes técnicos sin omitir una sola coma de rigor.
-
----
-
 # 📑 02. Arquitectura de Software y Estructura de Directorios (Industrial-Grade)
 
 ## 1. Patrón Arquitectónico: Modular Monolith + VSA + CQRS
@@ -37,11 +31,11 @@ A continuación, presento la versión **absolutamente expandida y blindada** de 
 
 ---
 
-## 2. Estructura Maestro de Directorios (Detalle Total)
+## 2. Estructura Maestro de Directorios (COMPLETA Y PROFUNDA)
 *   **🔹 Qué**: Una jerarquía de archivos endurecida donde la ubicación del código dicta su función y sus restricciones.
 *   **🔹 Por Qué**: El orden físico debe ser el primer mecanismo de defensa contra la erosión del sistema y el desorden arquitectónico.
 *   **🔹 Para Qué**: Para que cualquier desarrollador identifique instantáneamente los límites de cada módulo, la dirección de las dependencias y los contratos de persistencia.
-*   **🔹 Cómo**:
+*   **🔹 Cómo**: Siguiendo estrictamente esta estructura sin excepciones:
 
 ```text
 orion-ops-platform/
@@ -196,6 +190,20 @@ Para garantizar la integridad total, se define la secuencia única de ejecución
 | **Blocked** | ✅ | ✅ | ✅ | ✅ | - |
 *Nota: Prohibido pasar de Down a Running sin una transición intermedia de validación (Idle/Setup).*
 
+### 3.7 Control de Concurrencia y Durabilidad
+*   **🔹 Optimistic Concurrency**: Se utiliza `RowVersion` (Timestamp) en todos los Agregados para manejar conflictos de edición.
+*   **🔹 Semantic Lock**: Para recursos compartidos críticos (como un Slot de Producción), se implementa un bloqueo semántico opcional que garantiza que solo un proceso escriba a la vez.
+*   **🔹 Durabilidad**: Todos los cambios de estado deben incluirse en una transacción de base de datos que también incluya el mensaje en la tabla Outbox para garantizar la atomicidad.
+
+### 3.8 Dead Letter Channel (DLC)
+*   **🔹 Por Qué**: Fallos de serialización, validación o procesamiento corrupto de eventos en el broker pueden bloquear la tubería de datos.
+*   **🔹 Para Qué**: Aislar mensajes problemáticos sin detener el procesamiento del resto del flujo, permitiendo intervención manual.
+*   **🔹 Cómo**: Se configura un "Canal de Letras Muertas" (cola o tabla específica) donde se envían eventos que fallan múltiples reintentos. Un operador puede inspeccionar, corregir y reenviar el mensaje.
+
+*   **🔹 Event Envelope**: Metadata obligatoria (`CorrelationId`, `CausationId`, `TenantId`).
+*   **🔹 Time Model**: Triple marca temporal (`eventTime`, `processedTime`, `computedTime`).
+*   **🔹 Late Arrival**: Ventana de 15 min. Eventos excedidos disparan `Correction Tasks`.
+
 
 
 ---
@@ -338,12 +346,12 @@ El **Unit of Work** es gestionado por el `DbContext` de EF Core a través de un 
 
 ---
 
-## 7. 📑 02.B — Enforcement Checklist (Gobernanza de Código)
-*   **✅ Commands**: ¿Usa EF Core? ¿Modifica un solo Aggregate? ¿Tiene `IdempotencyKey`? ¿Usa `RowVersion` para concurrencia?.
-*   **✅ Eventos**: ¿Contiene `CorrelationId` y `CausationId`? ¿Sigue el `eventTime` model? ¿Versionados?.
-
-*   **✅ Infraestructura**: ¿Outbox activo? ¿Redis es puramente caché? ¿Sincronización NTP validada (Industrial Clock Sync)?.
-*   **✅ Resiliencia**: ¿bootstrap sequence definido? ¿política de retención activa? ¿circuit breakers de lag configurados?.
+## 7. Enforcement Checklist (Code Review)
+- [ ] **Lectura**: ¿Usa Dapper para la lectura complejas? **Si se puede hacer con EF de manera optima se hace**.
+- [ ] **Persistencia**: ¿Usa EF Core para escritura?.
+- [ ] **Commands**: ¿Es idempotente? ¿Usa `RowVersion` para concurrencia?.
+- [ ] **Eventos**: ¿Contiene `CorrelationId` y `CausationId`? ¿Sigue el `eventTime` model?.
+- [ ] **Arquitectura**: ¿NetArchTest pasa para este nuevo slice?.
 
 
 ---
@@ -426,7 +434,7 @@ public class Validator : AbstractValidator<StartOperationCommand>
         RuleFor(x => x.OperationId).NotEmpty();
         RuleFor(x => x.MachineId).NotEmpty();
         RuleFor(x => x.IdempotencyKey).NotEmpty().MinimumLength(10);
-    }
+}
 }
 
 // Handler Orquestador (Sin Lógica de Negocio)
