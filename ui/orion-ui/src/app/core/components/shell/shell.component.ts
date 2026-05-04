@@ -17,11 +17,11 @@ export class ShellComponent {
     const role = this.authService.user()?.role;
     
     const items = [
-      { path: '/oee-dashboard', label: 'OEE Dashboard', icon: '📊', roles: ['SystemAdmin', 'TenantAdmin', 'Operator'] },
+      { path: '/oee-dashboard', label: 'OEE Dashboard', icon: '📊', roles: ['SystemAdmin', 'TenantAdmin', 'Operator', 'Viewer'] },
       { path: '/orders', label: 'Gestión de Órdenes', icon: '📝', roles: ['SystemAdmin', 'TenantAdmin', 'Operator'] },
-      { path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['SystemAdmin', 'TenantAdmin'] },
-      { path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['SystemAdmin', 'TenantAdmin', 'Operator'] },
-      { path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['SystemAdmin', 'TenantAdmin'] },
+      { path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['SystemAdmin', 'TenantAdmin', 'Viewer'] },
+      { path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['SystemAdmin', 'TenantAdmin', 'Operator', 'Viewer'] },
+      { path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['SystemAdmin', 'TenantAdmin', 'Viewer'] },
       { path: '/admin/tenants', label: 'Gestión de Tenants', icon: '🏢', roles: ['SystemAdmin'] },
       { path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['TenantAdmin'] }
     ];
