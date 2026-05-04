@@ -26,7 +26,7 @@ public class LoginHandler : IRequestHandler<LoginCommand, Result<string>>
 
     public async Task<Result<string>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByEmailAsync(request.Email);
+        var user = await _userRepository.GetByEmailCrossTenantAsync(request.Email);
 
         if (user is null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
         {

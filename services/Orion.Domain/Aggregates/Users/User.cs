@@ -7,20 +7,19 @@ namespace Orion.Domain.Aggregates.Users;
 public class User : AggregateRoot
 {
     private User(Guid id, string email, string passwordHash, Guid tenantId, Guid roleId) 
-        : base(id)
+        : base(id, tenantId)
     {
         Email = email;
         PasswordHash = passwordHash;
-        TenantId = tenantId;
         RoleId = roleId;
     }
 
-    public string Email { get; private set; }
-    public string PasswordHash { get; private set; }
-    public Guid TenantId { get; private set; }
+    private User() { } // EF Core
+
+    public string Email { get; private set; } = null!;
+    public string PasswordHash { get; private set; } = null!;
     public Guid RoleId { get; private set; }
     
-    // Navigation property (optional for Domain, but useful for EF)
     public Role Role { get; private set; } = null!;
 
     public static User Create(string email, string passwordHash, Guid tenantId, Guid roleId)
@@ -29,21 +28,27 @@ public class User : AggregateRoot
     }
 }
 
-public class Role : Entity
+// Keeping Role and Permission simple for now as they are shared/tenant-specific?
+// Actually, usually Roles/Permissions are either global or per tenant.
+// For Phase 1, let's make them Tenant-specific too.
+
+public class Role : BaseEntity
 {
     private readonly List<Permission> _permissions = new();
 
-    private Role(Guid id, string name) : base(id)
+    private Role(Guid id, Guid tenantId, string name) : base(id, tenantId)
     {
         Name = name;
     }
 
-    public string Name { get; private set; }
+    private Role() { }
+
+    public string Name { get; private set; } = null!;
     public IReadOnlyCollection<Permission> Permissions => _permissions.AsReadOnly();
 
-    public static Role Create(string name)
+    public static Role Create(Guid tenantId, string name)
     {
-        return new Role(Guid.NewGuid(), name);
+        return new Role(Guid.NewGuid(), tenantId, name);
     }
 
     public void AddPermission(Permission permission)
@@ -55,17 +60,19 @@ public class Role : Entity
     }
 }
 
-public class Permission : Entity
+public class Permission : BaseEntity
 {
-    private Permission(Guid id, string name) : base(id)
+    private Permission(Guid id, Guid tenantId, string name) : base(id, tenantId)
     {
         Name = name;
     }
 
-    public string Name { get; private set; }
+    private Permission() { }
 
-    public static Permission Create(string name)
+    public string Name { get; private set; } = null!;
+
+    public static Permission Create(Guid tenantId, string name)
     {
-        return new Permission(Guid.NewGuid(), name);
+        return new Permission(Guid.NewGuid(), tenantId, name);
     }
 }
