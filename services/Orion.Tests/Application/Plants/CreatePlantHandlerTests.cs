@@ -3,8 +3,10 @@ using Moq;
 using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Plants;
 using Orion.Infrastructure.Persistence;
+using Orion.Api.Features.Commands.Plants.CreatePlant;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -33,50 +35,57 @@ public class CreatePlantHandlerTests
     {
         // Arrange
         using var context = new OrionDbContext(_options, _plantProviderMock.Object, _clockMock.Object);
-        // El handler se creará en la capa de aplicación. Por ahora definimos la intención del test.
-        // var handler = new CreatePlantCommandHandler(context);
-        // var command = new CreatePlantCommand("Planta Norte", "norte-01", new List<string> { "oee-dashboard" });
+        var handler = new CreatePlantHandler(context);
+        var command = new CreatePlantCommand("Planta Norte", "norte-01", new List<string> { "oee-dashboard" });
 
         // Act
-        // var result = await handler.Handle(command, CancellationToken.None);
+        var result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
-        // Assert.True(result.IsSuccess);
-        // var plant = await context.Plants.FirstOrDefaultAsync(p => p.Identifier == "norte-01");
-        // Assert.NotNull(plant);
-        // Assert.Equal("Planta Norte", plant.Name);
+        Assert.True(result.IsSuccess);
+        var plant = await context.Plants.Include(p => p.Features).FirstOrDefaultAsync(p => p.Identifier == "norte-01");
+        Assert.NotNull(plant);
+        Assert.Equal("Planta Norte", plant.Name);
+        Assert.Single(plant.Features);
+        Assert.Equal("oee-dashboard", plant.Features.First().FeatureId);
     }
 
     [Fact]
     public async Task Handle_DuplicateIdentifier_ShouldFail()
     {
         // Arrange
+        using (var setupContext = new OrionDbContext(_options, _plantProviderMock.Object, _clockMock.Object))
+        {
+            var existingPlant = Plant.Create("Existente", "dup-01");
+            setupContext.Plants.Add(existingPlant);
+            await setupContext.SaveChangesAsync();
+        }
+
         using var context = new OrionDbContext(_options, _plantProviderMock.Object, _clockMock.Object);
-        var existingPlant = Plant.Create("Existente", "dup-01");
-        context.Plants.Add(existingPlant);
-        await context.SaveChangesAsync();
+        var handler = new CreatePlantHandler(context);
+        var command = new CreatePlantCommand("Nueva", "dup-01", new List<string>());
 
         // Act
-        // var command = new CreatePlantCommand("Nueva", "dup-01", new List<string>());
-        // var result = await handler.Handle(command, CancellationToken.None);
+        var result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
-        // Assert.False(result.IsSuccess);
-        // Assert.Equal("Plant with identifier 'dup-01' already exists.", result.Error);
+        Assert.False(result.IsSuccess);
+        Assert.Contains("already exists", result.Error.Message);
     }
 
     [Fact]
-    public async Task Handle_UnauthorizedRole_ShouldFail()
+    public async Task Handle_EmptyName_ShouldFail()
     {
         // Arrange
-        // Simulamos un usuario que NO es SystemAdmin
-        // _currentUserServiceMock.Setup(u => u.Role).Returns("PlantAdmin");
-        
+        using var context = new OrionDbContext(_options, _plantProviderMock.Object, _clockMock.Object);
+        var handler = new CreatePlantHandler(context);
+        var command = new CreatePlantCommand("", "valid-id", new List<string>());
+
         // Act
-        // var result = await handler.Handle(command, CancellationToken.None);
+        var result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
-        // Assert.False(result.IsSuccess);
-        // Assert.Equal("Forbidden: Only SystemAdmin can create plants.", result.Error);
+        Assert.False(result.IsSuccess);
+        Assert.Contains("Name is required", result.Error.Message);
     }
 }
