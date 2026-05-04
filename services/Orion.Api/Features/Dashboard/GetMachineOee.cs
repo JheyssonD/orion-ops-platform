@@ -36,13 +36,13 @@ public class GetMachineOeeHandler : IRequestHandler<GetMachineOeeQuery, Result<O
 {
     private readonly OrionDbContext _context;
     private readonly IShiftService _shiftService;
-    private readonly ITenantProvider _tenantProvider;
+    private readonly IPlantProvider _PlantProvider;
 
-    public GetMachineOeeHandler(OrionDbContext context, IShiftService shiftService, ITenantProvider tenantProvider)
+    public GetMachineOeeHandler(OrionDbContext context, IShiftService shiftService, IPlantProvider PlantProvider)
     {
         _context = context;
         _shiftService = shiftService;
-        _tenantProvider = tenantProvider;
+        _PlantProvider = PlantProvider;
     }
 
     public async Task<Result<OeeResponse>> Handle(GetMachineOeeQuery request, CancellationToken cancellationToken)
@@ -54,7 +54,7 @@ public class GetMachineOeeHandler : IRequestHandler<GetMachineOeeQuery, Result<O
         // 1. Smart Shift Detection
         if (!from.HasValue || !to.HasValue)
         {
-            var currentShift = await _shiftService.GetCurrentShiftAsync(_tenantProvider.TenantId);
+            var currentShift = await _shiftService.GetCurrentShiftAsync(_PlantProvider.PlantId);
             if (currentShift != null)
             {
                 shiftName = currentShift.Name;

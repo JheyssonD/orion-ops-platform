@@ -14,17 +14,17 @@ public record CreateWorkCenterCommand(string Name, string? Description) : IReque
 public class CreateWorkCenterHandler : IRequestHandler<CreateWorkCenterCommand, Result<Guid>>
 {
     private readonly OrionDbContext _context;
-    private readonly ITenantProvider _tenantProvider;
+    private readonly IPlantProvider _PlantProvider;
 
-    public CreateWorkCenterHandler(OrionDbContext context, ITenantProvider tenantProvider)
+    public CreateWorkCenterHandler(OrionDbContext context, IPlantProvider PlantProvider)
     {
         _context = context;
-        _tenantProvider = tenantProvider;
+        _PlantProvider = PlantProvider;
     }
 
     public async Task<Result<Guid>> Handle(CreateWorkCenterCommand request, CancellationToken cancellationToken)
     {
-        var workCenter = WorkCenter.Create(_tenantProvider.TenantId, request.Name, request.Description);
+        var workCenter = WorkCenter.Create(_PlantProvider.PlantId, request.Name, request.Description);
 
         await _context.WorkCenters.AddAsync(workCenter, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);

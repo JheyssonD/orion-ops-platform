@@ -38,7 +38,7 @@ builder.Services.AddDbContext<OrionDbContext>(options =>
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtProvider, JwtProvider>();
-builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+builder.Services.AddScoped<IPlantProvider, PlantProvider>();
 builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddScoped<Orion.Infrastructure.Services.IShiftService, Orion.Infrastructure.Services.ShiftService>();
 builder.Services.AddScoped<IClock, SystemClock>();

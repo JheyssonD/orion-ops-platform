@@ -5,7 +5,7 @@ import { OrdersComponent } from './features/orders/orders.component';
 import { OrdersDashboardComponent } from './features/orders-dashboard/orders-dashboard.component';
 import { HourlyProductionComponent } from './features/hourly-production/hourly-production.component';
 import { GapDashboardComponent } from './features/gap-dashboard/gap-dashboard.component';
-import { TenantManagementComponent } from './features/admin/tenants/tenants.component';
+import { PlantManagementComponent } from './features/admin/plants/plants.component';
 import { UserManagementComponent } from './features/admin/users/users.component';
 
 export const routes: Routes = [
@@ -19,7 +19,7 @@ export const routes: Routes = [
       { path: 'orders-dashboard', component: OrdersDashboardComponent },
       { path: 'hourly-production', component: HourlyProductionComponent },
       { path: 'gap-dashboard', component: GapDashboardComponent },
-      { path: 'admin/tenants', component: TenantManagementComponent },
+      { path: 'admin/plants', component: PlantManagementComponent },
       { path: 'admin/users', component: UserManagementComponent }
     ]
   }

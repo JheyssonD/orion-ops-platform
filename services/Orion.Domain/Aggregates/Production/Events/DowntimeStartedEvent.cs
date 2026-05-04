@@ -3,4 +3,4 @@ using System;
 
 namespace Orion.Domain.Aggregates.Production.Events;
 
-public record DowntimeStartedEvent(Guid TenantId, Guid MachineId, Guid ReasonId) : IDomainEvent;
+public record DowntimeStartedEvent(Guid PlantId, Guid MachineId, Guid ReasonId) : IDomainEvent;

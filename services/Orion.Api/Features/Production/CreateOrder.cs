@@ -21,17 +21,17 @@ public record CreateOrderCommand(
 public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Guid>>
 {
     private readonly OrionDbContext _context;
-    private readonly ITenantProvider _tenantProvider;
+    private readonly IPlantProvider _PlantProvider;
 
-    public CreateOrderHandler(OrionDbContext context, ITenantProvider tenantProvider)
+    public CreateOrderHandler(OrionDbContext context, IPlantProvider PlantProvider)
     {
         _context = context;
-        _tenantProvider = tenantProvider;
+        _PlantProvider = PlantProvider;
     }
 
     public async Task<Result<Guid>> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
-        var tenantId = _tenantProvider.TenantId;
+        var PlantId = _PlantProvider.PlantId;
 
         // 1. Validate Product
         var product = await _context.Products.AnyAsync(p => p.Id == request.ProductId, cancellationToken);
@@ -48,7 +48,7 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Result<Gui
 
         // 3. Create Order
         var order = ProductionOrder.Create(
-            tenantId, 
+            PlantId, 
             request.OrderNumber, 
             request.ProductId, 
             request.Quantity, 

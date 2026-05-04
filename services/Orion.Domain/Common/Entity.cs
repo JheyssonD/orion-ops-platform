@@ -3,9 +3,9 @@ using System;
 
 namespace Orion.Domain.Common;
 
-public interface ITenantEntity
+public interface IPlantEntity
 {
-    Guid TenantId { get; }
+    Guid PlantId { get; }
 }
 
 public abstract class Entity
@@ -20,17 +20,17 @@ public abstract class Entity
     protected Entity() { }
 }
 
-public abstract class BaseEntity : Entity, ITenantEntity
+public abstract class BaseEntity : Entity, IPlantEntity
 {
-    protected BaseEntity(Guid id, Guid tenantId) : base(id)
+    protected BaseEntity(Guid id, Guid plantId) : base(id)
     {
-        TenantId = tenantId;
+        PlantId = plantId;
         CreatedAt = DateTime.UtcNow;
     }
 
     protected BaseEntity() { }
 
-    public Guid TenantId { get; protected set; }
+    public Guid PlantId { get; protected set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; protected set; }
     public string? CreatedBy { get; set; }
@@ -45,7 +45,7 @@ public abstract class AggregateRoot : BaseEntity
 {
     private readonly List<IDomainEvent> _domainEvents = new();
 
-    protected AggregateRoot(Guid id, Guid tenantId) : base(id, tenantId) { }
+    protected AggregateRoot(Guid id, Guid PlantId) : base(id, PlantId) { }
     protected AggregateRoot() { }
 
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();

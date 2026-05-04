@@ -23,7 +23,7 @@ public class DowntimeStartedHandler : INotificationHandler<DowntimeStartedEvent>
     public async Task Handle(DowntimeStartedEvent notification, CancellationToken cancellationToken)
     {
         var alert = Alert.Create(
-            notification.TenantId,
+            notification.PlantId,
             $"Máquina detenida. Se requiere atención inmediata.",
             AlertSeverity.Critical,
             notification.MachineId);
@@ -32,7 +32,7 @@ public class DowntimeStartedHandler : INotificationHandler<DowntimeStartedEvent>
         await _context.SaveChangesAsync(cancellationToken);
 
         // Broadcast to Tenant Group
-        await _hubContext.Clients.Group(notification.TenantId.ToString())
+        await _hubContext.Clients.Group(notification.PlantId.ToString())
             .SendAsync("NewAlert", new { alert.Id, alert.Message, alert.Severity, alert.MachineId }, cancellationToken);
     }
 }

@@ -5,8 +5,8 @@ namespace Orion.Domain.Aggregates.Catalogs;
 
 public class WorkCenter : BaseEntity
 {
-    private WorkCenter(Guid id, Guid tenantId, string name, string? description) 
-        : base(id, tenantId)
+    private WorkCenter(Guid id, Guid PlantId, string name, string? description) 
+        : base(id, PlantId)
     {
         Name = name;
         Description = description;
@@ -17,16 +17,16 @@ public class WorkCenter : BaseEntity
     public string Name { get; private set; } = null!;
     public string? Description { get; private set; }
 
-    public static WorkCenter Create(Guid tenantId, string name, string? description = null)
+    public static WorkCenter Create(Guid PlantId, string name, string? description = null)
     {
-        return new WorkCenter(Guid.NewGuid(), tenantId, name, description);
+        return new WorkCenter(Guid.NewGuid(), PlantId, name, description);
     }
 }
 
 public class Machine : BaseEntity
 {
-    private Machine(Guid id, Guid tenantId, string name, string code, Guid workCenterId) 
-        : base(id, tenantId)
+    private Machine(Guid id, Guid PlantId, string name, string code, Guid workCenterId) 
+        : base(id, PlantId)
     {
         Name = name;
         Code = code;
@@ -41,9 +41,9 @@ public class Machine : BaseEntity
     
     public WorkCenter WorkCenter { get; private set; } = null!;
 
-    public static Machine Create(Guid tenantId, string name, string code, Guid workCenterId)
+    public static Machine Create(Guid PlantId, string name, string code, Guid workCenterId)
     {
-        return new Machine(Guid.NewGuid(), tenantId, name, code, workCenterId);
+        return new Machine(Guid.NewGuid(), PlantId, name, code, workCenterId);
     }
 }
 
@@ -51,12 +51,12 @@ public class Shift : BaseEntity
 {
     private Shift(
         Guid id, 
-        Guid tenantId, 
+        Guid PlantId, 
         string name, 
         TimeSpan startTime, 
         TimeSpan endTime,
         bool mon, bool tue, bool wed, bool thu, bool fri, bool sat, bool sun) 
-        : base(id, tenantId)
+        : base(id, PlantId)
     {
         Name = name;
         StartTime = startTime;
@@ -78,12 +78,12 @@ public class Shift : BaseEntity
     public bool Sunday { get; private set; }
 
     public static Shift Create(
-        Guid tenantId, 
+        Guid PlantId, 
         string name, 
         TimeSpan startTime, 
         TimeSpan endTime,
         bool mon = true, bool tue = true, bool wed = true, bool thu = true, bool fri = true, bool sat = false, bool sun = false)
     {
-        return new Shift(Guid.NewGuid(), tenantId, name, startTime, endTime, mon, tue, wed, thu, fri, sat, sun);
+        return new Shift(Guid.NewGuid(), PlantId, name, startTime, endTime, mon, tue, wed, thu, fri, sat, sun);
     }
 }

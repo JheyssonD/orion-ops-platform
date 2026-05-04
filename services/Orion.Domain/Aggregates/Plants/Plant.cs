@@ -1,14 +1,15 @@
 using Orion.Domain.Common;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-namespace Orion.Domain.Aggregates.Tenancy;
+namespace Orion.Domain.Aggregates.Plants;
 
-public class Tenant : Entity
+public class Plant : Entity
 {
-    private readonly List<TenantFeature> _features = new();
+    private readonly List<PlantFeature> _features = new();
 
-    private Tenant(Guid id, string name, string identifier) : base(id)
+    private Plant(Guid id, string name, string identifier) : base(id)
     {
         Name = name;
         Identifier = identifier;
@@ -16,24 +17,24 @@ public class Tenant : Entity
         CreatedAt = DateTime.UtcNow;
     }
 
-    private Tenant() { } // EF Core
+    private Plant() { } // EF Core
 
     public string Name { get; private set; } = null!;
     public string Identifier { get; private set; } = null!; // Slugs like 'planta-monterrey'
     public bool IsActive { get; private set; }
     public DateTime CreatedAt { get; private set; }
-    public IReadOnlyCollection<TenantFeature> Features => _features.AsReadOnly();
+    public IReadOnlyCollection<PlantFeature> Features => _features.AsReadOnly();
 
-    public static Tenant Create(string name, string identifier)
+    public static Plant Create(string name, string identifier)
     {
-        return new Tenant(Guid.NewGuid(), name, identifier);
+        return new Plant(Guid.NewGuid(), name, identifier);
     }
 
     public void AddFeature(string featureId)
     {
         if (!_features.Any(f => f.FeatureId == featureId))
         {
-            _features.Add(TenantFeature.Create(Id, featureId));
+            _features.Add(PlantFeature.Create(Id, featureId));
         }
     }
 
@@ -50,19 +51,19 @@ public class Tenant : Entity
     public void Activate() => IsActive = true;
 }
 
-public class TenantFeature : BaseEntity
+public class PlantFeature : BaseEntity
 {
-    private TenantFeature(Guid id, Guid tenantId, string featureId) : base(id, tenantId)
+    private PlantFeature(Guid id, Guid plantId, string featureId) : base(id, plantId)
     {
         FeatureId = featureId;
     }
 
-    private TenantFeature() { }
+    private PlantFeature() { }
 
     public string FeatureId { get; private set; } = null!;
 
-    public static TenantFeature Create(Guid tenantId, string featureId)
+    public static PlantFeature Create(Guid plantId, string featureId)
     {
-        return new TenantFeature(Guid.NewGuid(), tenantId, featureId);
+        return new PlantFeature(Guid.NewGuid(), plantId, featureId);
     }
 }

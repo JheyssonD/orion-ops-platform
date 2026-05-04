@@ -5,8 +5,8 @@ namespace Orion.Domain.Aggregates.Catalogs;
 
 public class Product : BaseEntity
 {
-    private Product(Guid id, Guid tenantId, string name, string sku) 
-        : base(id, tenantId)
+    private Product(Guid id, Guid PlantId, string name, string sku) 
+        : base(id, PlantId)
     {
         Name = name;
         Sku = sku;
@@ -17,16 +17,16 @@ public class Product : BaseEntity
     public string Name { get; private set; } = null!;
     public string Sku { get; private set; } = null!;
 
-    public static Product Create(Guid tenantId, string name, string sku)
+    public static Product Create(Guid PlantId, string name, string sku)
     {
-        return new Product(Guid.NewGuid(), tenantId, name, sku);
+        return new Product(Guid.NewGuid(), PlantId, name, sku);
     }
 }
 
 public class Operation : BaseEntity
 {
-    private Operation(Guid id, Guid tenantId, string name, string code, double standardTimeInMinutes) 
-        : base(id, tenantId)
+    private Operation(Guid id, Guid PlantId, string name, string code, double standardTimeInMinutes) 
+        : base(id, PlantId)
     {
         Name = name;
         Code = code;
@@ -39,8 +39,8 @@ public class Operation : BaseEntity
     public string Code { get; private set; } = null!;
     public double StandardTimeInMinutes { get; private set; }
 
-    public static Operation Create(Guid tenantId, string name, string code, double standardTimeInMinutes)
+    public static Operation Create(Guid PlantId, string name, string code, double standardTimeInMinutes)
     {
-        return new Operation(Guid.NewGuid(), tenantId, name, code, standardTimeInMinutes);
+        return new Operation(Guid.NewGuid(), PlantId, name, code, standardTimeInMinutes);
     }
 }

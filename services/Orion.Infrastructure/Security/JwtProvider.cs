@@ -29,7 +29,7 @@ public class JwtProvider : IJwtProvider
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email),
-            new("tenant_id", user.TenantId.ToString())
+            new("tenant_id", user.PlantId.ToString())
         };
 
         foreach (var permission in permissions)

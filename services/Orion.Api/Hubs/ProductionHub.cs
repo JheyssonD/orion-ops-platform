@@ -9,10 +9,10 @@ public class ProductionHub : Hub
 {
     public override async Task OnConnectedAsync()
     {
-        var tenantId = Context.User?.FindFirst("tenant_id")?.Value;
-        if (!string.IsNullOrEmpty(tenantId))
+        var PlantId = Context.User?.FindFirst("tenant_id")?.Value;
+        if (!string.IsNullOrEmpty(PlantId))
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, tenantId);
+            await Groups.AddToGroupAsync(Context.ConnectionId, PlantId);
         }
         await base.OnConnectedAsync();
     }

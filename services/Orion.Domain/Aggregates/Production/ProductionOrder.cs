@@ -20,12 +20,12 @@ public class ProductionOrder : AggregateRoot
 
     private ProductionOrder(
         Guid id, 
-        Guid tenantId, 
+        Guid PlantId, 
         string orderNumber, 
         Guid productId, 
         double targetQuantity, 
         DateTime scheduledStartDate) 
-        : base(id, tenantId)
+        : base(id, PlantId)
     {
         OrderNumber = orderNumber;
         ProductId = productId;
@@ -44,7 +44,7 @@ public class ProductionOrder : AggregateRoot
     public IReadOnlyCollection<OrderOperation> Operations => _operations.AsReadOnly();
 
     public static ProductionOrder Create(
-        Guid tenantId, 
+        Guid PlantId, 
         string orderNumber, 
         Guid productId, 
         double targetQuantity, 
@@ -52,7 +52,7 @@ public class ProductionOrder : AggregateRoot
     {
         if (targetQuantity <= 0) throw new ArgumentException("Quantity must be greater than zero.");
         
-        return new ProductionOrder(Guid.NewGuid(), tenantId, orderNumber, productId, targetQuantity, scheduledStartDate);
+        return new ProductionOrder(Guid.NewGuid(), PlantId, orderNumber, productId, targetQuantity, scheduledStartDate);
     }
 
     public void ExplodeRoute(ProcessVersion routeVersion)
@@ -65,7 +65,7 @@ public class ProductionOrder : AggregateRoot
         foreach (var step in routeVersion.Steps)
         {
             var op = OrderOperation.Create(
-                TenantId, 
+                PlantId, 
                 Id, 
                 step.Sequence, 
                 step.OperationId, 
@@ -125,13 +125,13 @@ public class OrderOperation : BaseEntity
 
     private OrderOperation(
         Guid id, 
-        Guid tenantId, 
+        Guid PlantId, 
         Guid productionOrderId, 
         int sequence, 
         Guid operationId, 
         Guid workCenterId, 
         double standardTime) 
-        : base(id, tenantId)
+        : base(id, PlantId)
     {
         ProductionOrderId = productionOrderId;
         Sequence = sequence;
@@ -156,14 +156,14 @@ public class OrderOperation : BaseEntity
     public IReadOnlyCollection<ScrapReport> ScrapReports => _scrapReports.AsReadOnly();
 
     public static OrderOperation Create(
-        Guid tenantId, 
+        Guid PlantId, 
         Guid productionOrderId, 
         int sequence, 
         Guid operationId, 
         Guid workCenterId, 
         double standardTime)
     {
-        return new OrderOperation(Guid.NewGuid(), tenantId, productionOrderId, sequence, operationId, workCenterId, standardTime);
+        return new OrderOperation(Guid.NewGuid(), PlantId, productionOrderId, sequence, operationId, workCenterId, standardTime);
     }
 
     public void Start()
@@ -182,7 +182,7 @@ public class OrderOperation : BaseEntity
 
         foreach (var scrap in scrapItems)
         {
-            var report = ScrapReport.Create(TenantId, Id, scrap.DefectId, scrap.Qty, scrap.Notes);
+            var report = ScrapReport.Create(PlantId, Id, scrap.DefectId, scrap.Qty, scrap.Notes);
             _scrapReports.Add(report);
             QuantityScrap += scrap.Qty;
         }

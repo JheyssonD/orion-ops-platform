@@ -11,8 +11,8 @@ public enum DowntimeCategory
 
 public class DowntimeReason : BaseEntity
 {
-    private DowntimeReason(Guid id, Guid tenantId, string name, string code, DowntimeCategory category) 
-        : base(id, tenantId)
+    private DowntimeReason(Guid id, Guid PlantId, string name, string code, DowntimeCategory category) 
+        : base(id, PlantId)
     {
         Name = name;
         Code = code;
@@ -25,16 +25,16 @@ public class DowntimeReason : BaseEntity
     public string Code { get; private set; } = null!;
     public DowntimeCategory Category { get; private set; }
 
-    public static DowntimeReason Create(Guid tenantId, string name, string code, DowntimeCategory category)
+    public static DowntimeReason Create(Guid PlantId, string name, string code, DowntimeCategory category)
     {
-        return new DowntimeReason(Guid.NewGuid(), tenantId, name, code, category);
+        return new DowntimeReason(Guid.NewGuid(), PlantId, name, code, category);
     }
 }
 
 public class DowntimeEvent : AggregateRoot
 {
-    private DowntimeEvent(Guid id, Guid tenantId, Guid machineId, Guid downtimeReasonId, DateTime startTime) 
-        : base(id, tenantId)
+    private DowntimeEvent(Guid id, Guid PlantId, Guid machineId, Guid downtimeReasonId, DateTime startTime) 
+        : base(id, PlantId)
     {
         MachineId = machineId;
         DowntimeReasonId = downtimeReasonId;
@@ -49,10 +49,10 @@ public class DowntimeEvent : AggregateRoot
     public DateTime? EndTime { get; private set; }
     public double? DurationInMinutes => EndTime.HasValue ? (EndTime.Value - StartTime).TotalMinutes : null;
 
-    public static DowntimeEvent Create(Guid tenantId, Guid machineId, Guid downtimeReasonId)
+    public static DowntimeEvent Create(Guid PlantId, Guid machineId, Guid downtimeReasonId)
     {
-        var downtime = new DowntimeEvent(Guid.NewGuid(), tenantId, machineId, downtimeReasonId, DateTime.UtcNow);
-        downtime.AddDomainEvent(new Events.DowntimeStartedEvent(tenantId, machineId, downtimeReasonId));
+        var downtime = new DowntimeEvent(Guid.NewGuid(), PlantId, machineId, downtimeReasonId, DateTime.UtcNow);
+        downtime.AddDomainEvent(new Events.DowntimeStartedEvent(PlantId, machineId, downtimeReasonId));
         return downtime;
     }
 

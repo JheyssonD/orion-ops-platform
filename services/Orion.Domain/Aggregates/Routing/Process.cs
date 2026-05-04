@@ -8,8 +8,8 @@ public class Process : AggregateRoot
 {
     private readonly List<ProcessVersion> _versions = new();
 
-    private Process(Guid id, Guid tenantId, string name, string code) 
-        : base(id, tenantId)
+    private Process(Guid id, Guid PlantId, string name, string code) 
+        : base(id, PlantId)
     {
         Name = name;
         Code = code;
@@ -21,9 +21,9 @@ public class Process : AggregateRoot
     public string Code { get; private set; } = null!;
     public IReadOnlyCollection<ProcessVersion> Versions => _versions.AsReadOnly();
 
-    public static Process Create(Guid tenantId, string name, string code)
+    public static Process Create(Guid PlantId, string name, string code)
     {
-        return new Process(Guid.NewGuid(), tenantId, name, code);
+        return new Process(Guid.NewGuid(), PlantId, name, code);
     }
 
     public ProcessVersion AddVersion(int versionNumber, string? description = null)
@@ -34,7 +34,7 @@ public class Process : AggregateRoot
             v.Deactivate();
         }
 
-        var version = ProcessVersion.Create(TenantId, Id, versionNumber, description);
+        var version = ProcessVersion.Create(PlantId, Id, versionNumber, description);
         _versions.Add(version);
         return version;
     }
@@ -44,8 +44,8 @@ public class ProcessVersion : BaseEntity
 {
     private readonly List<ProcessStep> _steps = new();
 
-    private ProcessVersion(Guid id, Guid tenantId, Guid processId, int versionNumber, string? description) 
-        : base(id, tenantId)
+    private ProcessVersion(Guid id, Guid PlantId, Guid processId, int versionNumber, string? description) 
+        : base(id, PlantId)
     {
         ProcessId = processId;
         VersionNumber = versionNumber;
@@ -61,14 +61,14 @@ public class ProcessVersion : BaseEntity
     
     public IReadOnlyCollection<ProcessStep> Steps => _steps.AsReadOnly();
 
-    public static ProcessVersion Create(Guid tenantId, Guid processId, int versionNumber, string? description = null)
+    public static ProcessVersion Create(Guid PlantId, Guid processId, int versionNumber, string? description = null)
     {
-        return new ProcessVersion(Guid.NewGuid(), tenantId, processId, versionNumber, description);
+        return new ProcessVersion(Guid.NewGuid(), PlantId, processId, versionNumber, description);
     }
 
     public void AddStep(int sequence, Guid operationId, Guid workCenterId, double standardTime)
     {
-        var step = ProcessStep.Create(TenantId, Id, sequence, operationId, workCenterId, standardTime);
+        var step = ProcessStep.Create(PlantId, Id, sequence, operationId, workCenterId, standardTime);
         _steps.Add(step);
     }
 
@@ -77,8 +77,8 @@ public class ProcessVersion : BaseEntity
 
 public class ProcessStep : BaseEntity
 {
-    private ProcessStep(Guid id, Guid tenantId, Guid processVersionId, int sequence, Guid operationId, Guid workCenterId, double standardTime) 
-        : base(id, tenantId)
+    private ProcessStep(Guid id, Guid PlantId, Guid processVersionId, int sequence, Guid operationId, Guid workCenterId, double standardTime) 
+        : base(id, PlantId)
     {
         ProcessVersionId = processVersionId;
         Sequence = sequence;
@@ -95,8 +95,8 @@ public class ProcessStep : BaseEntity
     public Guid WorkCenterId { get; private set; }
     public double StandardTime { get; private set; }
 
-    public static ProcessStep Create(Guid tenantId, Guid processVersionId, int sequence, Guid operationId, Guid workCenterId, double standardTime)
+    public static ProcessStep Create(Guid PlantId, Guid processVersionId, int sequence, Guid operationId, Guid workCenterId, double standardTime)
     {
-        return new ProcessStep(Guid.NewGuid(), tenantId, processVersionId, sequence, operationId, workCenterId, standardTime);
+        return new ProcessStep(Guid.NewGuid(), PlantId, processVersionId, sequence, operationId, workCenterId, standardTime);
     }
 }

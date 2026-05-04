@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -160,14 +160,14 @@ namespace Orion.Infrastructure.Migrations
                 columns: table => new
                 {
                     Key = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    TenantId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PlantId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CommandName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ResponseContent = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_IdempotencyKeys", x => new { x.Key, x.TenantId });
+                    table.PrimaryKey("PK_IdempotencyKeys", x => new { x.Key, x.PlantId });
                 });
 
             migrationBuilder.CreateTable(

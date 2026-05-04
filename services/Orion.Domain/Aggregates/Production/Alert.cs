@@ -14,12 +14,12 @@ public class Alert : AggregateRoot
 {
     private Alert(
         Guid id, 
-        Guid tenantId, 
+        Guid PlantId, 
         string message, 
         AlertSeverity severity, 
         Guid machineId, 
         Guid? productionOrderId) 
-        : base(id, tenantId)
+        : base(id, PlantId)
     {
         Message = message;
         Severity = severity;
@@ -41,13 +41,13 @@ public class Alert : AggregateRoot
     public string? AcknowledgedBy { get; private set; }
 
     public static Alert Create(
-        Guid tenantId, 
+        Guid PlantId, 
         string message, 
         AlertSeverity severity, 
         Guid machineId, 
         Guid? productionOrderId = null)
     {
-        return new Alert(Guid.NewGuid(), tenantId, message, severity, machineId, productionOrderId);
+        return new Alert(Guid.NewGuid(), PlantId, message, severity, machineId, productionOrderId);
     }
 
     public void Acknowledge(string user)

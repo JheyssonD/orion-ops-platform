@@ -1,7 +1,7 @@
 import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { tenantInterceptor } from './core/interceptors/tenant.interceptor';
+import { plantInterceptor } from './core/interceptors/plant.interceptor';
 
 import { routes } from './app.routes';
 
@@ -10,7 +10,7 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(), 
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([tenantInterceptor])
+      withInterceptors([plantInterceptor])
     )
   ]
 };

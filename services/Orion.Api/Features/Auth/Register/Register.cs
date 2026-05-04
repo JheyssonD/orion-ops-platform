@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Orion.Api.Features.Auth.Register;
 
-public record RegisterCommand(string Email, string Password, Guid TenantId) : IRequest<Result<Guid>>;
+public record RegisterCommand(string Email, string Password, Guid PlantId) : IRequest<Result<Guid>>;
 
 public class RegisterHandler : IRequestHandler<RegisterCommand, Result<Guid>>
 {
@@ -30,7 +30,7 @@ public class RegisterHandler : IRequestHandler<RegisterCommand, Result<Guid>>
         var passwordHash = _passwordHasher.Hash(request.Password);
         
         // For now, we use a fixed Role ID as we don't have the roles in DB
-        var user = User.Create(request.Email, passwordHash, request.TenantId, Guid.Empty);
+        var user = User.Create(request.Email, passwordHash, request.PlantId, Guid.Empty);
 
         await _userRepository.AddAsync(user);
 

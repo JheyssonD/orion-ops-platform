@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-interface Tenant {
+interface Plant {
   id: string;
   name: string;
   status: 'Active' | 'Inactive';
@@ -9,13 +9,13 @@ interface Tenant {
 }
 
 @Component({
-  selector: 'app-tenant-management',
+  selector: 'app-plant-management',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './tenants.component.html'
+  templateUrl: './plants.component.html'
 })
-export class TenantManagementComponent {
-  public tenants = signal<Tenant[]>([
+export class PlantManagementComponent {
+  public plants = signal<Plant[]>([
     { id: '1', name: 'Planta Monterrey', status: 'Active', modules: ['oee-dashboard', 'orders'] },
     { id: '2', name: 'Planta Queretaro', status: 'Active', modules: ['oee-dashboard', 'orders', 'gap-dashboard'] },
     { id: '3', name: 'Planta Toluca', status: 'Inactive', modules: ['oee-dashboard'] }
@@ -29,16 +29,16 @@ export class TenantManagementComponent {
     { id: 'gap-dashboard', label: 'Análisis de Gaps' }
   ];
 
-  public toggleModule(tenantId: string, moduleId: string) {
-    this.tenants.update(list => list.map(t => {
-      if (t.id === tenantId) {
-        const hasModule = t.modules.includes(moduleId);
+  public toggleModule(plantId: string, moduleId: string) {
+    this.plants.update(list => list.map(p => {
+      if (p.id === plantId) {
+        const hasModule = p.modules.includes(moduleId);
         const updatedModules = hasModule 
-          ? t.modules.filter(m => m !== moduleId)
-          : [...t.modules, moduleId];
-        return { ...t, modules: updatedModules };
+          ? p.modules.filter(m => m !== moduleId)
+          : [...p.modules, moduleId];
+        return { ...p, modules: updatedModules };
       }
-      return t;
+      return p;
     }));
   }
 }

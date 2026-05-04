@@ -15,21 +15,21 @@ namespace Orion.Infrastructure.Persistence;
 
 public class OrionDbContext : DbContext
 {
-    protected ITenantProvider TenantProvider { get; }
+    protected IPlantProvider PlantProvider { get; }
     private readonly IClock _clock;
 
     public OrionDbContext(
         DbContextOptions<OrionDbContext> options, 
-        ITenantProvider tenantProvider,
+        IPlantProvider plantProvider,
         IClock clock)
         : base(options)
     {
-        TenantProvider = tenantProvider;
+        PlantProvider = plantProvider;
         _clock = clock;
     }
 
-    public DbSet<Tenant> Tenants => Set<Tenant>();
-    public DbSet<TenantFeature> TenantFeatures => Set<TenantFeature>();
+    public DbSet<Plant> Plants => Set<Plant>();
+    public DbSet<PlantFeature> PlantFeatures => Set<PlantFeature>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Permission> Permissions => Set<Permission>();
@@ -93,9 +93,9 @@ public class OrionDbContext : DbContext
         {
             if (entry.State == EntityState.Added)
             {
-                if (entry.Entity.TenantId == Guid.Empty)
+                if (entry.Entity.PlantId == Guid.Empty)
                 {
-                    // TenantId is usually set in constructor, but can be enforced here
+                    // PlantId is usually set in constructor, but can be enforced here
                 }
             }
         }
@@ -110,20 +110,20 @@ public class OrionDbContext : DbContext
         // Apply Multi-tenancy and Soft Delete Global Query Filter
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            if (typeof(ITenantEntity).IsAssignableFrom(entityType.ClrType))
+            if (typeof(IPlantEntity).IsAssignableFrom(entityType.ClrType))
             {
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
                 
-                var tenantProperty = Expression.Property(parameter, nameof(ITenantEntity.TenantId));
-                var tenantProvider = Expression.Property(Expression.Constant(this), nameof(TenantProvider));
-                var tenantIdValue = Expression.Property(tenantProvider, nameof(ITenantProvider.TenantId));
-                var tenantFilter = Expression.Equal(tenantProperty, tenantIdValue);
+                var plantProperty = Expression.Property(parameter, nameof(IPlantEntity.PlantId));
+                var plantProvider = Expression.Property(Expression.Constant(this), nameof(PlantProvider));
+                var plantIdValue = Expression.Property(plantProvider, nameof(IPlantProvider.PlantId));
+                var plantFilter = Expression.Equal(plantProperty, plantIdValue);
 
                 var isActiveProperty = Expression.Property(parameter, nameof(BaseEntity.IsActive));
                 var isActiveConstant = Expression.Constant(true);
                 var isActiveFilter = Expression.Equal(isActiveProperty, isActiveConstant);
 
-                var combinedBody = Expression.AndAlso(tenantFilter, isActiveFilter);
+                var combinedBody = Expression.AndAlso(plantFilter, isActiveFilter);
                 var lambda = Expression.Lambda(combinedBody, parameter);
 
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
@@ -141,6 +141,6 @@ public class OrionDbContext : DbContext
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         
         // Idempotency Key
-        modelBuilder.Entity<IdempotencyKey>().HasKey(k => new { k.Key, k.TenantId });
+        modelBuilder.Entity<IdempotencyKey>().HasKey(k => new { k.Key, k.PlantId });
     }
 }

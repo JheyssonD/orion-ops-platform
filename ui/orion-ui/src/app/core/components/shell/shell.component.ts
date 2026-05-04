@@ -18,13 +18,13 @@ export class ShellComponent {
     if (!user) return [];
 
     const items = [
-      { id: 'oee-dashboard', path: '/oee-dashboard', label: 'OEE Dashboard', icon: '📊', roles: ['SystemAdmin', 'TenantAdmin', 'Operator', 'Viewer'] },
-      { id: 'orders', path: '/orders', label: 'Gestión de Órdenes', icon: '📝', roles: ['SystemAdmin', 'TenantAdmin', 'Operator'] },
-      { id: 'orders-dashboard', path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['SystemAdmin', 'TenantAdmin', 'Viewer'] },
-      { id: 'hourly-production', path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['SystemAdmin', 'TenantAdmin', 'Operator', 'Viewer'] },
-      { id: 'gap-dashboard', path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['SystemAdmin', 'TenantAdmin', 'Viewer'] },
-      { id: 'admin-tenants', path: '/admin/tenants', label: 'Gestión de Tenants', icon: '🏢', roles: ['SystemAdmin'], skipFeatureCheck: true },
-      { id: 'admin-users', path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['TenantAdmin'], skipFeatureCheck: true }
+      { id: 'oee-dashboard', path: '/oee-dashboard', label: 'OEE Dashboard', icon: '📊', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'] },
+      { id: 'orders', path: '/orders', label: 'Gestión de Órdenes', icon: '📝', roles: ['SystemAdmin', 'PlantAdmin', 'Operator'] },
+      { id: 'orders-dashboard', path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['SystemAdmin', 'PlantAdmin', 'Viewer'] },
+      { id: 'hourly-production', path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'] },
+      { id: 'gap-dashboard', path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['SystemAdmin', 'PlantAdmin', 'Viewer'] },
+      { id: 'admin-plants', path: '/admin/plants', label: 'Gestión de Plantas', icon: '🏢', roles: ['SystemAdmin'], skipFeatureCheck: true },
+      { id: 'admin-users', path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['PlantAdmin'], skipFeatureCheck: true }
     ];
 
     return items.filter(item => {

@@ -1,13 +1,13 @@
 import { Injectable, signal, computed } from '@angular/core';
 
-export type UserRole = 'SystemAdmin' | 'TenantAdmin' | 'Operator' | 'Viewer';
+export type UserRole = 'SystemAdmin' | 'PlantAdmin' | 'Operator' | 'Viewer';
 
 export interface UserContext {
   id: string;
   name: string;
   role: UserRole;
-  tenantId?: string;
-  enabledFeatures: string[]; // Lista de módulos activos para este tenant
+  plantId?: string;
+  enabledFeatures: string[]; // Lista de módulos activos para esta Planta
 }
 
 @Injectable({
@@ -18,8 +18,8 @@ export class AuthService {
   private userContext = signal<UserContext | null>({
     id: '1',
     name: 'Admin Orion',
-    role: 'SystemAdmin', // Valor inicial para pruebas
-    tenantId: '00000000-0000-0000-0000-000000000000',
+    role: 'SystemAdmin', 
+    plantId: '00000000-0000-0000-0000-000000000000',
     enabledFeatures: ['oee-dashboard', 'orders', 'orders-dashboard', 'hourly-production', 'gap-dashboard']
   });
 
@@ -28,8 +28,8 @@ export class AuthService {
   // Selectores computados
   public readonly isAuthenticated = computed(() => !!this.userContext());
   public readonly isSystemAdmin = computed(() => this.userContext()?.role === 'SystemAdmin');
-  public readonly isTenantAdmin = computed(() => this.userContext()?.role === 'TenantAdmin');
-  public readonly currentTenantId = computed(() => this.userContext()?.tenantId);
+  public readonly isPlantAdmin = computed(() => this.userContext()?.role === 'PlantAdmin');
+  public readonly currentPlantId = computed(() => this.userContext()?.plantId);
 
   public login(user: UserContext) {
     this.userContext.set(user);
@@ -46,7 +46,7 @@ export class AuthService {
 
     const rolesHierarchy: Record<UserRole, number> = {
       'SystemAdmin': 4,
-      'TenantAdmin': 3,
+      'PlantAdmin': 3,
       'Operator': 2,
       'Viewer': 1
     };

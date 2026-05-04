@@ -9,7 +9,7 @@ namespace Orion.Infrastructure.Services;
 
 public interface IShiftService
 {
-    Task<Shift?> GetCurrentShiftAsync(Guid tenantId);
+    Task<Shift?> GetCurrentShiftAsync(Guid PlantId);
 }
 
 public class ShiftService : IShiftService
@@ -21,14 +21,14 @@ public class ShiftService : IShiftService
         _context = context;
     }
 
-    public async Task<Shift?> GetCurrentShiftAsync(Guid tenantId)
+    public async Task<Shift?> GetCurrentShiftAsync(Guid PlantId)
     {
         var now = DateTime.UtcNow;
         var currentTime = now.TimeOfDay;
         var currentDay = now.DayOfWeek;
 
         var shifts = await _context.Shifts
-            .Where(s => s.TenantId == tenantId && s.IsActive)
+            .Where(s => s.PlantId == PlantId && s.IsActive)
             .ToListAsync();
 
         foreach (var shift in shifts)

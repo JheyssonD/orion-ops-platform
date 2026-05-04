@@ -25,7 +25,7 @@ public class GetUsersHandler : IRequestHandler<GetUsersQuery, Result<List<UserRe
 
     public async Task<Result<List<UserResponse>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        // Global Query Filter already applies TenantId and IsActive (unless we want to see inactive ones)
+        // Global Query Filter already applies PlantId and IsActive (unless we want to see inactive ones)
         var users = await _context.Users
             .Include(u => u.Role)
             .Select(u => new UserResponse(u.Id, u.Email, u.Role.Name, u.IsActive))

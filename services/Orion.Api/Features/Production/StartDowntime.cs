@@ -16,12 +16,12 @@ public record StartDowntimeCommand(Guid MachineId, Guid ReasonId) : IRequest<Res
 public class StartDowntimeHandler : IRequestHandler<StartDowntimeCommand, Result<Guid>>
 {
     private readonly OrionDbContext _context;
-    private readonly ITenantProvider _tenantProvider;
+    private readonly IPlantProvider _PlantProvider;
 
-    public StartDowntimeHandler(OrionDbContext context, ITenantProvider tenantProvider)
+    public StartDowntimeHandler(OrionDbContext context, IPlantProvider PlantProvider)
     {
         _context = context;
-        _tenantProvider = tenantProvider;
+        _PlantProvider = PlantProvider;
     }
 
     public async Task<Result<Guid>> Handle(StartDowntimeCommand request, CancellationToken cancellationToken)
@@ -33,7 +33,7 @@ public class StartDowntimeHandler : IRequestHandler<StartDowntimeCommand, Result
         if (activeDowntime) 
             return Result<Guid>.Failure(new Error("Downtime.AlreadyActive", "Machine is already in downtime."));
 
-        var downtime = DowntimeEvent.Create(_tenantProvider.TenantId, request.MachineId, request.ReasonId);
+        var downtime = DowntimeEvent.Create(_PlantProvider.PlantId, request.MachineId, request.ReasonId);
 
         await _context.DowntimeEvents.AddAsync(downtime, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);

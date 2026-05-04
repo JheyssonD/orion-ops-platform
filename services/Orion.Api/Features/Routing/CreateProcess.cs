@@ -24,19 +24,19 @@ public record CreateProcessStepRequest(
 public class CreateProcessHandler : IRequestHandler<CreateProcessCommand, Result<Guid>>
 {
     private readonly OrionDbContext _context;
-    private readonly ITenantProvider _tenantProvider;
+    private readonly IPlantProvider _PlantProvider;
 
-    public CreateProcessHandler(OrionDbContext context, ITenantProvider tenantProvider)
+    public CreateProcessHandler(OrionDbContext context, IPlantProvider PlantProvider)
     {
         _context = context;
-        _tenantProvider = tenantProvider;
+        _PlantProvider = PlantProvider;
     }
 
     public async Task<Result<Guid>> Handle(CreateProcessCommand request, CancellationToken cancellationToken)
     {
-        var tenantId = _tenantProvider.TenantId;
+        var PlantId = _PlantProvider.PlantId;
         
-        var process = Process.Create(tenantId, request.Name, request.Code);
+        var process = Process.Create(PlantId, request.Name, request.Code);
         
         // Version 1
         var version = process.AddVersion(1, "Versión inicial");

@@ -6,8 +6,8 @@ namespace Orion.Domain.Aggregates.Users;
 
 public class User : AggregateRoot
 {
-    private User(Guid id, string email, string passwordHash, Guid tenantId, Guid roleId) 
-        : base(id, tenantId)
+    private User(Guid id, string email, string passwordHash, Guid plantId, Guid roleId) 
+        : base(id, plantId)
     {
         Email = email;
         PasswordHash = passwordHash;
@@ -22,9 +22,9 @@ public class User : AggregateRoot
     
     public Role Role { get; private set; } = null!;
 
-    public static User Create(string email, string passwordHash, Guid tenantId, Guid roleId)
+    public static User Create(string email, string passwordHash, Guid plantId, Guid roleId)
     {
-        return new User(Guid.NewGuid(), email, passwordHash, tenantId, roleId);
+        return new User(Guid.NewGuid(), email, passwordHash, plantId, roleId);
     }
 
     public void UpdateRole(Guid roleId)
@@ -44,7 +44,7 @@ public class Role : BaseEntity
 {
     private readonly List<Permission> _permissions = new();
 
-    private Role(Guid id, Guid tenantId, string name) : base(id, tenantId)
+    private Role(Guid id, Guid plantId, string name) : base(id, plantId)
     {
         Name = name;
     }
@@ -54,9 +54,9 @@ public class Role : BaseEntity
     public string Name { get; private set; } = null!;
     public IReadOnlyCollection<Permission> Permissions => _permissions.AsReadOnly();
 
-    public static Role Create(Guid tenantId, string name)
+    public static Role Create(Guid plantId, string name)
     {
-        return new Role(Guid.NewGuid(), tenantId, name);
+        return new Role(Guid.NewGuid(), plantId, name);
     }
 
     public void AddPermission(Permission permission)
@@ -70,7 +70,7 @@ public class Role : BaseEntity
 
 public class Permission : BaseEntity
 {
-    private Permission(Guid id, Guid tenantId, string name) : base(id, tenantId)
+    private Permission(Guid id, Guid plantId, string name) : base(id, plantId)
     {
         Name = name;
     }
@@ -79,8 +79,8 @@ public class Permission : BaseEntity
 
     public string Name { get; private set; } = null!;
 
-    public static Permission Create(Guid tenantId, string name)
+    public static Permission Create(Guid plantId, string name)
     {
-        return new Permission(Guid.NewGuid(), tenantId, name);
+        return new Permission(Guid.NewGuid(), plantId, name);
     }
 }
