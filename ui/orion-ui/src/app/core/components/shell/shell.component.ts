@@ -12,6 +12,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class ShellComponent {
   private authService = inject(AuthService);
+  public user = this.authService.user;
 
   public menuItems = computed(() => {
     const user = this.authService.user();

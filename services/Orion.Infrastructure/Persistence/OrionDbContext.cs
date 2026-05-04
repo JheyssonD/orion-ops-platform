@@ -4,7 +4,7 @@ using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Catalogs;
 using Orion.Domain.Aggregates.Production;
 using Orion.Domain.Aggregates.Routing;
-using Orion.Domain.Aggregates.Tenancy;
+using Orion.Domain.Aggregates.Plants;
 using Orion.Domain.Aggregates.Users;
 using Orion.Domain.Common;
 using Orion.Infrastructure.Persistence.Idempotency;

@@ -6,8 +6,8 @@ export interface UserContext {
   id: string;
   name: string;
   role: UserRole;
-  plantId?: string;
-  enabledFeatures: string[]; // Lista de módulos activos para esta Planta
+  plantId: string | null; // Null para administradores de sistema
+  enabledFeatures: string[]; // Lista de módulos activos
 }
 
 @Injectable({
@@ -19,7 +19,7 @@ export class AuthService {
     id: '1',
     name: 'Admin Orion',
     role: 'SystemAdmin', 
-    plantId: '00000000-0000-0000-0000-000000000000',
+    plantId: null, // Los administradores de sistema no pertenecen a una planta
     enabledFeatures: ['oee-dashboard', 'orders', 'orders-dashboard', 'hourly-production', 'gap-dashboard']
   });
 
