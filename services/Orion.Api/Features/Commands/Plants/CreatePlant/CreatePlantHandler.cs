@@ -1,3 +1,4 @@
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Orion.Domain.Aggregates.Plants;
 using Orion.Domain.Common;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Orion.Api.Features.Commands.Plants.CreatePlant;
 
-public class CreatePlantHandler
+public class CreatePlantHandler : IRequestHandler<CreatePlantCommand, Result<Guid>>
 {
     private readonly OrionDbContext _context;
 
@@ -21,17 +22,17 @@ public class CreatePlantHandler
     {
         // 1. Validations
         if (string.IsNullOrWhiteSpace(command.Name))
-            return Result.Failure<Guid>(new Error("Plant.NameRequired", "Name is required."));
+            return Result<Guid>.Failure(new Error("Plant.NameRequired", "Name is required."));
 
         if (string.IsNullOrWhiteSpace(command.Identifier))
-            return Result.Failure<Guid>(new Error("Plant.IdentifierRequired", "Identifier is required."));
+            return Result<Guid>.Failure(new Error("Plant.IdentifierRequired", "Identifier is required."));
 
         // 2. Check Uniqueness
         var exists = await _context.Plants
             .AnyAsync(p => p.Identifier == command.Identifier, cancellationToken);
 
         if (exists)
-            return Result.Failure<Guid>(new Error("Plant.DuplicateIdentifier", $"Plant with identifier '{command.Identifier}' already exists."));
+            return Result<Guid>.Failure(new Error("Plant.DuplicateIdentifier", $"Plant with identifier '{command.Identifier}' already exists."));
 
         // 3. Create Domain Aggregate
         var plant = Plant.Create(command.Name, command.Identifier);
@@ -46,6 +47,6 @@ public class CreatePlantHandler
         _context.Plants.Add(plant);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(plant.Id);
+        return Result<Guid>.Success(plant.Id);
     }
 }
