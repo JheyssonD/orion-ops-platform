@@ -117,7 +117,12 @@ public class OrionDbContext : DbContext
                 var plantProperty = Expression.Property(parameter, nameof(IPlantEntity.PlantId));
                 var plantProvider = Expression.Property(Expression.Constant(this), nameof(PlantProvider));
                 var plantIdValue = Expression.Property(plantProvider, nameof(IPlantProvider.PlantId));
-                var plantFilter = Expression.Equal(plantProperty, plantIdValue);
+                
+                // (PlantProvider.PlantId == Guid.Empty) || (e.PlantId == PlantProvider.PlantId)
+                var emptyGuid = Expression.Constant(Guid.Empty);
+                var isSystemAdmin = Expression.Equal(plantIdValue, emptyGuid);
+                var isSamePlant = Expression.Equal(plantProperty, plantIdValue);
+                var plantFilter = Expression.OrElse(isSystemAdmin, isSamePlant);
 
                 var isActiveProperty = Expression.Property(parameter, nameof(BaseEntity.IsActive));
                 var isActiveConstant = Expression.Constant(true);
