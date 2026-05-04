@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Orion.Domain.Abstractions;
 using Orion.Domain.Aggregates.Catalogs;
+using Orion.Domain.Aggregates.Production;
 using Orion.Domain.Aggregates.Routing;
 using Orion.Domain.Aggregates.Users;
 using Orion.Domain.Common;
@@ -33,6 +34,10 @@ public class OrionDbContext : DbContext
     public DbSet<Process> Processes => Set<Process>();
     public DbSet<ProcessVersion> ProcessVersions => Set<ProcessVersion>();
     public DbSet<ProcessStep> ProcessSteps => Set<ProcessStep>();
+
+    // Production
+    public DbSet<ProductionOrder> ProductionOrders => Set<ProductionOrder>();
+    public DbSet<OrderOperation> OrderOperations => Set<OrderOperation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -227,3 +227,55 @@ CREATE INDEX [IX_ProcessVersions_ProcessId] ON [ProcessVersions] ([ProcessId]);
 2026-05-04 15:24:56.941 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES (N'20260504192452_AddRouting', N'8.0.0');
+2026-05-04 15:27:40.351 -04:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2026-05-04 15:27:40.381 -04:00 [INF] Executed DbCommand (7ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+2026-05-04 15:27:40.383 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2026-05-04 15:27:40.383 -04:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+2026-05-04 15:27:40.392 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [MigrationId], [ProductVersion]
+FROM [__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-05-04 15:27:40.400 -04:00 [INF] Applying migration '20260504192736_AddProduction'.
+2026-05-04 15:27:40.443 -04:00 [INF] Executed DbCommand (11ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE [ProductionOrders] (
+    [Id] uniqueidentifier NOT NULL,
+    [OrderNumber] nvarchar(max) NOT NULL,
+    [ProductId] uniqueidentifier NOT NULL,
+    [TargetQuantity] float NOT NULL,
+    [ScheduledStartDate] datetime2 NOT NULL,
+    [State] int NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NULL,
+    [UpdatedAt] datetime2 NULL,
+    [UpdatedBy] nvarchar(max) NULL,
+    CONSTRAINT [PK_ProductionOrders] PRIMARY KEY ([Id])
+);
+2026-05-04 15:27:40.444 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE [OrderOperations] (
+    [Id] uniqueidentifier NOT NULL,
+    [ProductionOrderId] uniqueidentifier NOT NULL,
+    [Sequence] int NOT NULL,
+    [OperationId] uniqueidentifier NOT NULL,
+    [WorkCenterId] uniqueidentifier NOT NULL,
+    [StandardTime] float NOT NULL,
+    [Status] int NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NULL,
+    [UpdatedAt] datetime2 NULL,
+    [UpdatedBy] nvarchar(max) NULL,
+    CONSTRAINT [PK_OrderOperations] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_OrderOperations_ProductionOrders_ProductionOrderId] FOREIGN KEY ([ProductionOrderId]) REFERENCES [ProductionOrders] ([Id]) ON DELETE CASCADE
+);
+2026-05-04 15:27:40.445 -04:00 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX [IX_OrderOperations_ProductionOrderId] ON [OrderOperations] ([ProductionOrderId]);
+2026-05-04 15:27:40.445 -04:00 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260504192736_AddProduction', N'8.0.0');
