@@ -1,45 +1,389 @@
-# 📑 Seguridad Granular y Multitenancy
+# 📑 07. Seguridad y Multitenancy (Low-Cost Edition)
 
-## 1. Autenticación y Autorización Híbrida (PBAC)
-### 🔹 El Qué
-Implementación de un sistema de identidad basado en **JWT (JSON Web Tokens)** con un modelo híbrido de **Roles y Permisos (Claims)**.
+---
 
-### 🔹 El Por Qué
-Los roles son muy rígidos. Necesitamos validación basada en permisos (`Policy-Based Authorization`).
+## 1. Modelo de Multitenancy (Obligatorio desde día 1)
 
-### 🔹 El Para Qué
-Para asegurar la **responsabilidad (Accountability)** y cumplir con normativas de auditoría.
+### 🔹 Qué
 
-### 🔹 El Cómo
-```csharp
-[Authorize(Policy = "Orders.Release")]
+Aislamiento **lógico estricto por `TenantId`**, aplicado en:
+
+* Write Model
+* Queries
+* Eventos
+* Idempotencia
+
+---
+
+### 🔹 Regla fundamental
+
+```text
+Toda operación requiere TenantId (read/write/event)
 ```
 
 ---
 
-## 2. Seguridad Multi-Tenant (Tenant Isolation)
-### 🔹 El Qué
-Validación estricta de la pertenencia del usuario al `TenantId`.
+### 🔹 Enforcement mínimo (suficiente en low cost)
 
-### 🔹 El Por Qué
-El mayor riesgo es el "Cross-Tenant Data Leak". Un usuario no debe ver datos de otra empresa simplemente cambiando un ID en la URL.
+#### 1. Base entity
 
-### 🔹 El Para Qué
-Garantizar el **aislamiento lógico total** de la información.
-
-### 🔹 El Cómo
-El usuario puede pertenecer a múltiples Tenants, pero el **contexto activo = 1 Tenant por sesión**.
-El JWT incluye:
-```json
+```csharp
+public abstract class TenantEntity
 {
-  "userId": "guid",
-  "tenantId": "ACTIVE_TENANT_GUID"
+    public Guid TenantId { get; protected set; }
 }
 ```
-* Nunca confiar en el `tenantId` del request $\implies$ usar siempre el del token.
 
-## 3. Gestión de Tokens
+---
 
-- Expiración JWT: 15 min
-- Refresh Token: 7 días
-- Rotación obligatoria en cada refresh
+#### 2. Tenant Provider
+
+```csharp
+public interface ITenantProvider
+{
+    Guid TenantId { get; }
+}
+```
+
+Fuente: JWT
+
+---
+
+#### 3. Global Query Filter (EF Core)
+
+```csharp
+modelBuilder.Entity<Order>()
+    .HasQueryFilter(e => e.TenantId == _tenantProvider.TenantId);
+```
+
+---
+
+### 🔹 Regla crítica
+
+| Violación           | Impacto         |
+| ------------------- | --------------- |
+| Query sin TenantId  | Data leak       |
+| Write sin TenantId  | Corrupción      |
+| Evento sin TenantId | No trazabilidad |
+
+---
+
+## 2. Scope Operativo (Simplificado)
+
+### 🔹 Low cost decision
+
+```text
+Tenant → Plant → Line (opcional en fase 1)
+```
+
+👉 Solo **TenantId obligatorio**
+👉 `PlantId` y `LineId` pueden agregarse progresivamente
+
+---
+
+### 🔹 Evento mínimo requerido
+
+```csharp
+public abstract record IntegrationEvent
+{
+    public Guid EventId { get; init; }
+    public DateTime OccurredAtUtc { get; init; }
+
+    public Guid TenantId { get; init; }
+
+    public Guid CorrelationId { get; init; }
+}
+```
+
+👉 Se reduce payload sin perder trazabilidad base
+
+---
+
+## 3. Autenticación (Simplificada)
+
+### 🔹 Estándar
+
+* JWT (Bearer)
+* Firma válida (issuer configurable)
+
+---
+
+### 🔹 Claims mínimas
+
+| Claim     | Obligatorio |
+| --------- | ----------- |
+| sub       | ✅           |
+| tenant_id | ✅           |
+
+---
+
+### 🔹 Regla
+
+```text
+Sin tenant_id → 401 Unauthorized
+```
+
+---
+
+### 🔹 Low cost decision
+
+❌ No OIDC complejo al inicio
+✅ JWT simple (Auth0, Firebase Auth, o custom)
+
+---
+
+## 4. Autorización (Reducida pero correcta)
+
+### 🔹 Modelo
+
+```text
+Policy-based simple
+```
+
+---
+
+### 🔹 Ejemplo
+
+```csharp
+[Authorize(Policy = "CanStartOperation")]
+```
+
+---
+
+### 🔹 Definición mínima
+
+```csharp
+options.AddPolicy("CanStartOperation",
+    p => p.RequireClaim("permissions", "operation:start"));
+```
+
+---
+
+### 🔹 Low cost decision
+
+❌ No RBAC complejo
+❌ No motor externo
+✅ Policies simples en API
+
+---
+
+## 5. Aislamiento en Base de Datos (Fase 1)
+
+### 🔹 Qué se mantiene
+
+✅ Filtro por Tenant en aplicación
+✅ Índices por Tenant
+
+---
+
+### 🔹 Qué se elimina temporalmente
+
+❌ Row-Level Security (RLS)
+
+---
+
+### 🔹 Índice obligatorio
+
+```sql
+CREATE INDEX IX_Orders_Tenant
+ON Orion.Orders (TenantId);
+```
+
+---
+
+### 🔹 Justificación
+
+RLS agrega:
+
+* complejidad
+* debugging difícil
+* overhead
+
+👉 Se introduce en fase 2+
+
+---
+
+## 6. Auditoría (Versión Low Cost)
+
+### 🔹 Qué
+
+Auditoría **mínima pero útil**
+
+---
+
+### 🔹 Estrategia
+
+```text
+Logs estructurados (NO tabla dedicada aún)
+```
+
+---
+
+### 🔹 Log mínimo
+
+```json
+{
+  "action": "StartOperation",
+  "tenantId": "...",
+  "userId": "...",
+  "aggregateId": "...",
+  "correlationId": "...",
+  "timestamp": "..."
+}
+```
+
+---
+
+### 🔹 Low cost decision
+
+❌ No tabla AuditLogs aún
+❌ No pipeline asíncrono
+✅ Logging estructurado (Serilog)
+
+---
+
+## 7. Seguridad en Transporte
+
+### 🔹 Obligatorio
+
+* HTTPS (TLS)
+* Rechazar HTTP
+
+---
+
+### 🔹 Low cost
+
+👉 Configuración del hosting (nginx / cloud)
+👉 No necesitas setup complejo
+
+---
+
+## 8. Dispositivos / IIoT (POSTERGADO)
+
+### 🔹 Fase 1
+
+❌ No API Keys
+❌ No rotación
+
+---
+
+### 🔹 Alternativa
+
+👉 Todo entra vía API autenticada (JWT)
+
+---
+
+### 🔹 Fase futura
+
+* API Keys por dispositivo
+* Rotación
+* Vault
+
+---
+
+## 9. Protección contra Replays (Idempotencia)
+
+### 🔹 Qué
+
+Protección contra duplicados
+
+---
+
+### 🔹 Implementación low cost
+
+```text
+SQL Table (NO Redis)
+```
+
+---
+
+### 🔹 Esquema
+
+```sql
+IdempotencyKeys
+---------------
+Key
+TenantId
+Command
+Response
+CreatedAtUtc
+```
+
+---
+
+### 🔹 Regla
+
+```text
+Si existe → devolver respuesta previa
+```
+
+---
+
+## 10. Threat Model (Simplificado)
+
+| Riesgo                | Mitigación     |
+| --------------------- | -------------- |
+| Data leak             | Tenant filter  |
+| Replay                | Idempotencia   |
+| Token inválido        | Validación JWT |
+| Acceso indebido       | Policies       |
+| Falta de trazabilidad | Logs           |
+
+---
+
+## 11. Observabilidad de Seguridad (Básica)
+
+### 🔹 Logs clave
+
+* Auth failures
+* Forbidden access
+* Commands ejecutados
+
+---
+
+### 🔹 Low cost
+
+❌ No métricas avanzadas
+❌ No alerting complejo
+✅ Logs + correlationId
+
+---
+
+## 12. Enforcement Checklist (Low Cost)
+
+* [ ] Todas las entidades tienen TenantId
+* [ ] JWT incluye tenant_id
+* [ ] Query Filter activo
+* [ ] Policies básicas configuradas
+* [ ] Idempotencia en SQL
+* [ ] Logs con CorrelationId
+* [ ] HTTPS obligatorio
+
+---
+
+## 13. Anti-Patterns Prohibidos (Siguen siendo críticos)
+
+| Anti-pattern              | Impacto        |
+| ------------------------- | -------------- |
+| ignorar TenantId          | data leak      |
+| lógica de auth en handler | inconsistencia |
+| no validar JWT            | acceso total   |
+| no usar idempotencia      | duplicación    |
+
+---
+
+## 14. Principio Rector (Low Cost)
+
+> **“Primero aislamiento y trazabilidad, luego sofisticación.
+> Si no puedes garantizar TenantId y consistencia, no tienes sistema.”**
+
+---
+
+## 15. Resultado
+
+Esta versión te deja:
+
+* ✔ Multi-tenant real desde día 1
+* ✔ Seguridad suficiente para producción inicial
+* ✔ Costo casi cero
+* ✔ Base limpia para escalar

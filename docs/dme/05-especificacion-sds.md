@@ -1,140 +1,400 @@
-# 📑 Especificación Formal de Comportamiento (SDS)
-
-## 1. Flujo de Operaciones: Grafo de Dependencias (DAG)
-### 🔹 El Qué
-La transición de un flujo lineal a un modelo de Dependencias Explícitas entre `ProcessSteps`. Cada operación puede tener $N$ predecesoras y $N$ sucesoras.
-
-### 🔹 El Por Qué
-La manufactura real es una red. No se puede "Ensamblar" (Op C) si el "Chasis" (Op A) y el "Motor" (Op B) no están listos. Si no hay dependencia definida, el sistema asume paralelismo por defecto.
-
-### 🔹 El Para Qué
-Para que cada planta (Tenant) modele su realidad exacta, optimizando tiempos al no bloquear tareas que pueden correr simultáneamente.
-
-### 🔹 Reglas de Integridad en Configuración
-* **Detección de Ciclos (DFS):** Es obligatorio ejecutar un algoritmo de Búsqueda en Profundidad antes de guardar cualquier cambio en el flujo. Si A depende de B y B depende de A, el sistema arroja `400 Bad Request` con el código `CIRCULAR_DEPENDENCY_DETECTED`.
-* **Validación de Dominio:** Todas las dependencias deben pertenecer al mismo `ProcessId` y al mismo `TenantId`.
-
-### 🔹 Reglas de Ejecución en Runtime
-* **Criterio de Inicio (Lógica AND):** El comando `StartOperation(C)` solo es válido si:
-  `NOT EXISTS (SELECT 1 FROM OrderOperations WHERE Id IN (Predecesores_de_C) AND Status != 'Finished')`.
-* **Respuesta de Error:** Si hay dependencias pendientes, devolver `409 Conflict`.
-* **Paralelismo Implícito:** Cualquier operación sin sucesores definidos se considera "Raíz" y se habilita apenas la orden pasa a `InProgress`.
+# 📑 05. Especificación Formal de Comportamiento (SDS · Low-Cost First Edition)
 
 ---
 
-## 2. Lógica de Colisión y Solapamiento de GAP
-### 🔹 El Qué
-Un sistema de reglas para gestionar la concurrencia entre GAPs automáticos (detectados por el sistema) y manuales (reportados por el operario).
+## 1. API Contracts (Superficie Pública)
 
-### 🔹 El Por Qué
-Si el Worker detecta un retraso de tiempo y el operario reporta simultáneamente una falla mecánica, tener dos registros de "pérdida" para el mismo lapso de tiempo duplicaría la penalización en el OEE.
+### 🔹 Qué se mantiene
 
-### 🔹 El Para Qué
-Para garantizar que el historial de desviaciones sea limpio, único por operación y que la "causa raíz" manual siempre tenga prioridad.
-
-### 🔹 Reglas de Prioridad y Precedencia
-* **Prioridad del Humano (Manual > Auto):** Si un operario reporta un GAP manual (ej. "Falla de Calidad"), el sistema debe ignorar las alertas automáticas de retraso.
-* **Unicidad Temporal:** No pueden existir dos GAPs activos (`EndTime IS NULL`) para la misma `OperationId`.
-* **Conversión Silenciosa:** Si el Worker detecta un retraso y ya hay un GAP activo, no crea uno nuevo. Si el operario reporta un GAP manual y ya había uno automático, el sistema cierra el automático con la fecha actual y abre el manual.
+✔ Versionado por URL
+✔ Contratos explícitos
+✔ Inmutabilidad de versiones
 
 ---
 
-## 3. Reglas de Borde y Hardening
+### 🔹 Regla
 
-### 3.1 Consistencia del Estado: Orden vs. Operaciones
-* **Regla de Avance:** Si $\exists$ al menos una operación con `Status == InProgress`, entonces `Order.Status = InProgress`.
-* **Regla de Cierre:** `Order.Status = Completed` **únicamente** cuando $\forall$ operaciones tengan `Status == Finished`.
-
-### 3.2 DAG Extendido: Manejo de Fallos y Bloqueos
-* **Estados:** `Pending`, `Ready`, `InProgress`, `Blocked` (dependencia fallida), `Finished`, `Failed`.
-* **Regla de Propagación:** Si la Operación A tiene como resultado `Failed`, todas sus sucesoras (B, C) pasan a `Blocked`.
-
-### 3.3 Resolución de Concurrencia (409 Conflict)
-* **Acción:** Ante un `DbUpdateConcurrencyException`, el sistema captura la excepción y retorna un `409 Conflict`.
-* **Payload:** Incluye el estado actual en DB.
-
-### 3.4 Estado de Ejecución vs. Estado Lógico
-* **Status (Lógico):** `InProgress`.
-* **ExecutionState (Físico):** `Running` | `Paused`. (GAP activo $\implies$ `Paused`).
-
-### 3.5 Acciones Compensatorias (Soft Rollback)
-* `RevertToReleasedCommand`: Solo si ninguna operación ha iniciado.
-* `UndoStartOperationCommand`: Permitido solo si: $Now - StartTime \le 5$ min, sin GAPs, sin producción y sin sucesoras iniciadas.
-
-### 3.6 Idempotencia y Resiliencia del Worker
-* Captura de excepción de violación de índice único (`UX_ActiveGap`).
-
----
-
-## 4. Modo de Fallo
-* **Violación de invariante:** `DomainException` (no recoverable).
-* **Violación de precondición:** `BusinessRuleException` (feedback al usuario).
-
-## 5. Reglas de Concurrencia (409 Conflict)
-
-### 5.1 Condiciones que disparan el error
-1.  **Estado de Orden:**
-    - Intentar `StartOperation` cuando Order.Status != Released
-    - Intentar `CompleteOperation` cuando la orden no está en curso
-
-2.  **Estado de Operación:**
-    - Intentar `StartOperation` cuando Operation.Status != Ready
-    - Intentar `CompleteOperation` cuando Operation.Status != InProgress
-
-3.  **Asignación:**
-    - Reasignar operación a usuario diferente del asignado
-    - Intentar operar en operación asignada a otro usuario
-
-4.  **Dependencias:**
-    - Intentar iniciar operación con predecesoras pendientes
-
-5.  **RowVersion:**
-    - Detección de modificación externa
-
-### 5.2 Validación específica: 5 minutos límite
-```csharp
-// Solo 5 minutos para deshacer
-if (DateTime.UtcNow - op.StartTime > TimeSpan.FromMinutes(5))
-    throw new BusinessRuleException("Time limit exceeded");
+```text
+/api/v{version}/{bounded-context}/{feature}
 ```
 
-### 5.3 Payload del 409 Conflict
+✔ Igual que industrial
+❌ Sin versionado por headers (innecesario fase 1)
+
+---
+
+### 🔹 Regla dura
+
+* ❌ No breaking changes en v1
+* ✅ Cambios incompatibles → v2
+* ✅ Campos nuevos → opcionales
+
+---
+
+## 2. Modelo: Command vs Query (SIN CAMBIO CONCEPTUAL)
+
+| Tipo    | Naturaleza | Garantía            |
+| ------- | ---------- | ------------------- |
+| Command | Mutación   | ACID + Idempotencia |
+| Query   | Lectura    | Near-real-time      |
+
+---
+
+### 🔹 Ajuste clave
+
+```text
+Eventual consistency existe, pero todo vive en la misma DB
+```
+
+👉 No hay Read DB separada aún
+
+---
+
+## 3. Command Contract (SE MANTIENE COMPLETO)
+
+Sigue siendo obligatorio:
+
+```text
+PreConditions
+PostConditions
+SideEffects
+Events Emitted
+Idempotency Behavior
+```
+
+👉 Esto NO se simplifica (es core del sistema)
+
+---
+
+## 4. Ejemplo: StartOperation (Ajustado)
+
+---
+
+### 🔹 Endpoint
+
+```http
+POST /api/v1/orders/start-operation
+```
+
+---
+
+### 🔹 Request
+
 ```json
 {
-  "code": "CONCURRENCY_VIOLATION",
-  "message": "Operación no se puede iniciar. Estado actual: InProgress",
-  "details": {
-    "orderId": "...",
-    "operationId": "...",
-    "currentStatus": "InProgress",
-    "currentStatusTimestamp": "2023-10-27T14:30:00Z",
-    "proposedAction": "StartOperation"
-  }
+  "orderId": "guid",
+  "operationId": "guid",
+  "machineId": "guid"
 }
 ```
 
-## 6. Catálogo de Errores
+---
 
-| Code | HTTP | Descripción |
-|------|------|------------|
-| OPERATION_NOT_READY | 409 | La operación no está lista |
-| CONCURRENCY_CONFLICT | 409 | Otro usuario modificó el estado |
-| WORKCENTER_BUSY | 422 | Centro de trabajo ocupado |
+### 🔹 Headers
 
-## 7. Contratos API
+```http
+X-Idempotency-Key: string
+Authorization: Bearer JWT
+```
 
-### StartOperation
+---
 
-Request:
+### 🔹 Pre-condiciones
+
+(SIN CAMBIO)
+
+---
+
+### 🔹 Post-condiciones
+
+(SIN CAMBIO)
+
+---
+
+### 🔹 Eventos
+
+```text
+OperationStartedDomainEvent
+```
+
+---
+
+### 🔹 Side Effects (LOW COST)
+
+```text
+✔ Outbox insert (misma DB)
+✔ BackgroundService procesa evento
+❌ Realtime (no SignalR aún)
+❌ Broker externo
+```
+
+---
+
+### 🔹 Respuesta (ajuste importante)
+
+```http
+200 OK
+```
+
+```json
 {
-  operationId: Guid,
-  workCenterId: Guid,
-  idempotencyKey: string
+  "operationId": "guid",
+  "status": "InProgress"
 }
+```
 
-Response:
-{
-  operationId: Guid,
-  status: "InProgress",
-  executionState: "Running"
-}
+---
+
+### 🔥 Cambio clave
+
+❗ En low cost:
+
+```text
+202 Accepted → NO tiene sentido sin procesamiento distribuido
+```
+
+👉 Usas `200 OK` porque el commit ya ocurrió
+
+---
+
+## 5. Idempotencia (SQL-only)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial | Low Cost |
+| ---------- | -------- |
+| Redis + DB | ❌        |
+| Solo DB    | ✅        |
+
+---
+
+### 🔹 Flujo
+
+```text
+Request
+  ↓
+Check DB (IdempotencyKeys)
+  ↓
+[Existe] → return response
+[No existe] → ejecutar → guardar resultado
+```
+
+---
+
+### 🔹 Reglas
+
+* TTL: opcional (puedes limpiar por job simple)
+* Scope: `TenantId + Command + Key`
+
+---
+
+### 🔹 Resultado
+
+✔ Consistencia garantizada
+✔ 0 costo
+❌ Más lento (aceptable)
+
+---
+
+## 6. Modelo de Errores (SE MANTIENE)
+
+---
+
+### 🔹 Formato
+
+(SIN CAMBIO)
+
+✔ RFC 7807
+✔ `code` obligatorio
+✔ `correlationId` obligatorio
+
+---
+
+### 🔹 Implementación
+
+```text
+Middleware global
+```
+
+👉 No necesitas infraestructura adicional
+
+---
+
+## 7. Semántica HTTP (Ajustada)
+
+| Caso          | Código |
+| ------------- | ------ |
+| éxito command | 200    |
+| éxito query   | 200    |
+| validación    | 400    |
+| no encontrado | 404    |
+| conflicto     | 409    |
+| no autorizado | 401    |
+| forbidden     | 403    |
+| error interno | 500    |
+
+---
+
+### 🔥 Cambio clave
+
+❌ 202 eliminado
+👉 No hay async distribuido real aún
+
+---
+
+## 8. Consistencia Observacional
+
+---
+
+### 🔹 Modelo real
+
+```text
+Command → DB → Outbox → Background → misma DB
+```
+
+---
+
+### 🔹 Tipo
+
+| Tipo  | Estado         |
+| ----- | -------------- |
+| Write | Strong         |
+| Read  | Near-real-time |
+
+---
+
+### 🔹 SLA ajustado
+
+| Tipo         | Latencia |
+| ------------ | -------- |
+| Command      | <250ms   |
+| Proyecciones | 1–3s     |
+| OEE          | 3–5s     |
+
+---
+
+## 9. Query Contract (SIMPLIFICADO)
+
+---
+
+### 🔵 `GetOrdersDashboard`
+
+---
+
+### 🔹 Endpoint
+
+```http
+GET /api/v1/orders/dashboard
+```
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial         | Low Cost |
+| ------------------ | -------- |
+| Dapper obligatorio | ❌        |
+| Read DB            | ❌        |
+| EF prohibido       | ❌        |
+
+---
+
+### 🔹 Estrategia
+
+```text
+✔ EF Core (Select optimizado)
+✔ SQL directo solo si es necesario
+```
+
+---
+
+### 🔹 Regla
+
+```text
+Primero EF → optimizar después si duele
+```
+
+---
+
+### 🔹 Respuesta
+
+(SIN CAMBIO)
+
+---
+
+## 10. Seguridad (SE MANTIENE)
+
+---
+
+### 🔹 Reglas
+
+✔ TenantId desde JWT
+✔ Validación por endpoint
+✔ Aislamiento multi-tenant
+
+---
+
+👉 Esto NO se toca
+
+---
+
+## 11. Observabilidad (SIMPLIFICADA)
+
+---
+
+### 🔹 Logs mínimos
+
+```text
+CorrelationId
+CommandType
+Latency
+Result
+```
+
+---
+
+### 🔹 Qué se elimina
+
+❌ OpenTelemetry
+❌ tracing distribuido
+
+👉 Se deja preparado, no implementado
+
+---
+
+## 12. Anti-Patterns (SIGUEN IGUAL)
+
+No cambian.
+Esto es arquitectura, no infraestructura.
+
+---
+
+## 13. Enforcement Checklist (Ajustado)
+
+* [ ] Commands con pre/post condiciones
+* [ ] Idempotency en DB
+* [ ] Endpoints versionados
+* [ ] RFC 7807 implementado
+* [ ] Queries con EF optimizado
+* [ ] Sin infra externa
+* [ ] Outbox activo
+
+---
+
+## 14. Principio Rector (Low Cost SDS)
+
+> **“Formaliza el comportamiento, simplifica la ejecución.”**
+
+---
+
+## 15. Resultado Final
+
+Con esta versión tienes:
+
+✔ Contratos sólidos (igual que enterprise)
+✔ Implementación simple (monolito real)
+✔ 0 dependencias externas
+✔ Consistencia garantizada
+✔ Listo para escalar sin romper API

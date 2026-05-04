@@ -1,58 +1,369 @@
-# 📑 Modelado de Métricas y OEE
-
-## 1. Métricas de OEE (Rendimiento y Calidad)
-Se modelan a nivel de **`OrderOperation`**, no de `Order`.
-
-### 🔹 Estructura del Modelo
-```csharp
-public class OrderOperation
-{
-    public double TargetQuantity { get; private set; }
-    public double ProducedQuantity { get; private set; }
-    public double ScrapQuantity { get; private set; }
-    public double StandardCycleTime { get; private set; }
-}
-```
-
-### 🔹 El Por Qué
-El OEE no es homogéneo en toda la orden: cada operación puede tener distinta velocidad, distinta merma y distinto cuello de botella. Si se pone en `Order`, se pierde granularidad y se distorsiona el rendimiento.
-
-### 🔹 Reglas Adicionales
-* `ProducedQuantity >= ScrapQuantity`.
-* No se puede completar la operación si `ProducedQuantity == 0`.
+# 📑 06. Modelado de Métricas y OEE (Low-Cost First Edition)
 
 ---
 
-## 2. Definición Operacional de Métricas (OEE)
+## 1. Definición Formal de OEE (SE MANTIENE)
 
-$$OEE = \text{Disponibilidad} \times \text{Rendimiento} \times \text{Calidad}$$
+El núcleo matemático **no se toca**:
 
-* **Disponibilidad:**
-$$\text{Disponibilidad} = \frac{\text{Tiempo Planificado} - \sum \text{Duración GAPs de Tiempo}}{\text{Tiempo Planificado}}$$
-* **Rendimiento:** Agregado de operaciones críticas (cuello de botella o todas).
-* **Calidad:**
-$$\text{Calidad} = \frac{\sum \text{Unidades Buenas}}{\sum \text{Unidades Totales}}$$
+OEE = A \times P \times Q
 
-### 🔹 Prorrateo de Ventanas Temporales
-Si un GAP inicia a las 13:50 y termina a las 14:10, y el turno cambia a las 14:00:
-$$\text{Downtime}_{\text{Ventana}} = \max(0, \min(End, t_1) - \max(Start, t_0))$$
-* **Turno A:** Se le asignan 10 min de Downtime.
-* **Turno B:** Se le asignan 10 min de Downtime.
+Componentes:
 
-## 3. Estrategia de Cálculo
+A = \frac{Operating\ Time}{Planned\ Production\ Time}
 
-- OEE se calcula en background (Job: OeeCalculator)
-- Frecuencia: cada 1 min
-- Resultado persistido en tabla OeeSnapshots
+P = \frac{Ideal\ Cycle\ Time \times Total\ Count}{Operating\ Time}
 
-## 4. Modelo
+Q = \frac{Good\ Count}{Total\ Count}
 
-OeeSnapshots
-- Id
-- TenantId
-- WorkCenterId
-- WindowStart
-- WindowEnd
-- Availability
-- Performance
-- Quality
+---
+
+### 🔹 Regla crítica (igual)
+
+```text
+OEE NO se promedia, se recalcula
+```
+
+---
+
+## 2. Modelo de Tiempo (SIMPLIFICADO)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial                | Low Cost   |
+| ------------------------- | ---------- |
+| Triple timestamp completo | ⚠️ parcial |
+| procesamiento distribuido | ❌          |
+
+---
+
+### 🔹 Modelo real
+
+```text
+eventTime     → obligatorio
+processedTime → opcional (debug)
+computedTime  → opcional
+```
+
+---
+
+### 🔹 Regla
+
+```text
+eventTime sigue siendo la única fuente para cálculo
+```
+
+---
+
+## 3. Segmentación Temporal (SE MANTIENE, PERO SIMPLE)
+
+---
+
+### 🔹 Granularidades
+
+✔ hora (principal)
+✔ día (agregado)
+
+---
+
+### 🔥 Eliminado por ahora
+
+❌ minuto (muy costoso sin streaming)
+❌ turnos dinámicos complejos
+
+---
+
+### 🔹 Regla
+
+```text
+Bucket por eventTime (igual que industrial)
+```
+
+---
+
+## 4. Modelo de Cálculo (AJUSTADO)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial              | Low Cost   |
+| ----------------------- | ---------- |
+| Event sourcing completo | ❌          |
+| Replay formal           | ❌          |
+| reconstrucción total    | ⚠️ parcial |
+
+---
+
+### 🔹 Estrategia
+
+```text
+Eventos recientes → cálculo dinámico
+Snapshots → cache persistente (misma DB)
+```
+
+---
+
+### 🔹 Regla práctica
+
+```text
+NO recalculas todo el histórico siempre
+SOLO recalculas el bucket afectado
+```
+
+---
+
+## 5. Máquina de Estados (SE MANTIENE)
+
+Esto es dominio puro → NO se toca.
+
+✔ Running
+✔ Idle
+✔ Down
+✔ Setup
+✔ Blocked
+
+---
+
+### 🔹 Regla crítica
+
+```text
+Solo Running produce output
+```
+
+---
+
+## 6. Late Arrivals (SIMPLIFICADO)
+
+---
+
+### 🔹 Política
+
+| Retraso  | Acción            |
+| -------- | ----------------- |
+| ≤ 15 min | recalcular inline |
+| > 15 min | marcar Dirty      |
+
+---
+
+### 🔹 Implementación real
+
+```text
+Event llega
+  ↓
+Recalcular bucket directamente (mismo proceso)
+  ↓
+Actualizar snapshot
+```
+
+---
+
+### 🔥 Cambio clave
+
+❌ No hay pipeline async complejo
+❌ No hay cola ni consumer
+
+👉 Todo ocurre dentro del monolito
+
+---
+
+## 7. Out-of-Order Events (MINIMAL)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial              | Low Cost |
+| ----------------------- | -------- |
+| buffer + reorder window | ❌        |
+| streaming control       | ❌        |
+
+---
+
+### 🔹 Estrategia
+
+```text
+Ordenar por eventTime en query/cálculo
+```
+
+---
+
+### 🔹 Regla
+
+```text
+Nunca confíes en arrival order
+```
+
+---
+
+## 8. Modelo de GAP (SE MANTIENE)
+
+No depende de infraestructura → se conserva igual.
+
+---
+
+### 🔹 Regla
+
+```text
+1 operación = máximo 1 GAP activo
+```
+
+---
+
+## 9. Modelo de Datos (MISMA DB)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial       | Low Cost |
+| ---------------- | -------- |
+| Read DB separada | ❌        |
+| OrionRead schema | ❌        |
+
+---
+
+### 🔹 Tabla
+
+```sql
+CREATE TABLE OeeSnapshots (
+    Id UNIQUEIDENTIFIER,
+    WorkCenterId UNIQUEIDENTIFIER,
+
+    BucketStart DATETIME2,
+    BucketEnd DATETIME2,
+
+    Availability DECIMAL(5,4),
+    Performance DECIMAL(5,4),
+    Quality DECIMAL(5,4),
+    Oee DECIMAL(5,4),
+
+    IsDirty BIT DEFAULT 0,
+    ComputedAtUtc DATETIME2
+);
+```
+
+---
+
+### 🔹 Regla
+
+```text
+Vive en la misma DB del dominio
+```
+
+---
+
+## 10. Estrategia de Cálculo (HÍBRIDA)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial | Low Cost |
+| ---------- | -------- |
+| Solo jobs  | ❌        |
+| streaming  | ❌        |
+
+---
+
+### 🔹 Estrategia real
+
+```text
+Pequeño volumen → cálculo inline (request)
+Volumen alto → BackgroundService
+```
+
+---
+
+### 🔹 Ejemplo
+
+```csharp
+if (events.Count < threshold)
+{
+    CalculateInline();
+}
+else
+{
+    EnqueueBackgroundCalculation();
+}
+```
+
+---
+
+### 🔥 Insight clave
+
+👉 Esto evita crear jobs desde el día 1
+
+---
+
+## 11. Reproducibilidad (LIMITADA PERO VÁLIDA)
+
+---
+
+### 🔹 Qué cambia
+
+| Industrial      | Low Cost |
+| --------------- | -------- |
+| replay completo | ❌        |
+| event archive   | ❌        |
+
+---
+
+### 🔹 Qué sí tienes
+
+✔ eventos persistidos
+✔ snapshots recalculables
+
+---
+
+### 🔹 Regla
+
+```text
+Puedes recalcular ventanas recientes, no todo el histórico
+```
+
+---
+
+## 12. Precisión (SE MANTIENE)
+
+✔ 4 decimales interno
+✔ 2 en UI
+
+---
+
+## 13. Anti-Patterns (SIGUEN IGUAL)
+
+No cambian porque son matemáticos, no infra.
+
+---
+
+## 14. Enforcement Checklist (Ajustado)
+
+* [ ] cálculo basado en eventos
+* [ ] uso de eventTime
+* [ ] snapshots en misma DB
+* [ ] recalculo por bucket
+* [ ] manejo básico de late events
+* [ ] sin pipelines complejos
+* [ ] sin infra externa
+
+---
+
+## 15. Principio Rector (Low Cost)
+
+> **“La precisión matemática no depende de la infraestructura.”**
+
+---
+
+## 16. Resultado Final
+
+Con esta versión tienes:
+
+✔ Modelo matemático intacto
+✔ Implementación simple (monolito real)
+✔ Sin jobs distribuidos
+✔ Sin streaming
+✔ Sin infra adicional
+✔ Preparado para evolucionar a tiempo real

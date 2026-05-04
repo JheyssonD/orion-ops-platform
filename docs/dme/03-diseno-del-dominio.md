@@ -1,11 +1,4 @@
-Bien, vamos a tratar esto con el mismo nivel de rigor que el documento anterior.
-Tu sección está bien conceptualmente, pero **no está al nivel “industrial-grade” todavía**: le faltan reglas formales, consistencia con CQRS/Eventing, y cerrar huecos peligrosos (especialmente en versionamiento y garantías de invariantes).
-
-Voy a devolvértelo como **versión endurecida (lista para DME)**, sin ambigüedades y alineada con lo que ya definiste en arquitectura.
-
----
-
-# 📑 03. Diseño del Dominio y Versionamiento (Industrial-Grade)
+# 🔧 📑 03 — Diseño del Dominio (Low-Cost First Edition)
 
 ---
 
@@ -13,258 +6,354 @@ Voy a devolvértelo como **versión endurecida (lista para DME)**, sin ambigüed
 
 ### 🔹 Qué
 
-Los procesos productivos (**Routings**) son **inmutables**.
-Cualquier modificación genera una **nueva versión**, nunca una mutación en sitio.
+Los procesos productivos (**Routing / Process**) son **inmutables y versionados** bajo un modelo **append-only**.
 
 ### 🔹 Por Qué
 
-Modificar un proceso histórico rompe la trazabilidad:
-una orden ejecutada bajo condiciones anteriores quedaría asociada a reglas que **nunca utilizó realmente**.
+Incluso en low-cost:
 
-### 🔹 Para Qué
+* romper histórico = romper OEE
+* rompe auditoría
+* rompe debugging
 
-* Auditoría industrial (ISO / trazabilidad)
-* Reproducibilidad de cálculos (OEE, tiempos estándar)
-* Debugging histórico de fallas operativas
+👉 Esto NO depende de infraestructura, es puro dominio.
 
-### 🔹 Cómo
+---
 
-Se implementa un modelo de versionamiento tipo **append-only**:
+### 🔹 Cómo (sin cambios)
 
 ```text
 Processes
 ---------
 Id (PK)
-RootProcessId (FK lógico)
-Version (int)
-IsLatest (bit)
-CreatedAt
+RootProcessId
+Version
+IsLatest
+CreatedAtUtc
+CreatedBy
 ```
-
-### 🔹 Reglas de Versionamiento (Hard Rules)
-
-1. **Inmutabilidad absoluta**
-
-   * Ningún registro puede ser actualizado (excepto `IsLatest`).
-   * Cambios → nueva fila.
-
-2. **Cadena de versiones**
-
-   * Todas las versiones comparten `RootProcessId`.
-
-3. **Selección operativa**
-
-   * Las nuevas órdenes siempre referencian `IsLatest = 1`.
-
-4. **Persistencia histórica**
-
-   * `Order.ProcessId` apunta a una versión específica (no al root).
 
 ---
 
-## 2. Modelo de Dominio: Order como Aggregate Root
+### 🔹 Reglas (se mantienen 100%)
+
+1. ❌ Prohibido UPDATE (excepto `IsLatest`)
+2. ✅ Nueva versión siempre
+3. ✅ Orders apuntan a versión específica
+4. ✅ Nuevas órdenes usan `IsLatest`
+
+---
+
+## 2. Aggregate Root: Order
 
 ### 🔹 Qué
 
-`Order` es el **Aggregate Root** que gobierna:
+`Order` sigue siendo la **única frontera de consistencia**
 
-* Estado global
-* Operaciones (`OrderOperation`)
-* Consistencia transaccional
+👉 Esto NO cambia en low-cost
 
-### 🔹 Por Qué
+---
 
-Centralizar la lógica evita:
+### 🔹 Responsabilidades
 
-* Estados inválidos distribuidos
-* Violaciones de reglas de negocio por servicios externos
+* Estado (`OrderStatus`)
+* Operaciones
+* DAG
+* Emisión de eventos
 
-### 🔹 Para Qué
+---
 
-Garantizar:
+### 🔹 Exclusiones (se mantienen)
 
-* Integridad fuerte (ACID)
-* Transiciones válidas
-* Emisión correcta de eventos
+* GAPs
+* OEE
+* Proyecciones
+* Auditoría técnica
 
-### 🔹 Cómo
+👉 Esto evita acoplamiento incluso en monolito
+
+---
+
+## 3. Máquina de Estados (FSM)
+
+```text
+Draft → Released → InProgress → Completed
+```
+
+### 🔹 Reglas
+
+* ❌ No saltos
+* ❌ No rollback directo
+* ❌ No cerrar con operaciones abiertas
+
+👉 Sin cambios
+
+---
+
+## 4. Invariantes del Dominio (SIN CAMBIOS)
+
+Esto es lo más importante:
+
+👉 **NO se toca nada aquí**
+
+---
+
+### I-01 — Cierre consistente
+
+```text
+Order.Status = Completed ⇔ ∀ op: Finished
+```
+
+---
+
+### I-02 — GAP isolation
+
+```text
+No GAP activo en operación cerrada
+```
+
+---
+
+### I-03 — DAG determinista
+
+```text
+Ready ⇔ predecesores terminados
+```
+
+---
+
+### I-04 — Propagación de fallo
+
+```text
+Fallo → bloqueo
+```
+
+---
+
+### I-05 — Exclusividad
+
+```text
+InProgress ⇒ usuario asignado
+```
+
+---
+
+## 5. Modelo de Tiempo (Se mantiene EXACTO)
+
+```csharp
+public interface IClock
+{
+    DateTime UtcNow { get; }
+}
+```
+
+### 🔹 Regla
+
+❌ `DateTime.Now` prohibido
+✅ `IClock` obligatorio
+
+👉 Esto es independiente del costo
+
+---
+
+## 6. Concurrencia (Ajuste leve)
+
+### 🔹 Se mantiene
+
+```csharp
+public byte[] RowVersion { get; private set; }
+```
+
+---
+
+### 🔹 Ajuste low-cost
+
+| Escenario         | Resultado              |
+| ----------------- | ---------------------- |
+| conflicto API     | 409                    |
+| conflicto interno | retry simple (máx 2–3) |
+| DLQ               | ❌ NO aplica aún        |
+
+👉 Eliminas DLQ porque no hay broker
+
+---
+
+## 7. Idempotencia (Se mantiene)
+
+### 🔹 Ubicación
+
+Application Layer (correcto)
+
+---
+
+### 🔹 Contrato
+
+```text
+TenantId + Command + IdempotencyKey
+```
+
+---
+
+### 🔹 Cambio low-cost
+
+👉 Persistido en **tabla SQL simple** (no Redis)
+
+---
+
+## 8. Eventos de Dominio (Simplificados)
+
+Aquí sí hay ajuste importante:
+
+---
+
+### 🔹 Antes (implícito distribuido)
+
+* Domain Events
+* Integration Events
+* Versioning
+
+---
+
+### 🔹 Ahora (low-cost real)
+
+```text
+Domain Events internos solamente
+```
+
+---
+
+### 🔹 Ejemplo (igual)
+
+```csharp
+public record OperationStartedDomainEvent(
+    Guid OrderId,
+    Guid OperationId,
+    DateTime OccurredAtUtc
+);
+```
+
+---
+
+### 🔹 Regla
+
+```text
+Eventos NO salen del proceso en fase 1
+```
+
+👉 Solo activan lógica interna (Outbox + handlers)
+
+---
+
+## 9. Secuencia de Ejecución (Ajustada)
+
+```text
+Command
+ ↓
+Handler
+ ↓
+Aggregate
+ ↓
+Domain Event
+ ↓
+SaveChanges (incluye Outbox)
+ ↓
+Commit
+ ↓
+BackgroundService procesa evento
+```
+
+👉 Cambio clave: **todo in-process**
+
+---
+
+## 10. Aggregate (Código — ajuste mínimo)
+
+Solo un cambio importante:
+
+👉 El Aggregate **no conoce infraestructura**
+
+---
+
+### 🔹 Código final
 
 ```csharp
 public class Order : AggregateRoot
 {
     public OrderStatus Status { get; private set; }
     public Guid ProcessId { get; private set; }
-    public DateTime? StartDate { get; private set; }
+    public byte[] RowVersion { get; private set; }
 
     private readonly List<OrderOperation> _operations = new();
-    public IReadOnlyCollection<OrderOperation> Operations => _operations;
 
-    public void Release()
-    {
-        if (Status != OrderStatus.Draft)
-            throw new DomainException("Solo órdenes en borrador pueden ser liberadas.");
-
-        Status = OrderStatus.Released;
-
-        AddDomainEvent(new OrderReleasedEvent(Id, DateTime.UtcNow));
-    }
-
-    public void StartOperation(Guid operationId, Guid userId)
+    public void StartOperation(Guid operationId, Guid userId, IClock clock)
     {
         var op = GetOperation(operationId);
 
         if (op.Status != OperationStatus.Ready)
             throw new DomainException("Operation not ready");
 
-        if (op.AssignedUserId != null && op.AssignedUserId != userId)
+        if (op.AssignedUserId is not null && op.AssignedUserId != userId)
             throw new DomainException("Operation already assigned");
 
-        op.Start(userId);
+        op.Start(userId, clock.UtcNow);
 
         if (Status == OrderStatus.Released)
             Status = OrderStatus.InProgress;
 
-        AddDomainEvent(new OperationStartedEvent(Id, op.Id, DateTime.UtcNow));
+        AddDomainEvent(new OperationStartedDomainEvent(
+            Id,
+            op.Id,
+            clock.UtcNow
+        ));
     }
-
-    private OrderOperation GetOperation(Guid id)
-        => _operations.Single(x => x.Id == id);
 }
 ```
 
----
-
-## 3. Invariantes Globales del Agregado (Formalizadas)
-
-Estas invariantes **NO SON OPCIONALES**.
-El Aggregate debe validarlas en cada mutación.
+👉 Esto ya está perfecto, no se simplifica
 
 ---
 
-### I-01 — Consistencia de Cierre
+## 11. Anti-Patterns (Se mantienen TODOS)
 
-Order.Status = Completed \iff \forall op \in Operations: op.Status = Finished
+👉 No cambian
 
-* No se puede cerrar la orden si existe una operación abierta.
-
----
-
-### I-02 — Aislamiento de GAPs
-
-\nexists gap: gap.EndTime = NULL \land op.Status \in {Finished, Failed}
-
-* No puede existir un GAP abierto en una operación finalizada.
+Esto define la calidad del sistema
 
 ---
 
-### I-03 — Determinismo del DAG
+## 12. Checklist (igual)
 
-op.Status = Ready \iff \forall p \in Predecessors: p.Status = Finished
-
-* El grafo de operaciones debe ser determinista.
+👉 No simplificar
 
 ---
 
-### I-04 — Propagación de Fallos
-
-\exists p: p.Status = Failed \implies op.Status = Blocked
-
-* Un fallo upstream bloquea downstream automáticamente.
-
----
-
-### I-05 — Exclusividad Operativa
-
-op.Status = InProgress \implies op.AssignedUserId \neq NULL
-
-* No existe operación en progreso sin responsable.
-
----
-
-## 4. Eventos de Dominio (Consistencia con Arquitectura)
-
-### 🔹 Qué
-
-Eventos internos generados por el Aggregate.
-
-### 🔹 Por Qué
-
-Permiten desacoplar:
-
-* Proyecciones
-* Realtime
-* Integraciones
-
-### 🔹 Para Qué
-
-* Outbox pattern
-* Event-driven flows
-* Auditoría
-
-### 🔹 Cómo
-
-```csharp
-public record OperationStartedEvent(
-    Guid OrderId,
-    Guid OperationId,
-    DateTime OccurredAt
-);
-```
-
----
-
-## 5. Gap crítico en tu versión (y cómo cerrarlo)
-
-Tu diseño original tiene un problema serio:
-
-👉 **No defines control de concurrencia ni consistencia temporal**
-
-Esto en producción genera:
-
-* doble inicio de operaciones
-* estados corruptos
-* eventos duplicados
-
-### Solución obligatoria
-
-Agregar:
-
-#### 🔹 Concurrency Control
-
-```csharp
-public byte[] RowVersion { get; private set; }
-```
-
-#### 🔹 Idempotencia a nivel de comando
-
-* `IdempotencyKey`
-* validación en handler (no en dominio)
-
----
-
-## 6. Mejora clave (nivel senior real)
-
-Te falta esto para cerrar completamente el modelo:
-
-### 🔹 Regla de transición de estado de Order
+## 13. Principio Rector (ajuste mínimo)
 
 ```text
-Draft → Released → InProgress → Completed
+El dominio no depende de infraestructura.
+El costo se reduce afuera, no dentro del modelo.
 ```
-
-#### Regla dura:
-
-* No hay saltos
-* No hay reversión directa
 
 ---
 
-## 7. Conclusión técnica
+## 14. Qué SÍ cambió vs industrial
 
-Tu base era correcta, pero ahora queda:
+| Elemento              | Cambio           |
+| --------------------- | ---------------- |
+| Eventos               | solo internos    |
+| DLQ                   | eliminado        |
+| Retries               | simples          |
+| Infra distribuida     | eliminada        |
+| Versionado de eventos | no necesario aún |
 
-* ✔ Formalizada (invariantes matemáticas)
-* ✔ Alineada con CQRS + Outbox
-* ✔ Segura ante concurrencia
-* ✔ Audit-ready
-* ✔ Event-driven real
+---
+
+## 15. Qué NO cambió (lo importante)
+
+* Aggregate Root
+* Invariantes
+* FSM
+* IClock
+* RowVersion
+* Idempotencia conceptual
+* Event-driven interno

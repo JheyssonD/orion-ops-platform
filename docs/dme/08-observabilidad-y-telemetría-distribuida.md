@@ -1,69 +1,55 @@
-# 📑 08. Observabilidad y Telemetría Distribuida 
+# 📑 08. Observabilidad y Telemetría (Low-Cost Edition · Operable)
 
 ---
 
 ## 1. Principio Fundamental
 
-> **"Si no es observable, no existe en producción."**
-
-Toda operación en ORION debe ser:
-
-* **Trazable (Tracing)**
-* **Medible (Metrics)**
-* **Auditable (Logs)**
-* **Correlacionable (CorrelationId / CausationId)**
+> **“Si no puedes debuggear en producción, no puedes escalar.”**
 
 ---
 
-## 2. Modelo de Observabilidad (3 Pilares + Correlación)
+### 🔹 Objetivo real en fase 1
 
-| Pilar           | Propósito                              | Tecnología    |
-| --------------- | -------------------------------------- | ------------- |
-| **Tracing**     | Flujo end-to-end de requests y eventos | OpenTelemetry |
-| **Metrics**     | Salud y rendimiento del sistema        | Prometheus    |
-| **Logs**        | Diagnóstico detallado                  | Serilog       |
-| **Correlation** | Unión de todo el contexto              | CorrelationId |
-
----
-
-## 3. Correlación End-to-End (MANDATORY)
-
-### 🔹 Definición
-
-Cada flujo (Command → Domain → Outbox → Event → Projection → UI) debe compartir:
-
-* `CorrelationId` → agrupa el flujo completo
-* `CausationId` → define la relación causal
-
----
-
-### 🔹 Flujo Canonico
+No buscas “observabilidad distribuida completa”, buscas:
 
 ```text
-HTTP Request
-   ↓ (CorrelationId generado)
-Command Handler
-   ↓
-Domain Event (CausationId = CommandId)
-   ↓
-Outbox Message
-   ↓
-Integration Event
-   ↓
-Consumer / Projection
-   ↓
-SignalR → UI
+Visibilidad suficiente para detectar, entender y corregir fallos
 ```
 
 ---
 
-### 🔹 Regla Crítica
+## 2. Modelo Simplificado (Lo que SÍ se implementa)
 
-> **Ningún log, métrica o evento puede existir sin CorrelationId**
+| Pilar       | Estado    | Implementación  |
+| ----------- | --------- | --------------- |
+| Logs        | ✅         | Serilog         |
+| Correlation | ✅         | Middleware      |
+| Metrics     | ⚠️ básica | logs/contadores |
+| Tracing     | ❌         | postergado      |
 
 ---
 
-### 🔹 Middleware obligatorio
+### 🔹 Decisión clave
+
+❌ No OpenTelemetry
+❌ No Prometheus
+❌ No exporters
+
+✅ Logs + CorrelationId = suficiente
+
+---
+
+## 3. Correlación (MANDATORY — NO se negocia)
+
+### 🔹 Qué
+
+Cada request debe tener:
+
+* `CorrelationId`
+
+---
+
+### 🔹 Middleware
 
 ```csharp
 public class CorrelationMiddleware
@@ -83,75 +69,24 @@ public class CorrelationMiddleware
 
 ---
 
-## 4. Distributed Tracing (OpenTelemetry)
+### 🔹 Regla crítica
 
-### 🔹 Qué
-
-Instrumentación completa del flujo distribuido usando **OpenTelemetry**.
-
----
-
-### 🔹 Cómo (Setup obligatorio)
-
-```csharp
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing =>
-    {
-        tracing
-            .AddAspNetCoreInstrumentation()
-            .AddHttpClientInstrumentation()
-            .AddSource("Orion.*")
-            .AddSqlClientInstrumentation()
-            .AddOtlpExporter();
-    });
+```text
+Todo log DEBE incluir CorrelationId
 ```
 
 ---
 
-### 🔹 Naming Convention
+## 4. Logging Estructurado (Core del sistema)
 
-| Tipo  | Formato                       |
-| ----- | ----------------------------- |
-| Trace | `orion.{context}.{operation}` |
-| Span  | `handler.start-operation`     |
-| DB    | `sql.query.orders-dashboard`  |
-
----
-
-### 🔹 Regla
-
-> Cada Handler, Job y Consumer debe crear un `Activity` explícito.
-
----
-
-### 🔹 Ejemplo
-
-```csharp
-using var activity = _activitySource.StartActivity("handler.start-operation");
-
-activity?.SetTag("order.id", request.OrderId);
-activity?.SetTag("machine.id", request.MachineId);
-activity?.SetTag("tenant.id", tenantId);
-```
-
----
-
-## 5. Logging Estructurado (Serilog)
-
-### 🔹 Definición
-
-Logs estructurados en JSON con contexto enriquecido.
-
----
-
-### 🔹 Configuración
+### 🔹 Configuración mínima
 
 ```csharp
 Log.Logger = new LoggerConfiguration()
     .Enrich.FromLogContext()
     .Enrich.WithProperty("Application", "ORION")
     .WriteTo.Console()
-    .WriteTo.Seq("http://seq:5341")
+    .WriteTo.File("logs/orion-.log", rollingInterval: RollingInterval.Day)
     .CreateLogger();
 ```
 
@@ -159,224 +94,281 @@ Log.Logger = new LoggerConfiguration()
 
 ### 🔹 Campos obligatorios
 
-| Campo           | Descripción  |
-| --------------- | ------------ |
-| `Timestamp`     | Fecha        |
-| `Level`         | Nivel        |
-| `Message`       | Mensaje      |
-| `CorrelationId` | Trazabilidad |
-| `TenantId`      | Aislamiento  |
-| `UserId`        | Actor        |
-| `Operation`     | Acción       |
+| Campo         | Obligatorio |
+| ------------- | ----------- |
+| Timestamp     | ✅           |
+| Level         | ✅           |
+| Message       | ✅           |
+| CorrelationId | ✅           |
+| TenantId      | ✅           |
+| Operation     | ✅           |
 
 ---
 
-### 🔹 Ejemplo
+### 🔹 Ejemplo correcto
 
 ```csharp
-_logger.LogInformation("Operation started {OrderId} {MachineId}",
+_logger.LogInformation(
+    "StartOperation {OrderId} {TenantId}",
     request.OrderId,
-    request.MachineId);
+    tenantId
+);
 ```
 
 ---
 
-### 🔹 Anti-Pattern
+### 🔹 Anti-pattern
 
-❌ Logs en texto plano
-✔ Logs estructurados con contexto
-
----
-
-## 6. Métricas (Prometheus / OpenTelemetry Metrics)
-
-### 🔹 Qué
-
-Medición cuantitativa del sistema.
+❌ `Console.WriteLine`
+❌ Logs sin contexto
 
 ---
 
-### 🔹 Métricas Core
+## 5. Trazabilidad del flujo (Simulada via logs)
 
-| Métrica                      | Tipo      | Descripción           |
-| ---------------------------- | --------- | --------------------- |
-| `orion_commands_total`       | Counter   | Total commands        |
-| `orion_command_duration_ms`  | Histogram | Latencia              |
-| `orion_outbox_pending`       | Gauge     | Mensajes pendientes   |
-| `orion_projection_lag_ms`    | Gauge     | Delay de proyecciones |
-| `orion_oee_calculation_time` | Histogram | Tiempo cálculo        |
-
----
-
-### 🔹 Ejemplo
-
-```csharp
-_commandCounter.Add(1,
-    new("command", "StartOperation"),
-    new("tenant", tenantId.ToString()));
-```
-
----
-
-### 🔹 SLO Enforcement
-
-| Métrica         | Umbral  |
-| --------------- | ------- |
-| Command latency | < 150ms |
-| Projection lag  | < 1s    |
-| Outbox delay    | < 500ms |
-
----
-
-## 7. Observabilidad del Outbox (Crítico)
-
-### 🔹 Métricas obligatorias
-
-* `outbox_unprocessed_count`
-* `outbox_retry_count`
-* `outbox_poison_count`
-
----
-
-### 🔹 Regla
-
-> Si `outbox_unprocessed > threshold` → alerta crítica
-
----
-
-## 8. Observabilidad de Projections
-
-### 🔹 Qué medir
-
-* Lag entre `eventTime` y `computedTime`
-* Throughput de eventos
-* Fallos de proyección
-
----
-
-### 🔹 Regla
-
-> Projection Lag > 10s → activar modo degradado
-
----
-
-## 9. Health Checks (Auto-Healing Entry Point)
-
-### 🔹 Endpoints obligatorios
+Aunque no tienes tracing real, puedes reconstruir flujo:
 
 ```text
-/health/live
-/health/ready
-/health/deep
+[HTTP] → [Handler] → [Domain Event] → [Outbox] → [Background]
 ```
 
 ---
 
-### 🔹 Validaciones
+### 🔹 Cómo se logra
 
-| Check  | Validación     |
-| ------ | -------------- |
-| DB     | Conexión       |
-| Broker | Conectividad   |
-| Redis  | Disponibilidad |
-| Outbox | Backlog        |
+👉 Mismo `CorrelationId` en todos los puntos
 
 ---
 
-## 10. Alerting (Actionable Observability)
+### 🔹 Ejemplo real
 
-### 🔹 Niveles
-
-| Nivel    | Acción           |
-| -------- | ---------------- |
-| Warning  | Log + Métrica    |
-| Critical | Alerta inmediata |
-| Fatal    | Circuit Breaker  |
-
----
-
-### 🔹 Casos críticos
-
-| Evento               | Acción             |
-| -------------------- | ------------------ |
-| Projection Lag > 10s | UI degraded mode   |
-| Outbox stuck         | Restart dispatcher |
-| Error rate > 5%      | Alert              |
+```text
+[INF] CorrelationId=abc StartOperation
+[INF] CorrelationId=abc DomainEvent OperationStarted
+[INF] CorrelationId=abc OutboxMessage created
+[INF] CorrelationId=abc Outbox processed
+```
 
 ---
 
-## 11. Dashboard de Observabilidad (Obligatorio)
+## 6. Métricas (Low Cost = Derivadas de logs)
 
-### 🔹 Vistas mínimas
+### 🔹 Qué haces en fase 1
 
-* Command Latency
-* Event Throughput
-* Projection Lag
-* OEE Processing Time
-* Error Rate
+No creas sistema de métricas, haces:
+
+```text
+Logs + conteo básico
+```
 
 ---
 
-## 12. Sampling Strategy
+### 🔹 Ejemplos útiles
+
+```csharp
+_logger.LogInformation("Metric CommandExecuted {Command}", "StartOperation");
+_logger.LogInformation("Metric OutboxPending {Count}", pending);
+_logger.LogWarning("Metric ProjectionLag {Ms}", lag);
+```
+
+---
+
+### 🔹 Qué puedes medir indirectamente
+
+* latencia (timestamps)
+* errores
+* throughput
+* backlog de outbox
+
+---
+
+## 7. Observabilidad del Outbox (CRÍTICO)
+
+### 🔹 Logs mínimos
+
+```csharp
+_logger.LogInformation("Outbox processing {MessageId}");
+_logger.LogWarning("Outbox retry {MessageId} {RetryCount}");
+_logger.LogError("Outbox failed {MessageId}");
+```
+
+---
 
 ### 🔹 Regla
 
-* 100% tracing en:
-
-  * Commands críticos
-  * Errores
-* 10–20% en tráfico normal
+```text
+Si hay retries constantes → problema estructural
+```
 
 ---
 
-## 13. Integración con Seguridad (Cap 07)
+## 8. Observabilidad de Background Jobs
 
-Toda telemetría debe incluir:
+### 🔹 Qué loggear
+
+* inicio
+* fin
+* duración
+* errores
+
+---
+
+### 🔹 Ejemplo
+
+```csharp
+var start = DateTime.UtcNow;
+
+_logger.LogInformation("OEE Calculation started");
+
+...
+
+_logger.LogInformation("OEE Calculation finished in {Ms}",
+    (DateTime.UtcNow - start).TotalMilliseconds);
+```
+
+---
+
+## 9. Health Checks (mínimos pero útiles)
+
+### 🔹 Endpoint único suficiente
+
+```text
+/health
+```
+
+---
+
+### 🔹 Validaciones básicas
+
+* DB connection
+* App alive
+
+---
+
+### 🔹 Implementación simple
+
+```csharp
+app.MapGet("/health", () => Results.Ok("Healthy"));
+```
+
+---
+
+### 🔹 Low cost decision
+
+❌ No readiness/liveness complejos
+❌ No dependencias externas
+
+---
+
+## 10. Alerting (Manual en fase 1)
+
+### 🔹 Qué tienes
+
+❌ No sistema automático
+✅ Revisión de logs
+
+---
+
+### 🔹 Qué monitorear manualmente
+
+* errores repetidos
+* outbox trabado
+* latencias altas
+
+---
+
+### 🔹 Trigger mental
+
+```text
+Muchos logs de error seguidos → investigar
+```
+
+---
+
+## 11. Dashboard (POSTERGADO)
+
+### 🔹 Fase 1
+
+❌ No Grafana
+❌ No dashboards
+
+---
+
+### 🔹 Alternativa
+
+👉 Leer logs directamente
+👉 Filtrar por CorrelationId
+
+---
+
+## 12. Sampling (No necesario)
+
+### 🔹 Regla
+
+```text
+100% logs (bajo volumen inicial)
+```
+
+---
+
+## 13. Integración con Seguridad
+
+Cada log debe incluir:
 
 * `TenantId`
 * `CorrelationId`
-* `UserId`
 
 ---
 
-## 14. Enforcement Checklist
+## 14. Enforcement Checklist (Low Cost)
 
 * [ ] Middleware de Correlation activo
-* [ ] OpenTelemetry configurado
 * [ ] Logs estructurados implementados
-* [ ] Métricas expuestas
-* [ ] Health checks funcionando
-* [ ] Outbox monitoreado
-* [ ] Projection lag medido
-* [ ] Alertas configuradas
-* [ ] CorrelationId en toda la telemetría
+* [ ] CorrelationId en todos los logs
+* [ ] Logs en handlers + outbox + jobs
+* [ ] Health endpoint disponible
+* [ ] Outbox loggeado
+* [ ] Sin Console.WriteLine
 
 ---
 
 ## 15. Anti-Patterns Prohibidos
 
-| Anti-Pattern         | Impacto                |
-| -------------------- | ---------------------- |
-| Logs sin contexto    | Debug imposible        |
-| No usar tracing      | Ceguera operativa      |
-| Métricas incompletas | Decisiones incorrectas |
-| Sin CorrelationId    | No trazabilidad        |
-| Health checks falsos | Falsa estabilidad      |
+| Anti-pattern                 | Impacto         |
+| ---------------------------- | --------------- |
+| no usar CorrelationId        | imposible debug |
+| logs sin contexto            | ruido inútil    |
+| no loggear errores           | ceguera         |
+| depender de tracing complejo | sobreingeniería |
 
 ---
 
-## 16. Principio Rector de Observabilidad
+## 16. Principio Rector (Low Cost)
 
-> **"ORION no reacciona al fallo; lo anticipa, lo mide y lo corrige antes de impactar la operación."**
+> **“Primero entiende el sistema con logs; luego optimiza con métricas.”**
 
 ---
 
-## 17. Resultado Operativo
+## 17. Resultado
 
-Con este modelo:
+Esta versión te deja:
 
-✔ Puedes reconstruir cualquier flujo completo
-✔ Detectas problemas antes que el usuario
-✔ Aíslas fallos en segundos
-✔ Garantizas cumplimiento de SLOs
-✔ Tienes trazabilidad industrial real
+* ✔ Debug completo con bajo costo
+* ✔ Trazabilidad suficiente (sin tracing distribuido)
+* ✔ Observabilidad realista para fase 1
+* ✔ Base lista para OpenTelemetry en fase 2
+
+---
+
+## 🔥 Diferencia clave vs Industrial
+
+| Área      | Industrial    | Low Cost       |
+| --------- | ------------- | -------------- |
+| Tracing   | OpenTelemetry | ❌              |
+| Metrics   | Prometheus    | ❌              |
+| Logs      | Serilog + Seq | Serilog básico |
+| Alerting  | Automático    | Manual         |
+| Dashboard | Grafana       | ❌              |
+| Health    | Completo      | Básico         |
+
+---
