@@ -27,6 +27,13 @@ public class UsersController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpPost]
+    public async Task<IActionResult> CreateUser([FromBody] Features.Users.CreateUser.CreateUserCommand command)
+    {
+        var result = await _sender.Send(command);
+        return result.IsSuccess ? CreatedAtAction(nameof(GetUsers), new { id = result.Value }, result.Value) : BadRequest(result.Error);
+    }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserCommand command)
     {

@@ -12,7 +12,12 @@ namespace Orion.Api.Features.Users.GetUsers;
 
 public record GetUsersQuery() : IRequest<Result<List<UserResponse>>>;
 
-public record UserResponse(Guid Id, string Email, string RoleName, bool IsActive);
+public record UserResponse(
+    Guid Id, 
+    string Email, 
+    string RoleName, 
+    string PlantName, 
+    bool IsActive);
 
 public class GetUsersHandler : IRequestHandler<GetUsersQuery, Result<List<UserResponse>>>
 {
@@ -25,10 +30,18 @@ public class GetUsersHandler : IRequestHandler<GetUsersQuery, Result<List<UserRe
 
     public async Task<Result<List<UserResponse>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        // Global Query Filter already applies PlantId and IsActive (unless we want to see inactive ones)
+        // For SystemAdmin, the Global Query Filter (Guid.Empty) allows seeing all users.
+        // We include both Role and Plant for full context.
         var users = await _context.Users
             .Include(u => u.Role)
-            .Select(u => new UserResponse(u.Id, u.Email, u.Role.Name, u.IsActive))
+            .Include(u => u.Plant)
+            .OrderBy(u => u.Email)
+            .Select(u => new UserResponse(
+                u.Id, 
+                u.Email, 
+                u.Role.Name, 
+                u.Plant.Name, 
+                u.IsActive))
             .ToListAsync(cancellationToken);
 
         return Result<List<UserResponse>>.Success(users);

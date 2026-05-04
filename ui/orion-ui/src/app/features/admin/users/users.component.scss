@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.user-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.status-badge {
+  @apply text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded border;
+  
+  &.active {
+    @apply bg-green-500/10 text-green-500 border-green-500/20;
+  }
+  
+  &.inactive {
+    @apply bg-red-500/10 text-red-500 border-red-500/20;
+  }
+}
+
+.animate-in {
+  animation: fadeIn 300ms ease-out both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
