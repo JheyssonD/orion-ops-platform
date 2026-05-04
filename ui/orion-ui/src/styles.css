@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --orion-slate: #0f172a;
+  --orion-cyan: #06b6d4;
+  --orion-amber: #f59e0b;
+}
+
+body {
+  @apply bg-orion-slate text-slate-100 antialiased;
+  margin: 0;
+  overflow-x: hidden;
+}
