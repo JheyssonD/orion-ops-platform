@@ -1,24 +1,74 @@
-<div class="p-8 space-y-8">
-  <div class="flex justify-between items-end">
+<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
     <div>
-      <h1 class="text-3xl font-black text-white uppercase tracking-widest">Gestión de Plantas</h1>
+      <h1 class="text-2xl md:text-3xl font-black text-white uppercase tracking-widest">Gestión de Plantas</h1>
       <p class="text-slate-500 font-medium mt-1">Configuración global de clientes y provisión de módulos.</p>
     </div>
-    <button (click)="createPlant()" 
-            class="px-6 py-2 bg-orion-cyan text-slate-900 font-bold rounded-lg shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:scale-105 transition-transform active:scale-95">
+    <button (click)="openCreateModal()" 
+            class="w-full md:w-auto px-6 py-2 bg-orion-cyan text-slate-900 font-bold rounded-lg shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:scale-105 transition-transform active:scale-95">
       + NUEVA PLANTA
     </button>
   </div>
 
+  <!-- Create Plant Modal -->
+  <div *ngIf="isModalOpen()" 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-300">
+    
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+      <div class="p-6 md:p-8 border-b border-slate-800 bg-slate-800/30">
+        <h2 class="text-xl font-black text-white uppercase tracking-widest">Registrar Nueva Planta</h2>
+        <p class="text-slate-500 text-sm mt-1">Configura los parámetros base de la nueva infraestructura.</p>
+      </div>
+
+      <form [formGroup]="plantForm" (ngSubmit)="submitCreate()" class="p-6 md:p-8 space-y-6">
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nombre de la Planta</label>
+          <input type="text" formControlName="name" placeholder="Ej. Planta Monterrey"
+                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-700 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none">
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Identificador (ID Único)</label>
+          <input type="text" formControlName="identifier" placeholder="ej-planta-mty"
+                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white font-mono placeholder:text-slate-700 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none">
+          <p class="text-[10px] text-slate-600">Solo minúsculas y guiones (ej. planta-mexico-01).</p>
+        </div>
+
+        <div class="space-y-3">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Módulos Iniciales</label>
+          <div class="flex flex-wrap gap-2">
+            <div *ngFor="let module of availableModules"
+                 (click)="toggleFeatureInForm(module.id)"
+                 [class]="plantForm.value.initialFeatures?.includes(module.id) ? 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan' : 'bg-slate-950 border-slate-800 text-slate-600'"
+                 class="px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-all hover:scale-105 select-none">
+              {{ module.label }}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 pt-4">
+          <button type="button" (click)="closeCreateModal()"
+                  class="order-2 md:order-1 flex-1 px-6 py-3 border border-slate-800 text-slate-400 font-bold rounded-xl hover:bg-slate-800 transition-colors">
+            CANCELAR
+          </button>
+          <button type="submit" [disabled]="plantForm.invalid || isLoading()"
+                  class="order-1 md:order-2 flex-1 px-6 py-3 bg-orion-cyan text-slate-900 font-bold rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:grayscale">
+            {{ isLoading() ? 'CREANDO...' : 'REGISTRAR PLANTA' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Loading State -->
-  <div *ngIf="isLoading()" class="flex justify-center p-20">
+  <div *ngIf="isLoading() && !isModalOpen()" class="flex justify-center p-20">
     <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-orion-cyan"></div>
   </div>
 
   <!-- Plant Cards -->
-  <div *ngIf="!isLoading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div *ngIf="!isLoading() || isModalOpen()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
     <div *ngFor="let plant of plants()" 
-         class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl hover:border-slate-700 transition-colors">
+         class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl hover:border-slate-700 transition-colors flex flex-col">
       
       <!-- Card Header -->
       <div class="p-6 border-b border-slate-800 bg-slate-800/30">
@@ -31,12 +81,12 @@
             {{ plant.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
-        <h3 class="text-lg font-bold text-white mt-4">{{ plant.name }}</h3>
+        <h3 class="text-lg font-bold text-white mt-4 line-clamp-1">{{ plant.name }}</h3>
         <p class="text-xs text-slate-500 font-mono mt-1">Slug: {{ plant.identifier }}</p>
       </div>
 
       <!-- Modules List -->
-      <div class="p-6 space-y-4">
+      <div class="p-6 space-y-4 flex-1">
         <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Módulos Provistos</h4>
         <div class="flex flex-wrap gap-2">
           <div *ngFor="let module of availableModules"
@@ -49,7 +99,7 @@
       </div>
 
       <!-- Card Footer -->
-      <div class="px-6 py-4 bg-slate-800/20 flex justify-end gap-3">
+      <div class="px-6 py-4 bg-slate-800/20 flex justify-end gap-3 mt-auto">
         <button class="text-xs font-bold text-slate-400 hover:text-white transition-colors">CONFIGURAR</button>
         <button class="text-xs font-bold text-orion-danger hover:brightness-125 transition-all">SUSPENDER</button>
       </div>

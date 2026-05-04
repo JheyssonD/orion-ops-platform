@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 
 interface Plant {
@@ -14,15 +15,24 @@ interface Plant {
 @Component({
   selector: 'app-plant-management',
   standalone: true,
-  imports: [CommonModule],
-  templateUrl: './plants.component.html'
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './plants.component.html',
+  styleUrl: './plants.component.scss'
 })
 export class PlantManagementComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly fb = inject(FormBuilder);
   public readonly auth = inject(AuthService);
 
   public plants = signal<Plant[]>([]);
   public isLoading = signal(false);
+  public isModalOpen = signal(false);
+
+  public plantForm = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(3)]],
+    identifier: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
+    initialFeatures: [[] as string[]]
+  });
 
   public ngOnInit() {
     this.loadPlants();
@@ -47,9 +57,37 @@ export class PlantManagementComponent implements OnInit {
     { id: 'gap-dashboard', label: 'Análisis de Gaps' }
   ];
 
-  public createPlant() {
-    // Provisoriamente mostraremos un prompt o navegaremos a un form
-    console.log('Abriendo creación de planta...');
+  public openCreateModal() {
+    this.plantForm.reset({ initialFeatures: [] });
+    this.isModalOpen.set(true);
+  }
+
+  public closeCreateModal() {
+    this.isModalOpen.set(false);
+  }
+
+  public toggleFeatureInForm(featureId: string) {
+    const current = this.plantForm.value.initialFeatures || [];
+    const updated = current.includes(featureId)
+      ? current.filter(id => id !== featureId)
+      : [...current, featureId];
+    this.plantForm.patchValue({ initialFeatures: updated });
+  }
+
+  public submitCreate() {
+    if (this.plantForm.invalid) return;
+
+    this.isLoading.set(true);
+    this.http.post('/api/admin/plants', this.plantForm.value).subscribe({
+      next: () => {
+        this.loadPlants();
+        this.closeCreateModal();
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        alert('Error al crear planta: ' + (err.error?.message || 'Error desconocido'));
+      }
+    });
   }
 
   public toggleModule(plantId: string, moduleId: string) {
