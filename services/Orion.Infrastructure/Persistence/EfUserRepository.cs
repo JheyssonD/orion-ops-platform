@@ -15,13 +15,16 @@ public class EfUserRepository : IUserRepository
 
     public async Task<User?> GetByEmailAsync(string email)
     {
-        return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        return await _context.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Email == email);
     }
 
     public async Task<User?> GetByEmailCrossTenantAsync(string email)
     {
         return await _context.Users
             .IgnoreQueryFilters()
+            .Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.Email == email);
     }
 

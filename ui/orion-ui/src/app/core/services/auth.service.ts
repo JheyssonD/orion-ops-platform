@@ -1,4 +1,7 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { Router } from '@angular/router';
 
 export type UserRole = 'SystemAdmin' | 'PlantAdmin' | 'Operator' | 'Viewer';
 
@@ -6,22 +9,28 @@ export interface UserContext {
   id: string;
   name: string;
   role: UserRole;
-  plantId: string | null; // Null para administradores de sistema
-  enabledFeatures: string[]; // Lista de módulos activos
+  plantId: string | null;
+  enabledFeatures: string[];
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
   // Estado reactivo del usuario
-  private userContext = signal<UserContext | null>({
-    id: '1',
-    name: 'Admin Orion',
-    role: 'SystemAdmin', 
-    plantId: null, // Los administradores de sistema no pertenecen a una planta
-    enabledFeatures: ['oee-dashboard', 'orders', 'orders-dashboard', 'hourly-production', 'gap-dashboard']
-  });
+  private userContext = signal<UserContext | null>(null);
+  private token = signal<string | null>(localStorage.getItem('orion_token'));
+
+  constructor() {
+    // Intentar restaurar sesión si hay token
+    const savedUser = localStorage.getItem('orion_user');
+    if (savedUser && this.token()) {
+      this.userContext.set(JSON.parse(savedUser));
+    }
+  }
 
   public readonly user = this.userContext.asReadonly();
 
@@ -31,15 +40,45 @@ export class AuthService {
   public readonly isPlantAdmin = computed(() => this.userContext()?.role === 'PlantAdmin');
   public readonly currentPlantId = computed(() => this.userContext()?.plantId);
 
-  public login(user: UserContext) {
-    this.userContext.set(user);
+  public async login(credentials: { email: string, password: string }): Promise<void> {
+    try {
+      const response = await firstValueFrom(
+        this.http.post<{ token: string }>('/api/auth/login', credentials)
+      );
+
+      this.token.set(response.token);
+      localStorage.setItem('orion_token', response.token);
+
+      // Decodificar token para obtener contexto (Simulado por ahora, o llamar a /api/profile)
+      // Para Phase 1, vamos a llamar a /api/profile para obtener el contexto real
+      const userContext = await firstValueFrom(
+        this.http.get<UserContext>('/api/profile', {
+          headers: { Authorization: `Bearer ${response.token}` }
+        })
+      );
+
+      this.userContext.set(userContext);
+      localStorage.setItem('orion_user', JSON.stringify(userContext));
+      
+      this.router.navigate(['/']);
+    } catch (error) {
+      console.error('Login failed', error);
+      throw error;
+    }
   }
 
   public logout() {
     this.userContext.set(null);
+    this.token.set(null);
+    localStorage.removeItem('orion_token');
+    localStorage.removeItem('orion_user');
+    this.router.navigate(['/login']);
   }
 
-  // Helper para verificar permisos granulares
+  public getToken(): string | null {
+    return this.token();
+  }
+
   public hasPermission(roleRequired: UserRole): boolean {
     const currentRole = this.userContext()?.role;
     if (!currentRole) return false;

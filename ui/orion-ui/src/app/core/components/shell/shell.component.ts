@@ -1,6 +1,6 @@
 import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -12,7 +12,19 @@ import { AuthService } from '../../services/auth.service';
 })
 export class ShellComponent {
   private authService = inject(AuthService);
+  private router = inject(Router);
   public user = this.authService.user;
+
+  constructor() {
+    // Basic guard: redirect to login if no user
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login']);
+    }
+  }
+
+  public logout() {
+    this.authService.logout();
+  }
 
   public menuItems = computed(() => {
     const user = this.authService.user();

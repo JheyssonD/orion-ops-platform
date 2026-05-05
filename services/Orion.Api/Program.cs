@@ -98,6 +98,14 @@ app.MapHealthChecks("/health");
 try
 {
     Log.Information("Starting ORION API...");
+    
+    // Seed Global Data
+    using (var scope = app.Services.CreateScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<OrionDbContext>();
+        await Orion.Infrastructure.Persistence.Seeders.GlobalSeeder.SeedAsync(context);
+    }
+
     app.Run();
 }
 catch (Exception ex)

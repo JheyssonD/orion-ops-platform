@@ -7,11 +7,12 @@ namespace Orion.Domain.Aggregates.Users;
 
 public class User : AggregateRoot
 {
-    private User(Guid id, string email, string passwordHash, Guid plantId, Guid roleId) 
-        : base(id, plantId)
+    private User(Guid id, string email, string passwordHash, Guid? plantId, Guid roleId) 
+        : base(id, plantId ?? Guid.Empty) // BaseEntity still uses Guid.Empty for global
     {
         Email = email;
         PasswordHash = passwordHash;
+        PlantId = plantId;
         RoleId = roleId;
     }
 
@@ -20,11 +21,12 @@ public class User : AggregateRoot
     public string Email { get; private set; } = null!;
     public string PasswordHash { get; private set; } = null!;
     public Guid RoleId { get; private set; }
+    public Guid? PlantId { get; private set; }
     
     public Role Role { get; private set; } = null!;
-    public Plant Plant { get; private set; } = null!;
+    public Plant? Plant { get; private set; }
 
-    public static User Create(string email, string passwordHash, Guid plantId, Guid roleId)
+    public static User Create(string email, string passwordHash, Guid? plantId, Guid roleId)
     {
         return new User(Guid.NewGuid(), email, passwordHash, plantId, roleId);
     }

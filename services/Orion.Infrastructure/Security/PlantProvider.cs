@@ -19,8 +19,8 @@ public class PlantProvider : IPlantProvider
         get
         {
             // 1. Try to get from JWT claims (Primary source for security)
-            var plantIdClaim = _httpContextAccessor.HttpContext?.User?.Claims
-                .FirstOrDefault(c => c.Type == "plant_id" || c.Type == "tenant_id")?.Value;
+            var claims = _httpContextAccessor.HttpContext?.User?.Claims;
+            var plantIdClaim = claims?.FirstOrDefault(c => c.Type == "plant_id" || c.Type == "tenant_id")?.Value;
 
             if (Guid.TryParse(plantIdClaim, out var plantId))
             {

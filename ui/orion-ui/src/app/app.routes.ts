@@ -8,7 +8,10 @@ import { GapDashboardComponent } from './features/gap-dashboard/gap-dashboard.co
 import { PlantManagementComponent } from './features/admin/plants/plants.component';
 import { UserManagementComponent } from './features/admin/users/users.component';
 
+import { LoginComponent } from './features/auth/login.component';
+
 export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
   {
     path: '',
     component: ShellComponent,
