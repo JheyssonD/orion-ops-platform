@@ -91,6 +91,27 @@ export class PlantManagementComponent implements OnInit {
   }
 
   public toggleModule(plantId: string, moduleId: string) {
-    // TODO: Implementar persistencia vía Command
+    const plant = this.plants().find(p => p.id === plantId);
+    if (!plant) return;
+
+    const currentFeatures = [...plant.features];
+    const updatedFeatures = currentFeatures.includes(moduleId)
+      ? currentFeatures.filter(f => f !== moduleId)
+      : [...currentFeatures, moduleId];
+
+    // Optimistic Update
+    const updatedPlants = this.plants().map(p => 
+      p.id === plantId ? { ...p, features: updatedFeatures } : p
+    );
+    this.plants.set(updatedPlants);
+
+    // Persist
+    this.http.patch(`/api/admin/plants/${plantId}/features`, updatedFeatures).subscribe({
+      error: (err) => {
+        // Rollback on error
+        this.loadPlants();
+        alert('Error al actualizar módulos: ' + (err.error?.message || 'Error desconocido'));
+      }
+    });
   }
 }

@@ -10,6 +10,11 @@ using Orion.Domain.Common;
 using Orion.Infrastructure.Persistence.Idempotency;
 using Orion.Infrastructure.Persistence.Outbox;
 using System.Linq.Expressions;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System;
+using System.Collections.Generic;
 
 namespace Orion.Infrastructure.Persistence;
 
@@ -134,8 +139,9 @@ public class OrionDbContext : DbContext
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
             }
 
-            // Configure RowVersion for Concurrency
-            if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
+            // Configure RowVersion for Concurrency (Skip for InMemory tests)
+            if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType) && 
+                Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
             {
                 modelBuilder.Entity(entityType.ClrType)
                     .Property(nameof(BaseEntity.RowVersion))
@@ -145,7 +151,14 @@ public class OrionDbContext : DbContext
 
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         
-        // Idempotency Key
         modelBuilder.Entity<IdempotencyKey>().HasKey(k => new { k.Key, k.PlantId });
+
+        // Plant - Features Relationship (Orphan Deletion)
+        modelBuilder.Entity<Plant>()
+            .HasMany(p => p.Features)
+            .WithOne()
+            .HasForeignKey(f => f.PlantId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,4 +1,5 @@
 using Orion.Domain.Common;
+using Orion.Domain.Aggregates.Plants;
 using System;
 using System.Collections.Generic;
 
@@ -21,6 +22,7 @@ public class User : AggregateRoot
     public Guid RoleId { get; private set; }
     
     public Role Role { get; private set; } = null!;
+    public Plant Plant { get; private set; } = null!;
 
     public static User Create(string email, string passwordHash, Guid plantId, Guid roleId)
     {

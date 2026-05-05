@@ -47,6 +47,22 @@ public class Plant : Entity
         }
     }
 
+    public void SyncFeatures(IEnumerable<string> featureIds)
+    {
+        // 1. Remove features not in the new list
+        var toRemove = _features.Where(f => !featureIds.Contains(f.FeatureId)).ToList();
+        foreach (var feature in toRemove) _features.Remove(feature);
+
+        // 2. Add new features
+        foreach (var featureId in featureIds)
+        {
+            if (!_features.Any(f => f.FeatureId == featureId))
+            {
+                _features.Add(PlantFeature.Create(Id, featureId));
+            }
+        }
+    }
+
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
 }

@@ -18,13 +18,17 @@ public class PlantsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetPlants()
     {
         var result = await _sender.Send(new GetPlantsQuery());
+        return Ok(result.Value);
+    }
 
-        return result.IsSuccess 
-            ? Ok(result.Value) 
-            : BadRequest(result.Error);
+    [HttpPatch("{id}/features")]
+    public async Task<IActionResult> UpdateFeatures(Guid id, [FromBody] List<string> featureIds)
+    {
+        var result = await _sender.Send(new Features.Commands.Plants.UpdatePlantFeatures.UpdatePlantFeaturesCommand(id, featureIds));
+        return result.IsSuccess ? NoContent() : BadRequest(result.Error);
     }
 
     [HttpPost]
