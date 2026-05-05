@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -16,6 +16,8 @@ interface Plant {
   name: string;
 }
 
+import { NotificationService } from '../../../core/services/notification.service';
+
 @Component({
   selector: 'app-user-management',
   standalone: true,
@@ -23,13 +25,16 @@ interface Plant {
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss'
 })
-export class UserManagementComponent implements OnInit {
+export class UserManagementComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
+  private readonly notificationService = inject(NotificationService);
+  private readonly document = inject(DOCUMENT);
 
   public users = signal<User[]>([]);
   public plants = signal<Plant[]>([]);
   public isLoading = signal(false);
+  public isSubmitting = signal(false);
   public isModalOpen = signal(false);
 
   public userForm = this.fb.group({
@@ -66,24 +71,32 @@ export class UserManagementComponent implements OnInit {
   public openCreateModal() {
     this.userForm.reset();
     this.isModalOpen.set(true);
+    this.document.body.style.overflow = 'hidden';
   }
 
   public closeCreateModal() {
     this.isModalOpen.set(false);
+    this.document.body.style.overflow = 'auto';
+  }
+
+  public ngOnDestroy() {
+    this.document.body.style.overflow = 'auto';
   }
 
   public submitCreate() {
-    if (this.userForm.invalid) return;
+    if (this.userForm.invalid || this.isSubmitting()) return;
 
-    this.isLoading.set(true);
+    this.isSubmitting.set(true);
     this.http.post('/api/users', this.userForm.value).subscribe({
       next: () => {
         this.loadData();
+        this.notificationService.success('Usuario Creado', 'La identidad ha sido provisionada exitosamente.');
         this.closeCreateModal();
+        this.isSubmitting.set(false);
       },
-      error: (err) => {
-        this.isLoading.set(false);
-        alert('Error: ' + (err.error?.message || 'No se pudo crear el usuario'));
+      error: () => {
+        this.isSubmitting.set(false);
+        // The interceptor will handle the visual Toast
       }
     });
   }

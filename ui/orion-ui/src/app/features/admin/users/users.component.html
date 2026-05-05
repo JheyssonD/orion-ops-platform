@@ -97,9 +97,10 @@
                   class="order-2 md:order-1 flex-1 px-6 py-3 border border-slate-800 text-slate-400 font-bold rounded-xl hover:bg-slate-800 transition-colors">
             CANCELAR
           </button>
-          <button type="submit" [disabled]="userForm.invalid || isLoading()"
-                  class="order-1 md:order-2 flex-1 px-6 py-3 bg-orion-cyan text-slate-900 font-bold rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50">
-            {{ isLoading() ? 'PROCESANDO...' : 'CREAR USUARIO' }}
+          <button type="submit" [disabled]="userForm.invalid || isSubmitting()"
+                  class="order-1 md:order-2 flex-1 px-6 py-3 bg-orion-cyan text-slate-900 font-bold rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+            <div *ngIf="isSubmitting()" class="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
+            {{ isSubmitting() ? 'PROCESANDO...' : 'CREAR USUARIO' }}
           </button>
         </div>
       </form>

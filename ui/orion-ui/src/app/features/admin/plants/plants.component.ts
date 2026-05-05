@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
@@ -12,6 +12,8 @@ interface Plant {
   features: string[];
 }
 
+import { NotificationService } from '../../../core/services/notification.service';
+
 @Component({
   selector: 'app-plant-management',
   standalone: true,
@@ -19,13 +21,16 @@ interface Plant {
   templateUrl: './plants.component.html',
   styleUrl: './plants.component.scss'
 })
-export class PlantManagementComponent implements OnInit {
+export class PlantManagementComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
   public readonly auth = inject(AuthService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly document = inject(DOCUMENT);
 
   public plants = signal<Plant[]>([]);
   public isLoading = signal(false);
+  public isSubmitting = signal(false);
   public isModalOpen = signal(false);
 
   public plantForm = this.fb.group({
@@ -60,10 +65,16 @@ export class PlantManagementComponent implements OnInit {
   public openCreateModal() {
     this.plantForm.reset({ initialFeatures: [] });
     this.isModalOpen.set(true);
+    this.document.body.style.overflow = 'hidden';
   }
 
   public closeCreateModal() {
     this.isModalOpen.set(false);
+    this.document.body.style.overflow = 'auto';
+  }
+
+  public ngOnDestroy() {
+    this.document.body.style.overflow = 'auto';
   }
 
   public toggleFeatureInForm(featureId: string) {
@@ -75,17 +86,19 @@ export class PlantManagementComponent implements OnInit {
   }
 
   public submitCreate() {
-    if (this.plantForm.invalid) return;
+    if (this.plantForm.invalid || this.isSubmitting()) return;
 
-    this.isLoading.set(true);
+    this.isSubmitting.set(true);
     this.http.post('/api/admin/plants', this.plantForm.value).subscribe({
       next: () => {
         this.loadPlants();
+        this.notificationService.success('Planta Creada', 'La nueva unidad operativa ha sido registrada.');
         this.closeCreateModal();
+        this.isSubmitting.set(false);
       },
-      error: (err) => {
-        this.isLoading.set(false);
-        alert('Error al crear planta: ' + (err.error?.message || 'Error desconocido'));
+      error: () => {
+        this.isSubmitting.set(false);
+        // The interceptor will handle the visual Toast
       }
     });
   }
@@ -107,10 +120,12 @@ export class PlantManagementComponent implements OnInit {
 
     // Persist
     this.http.patch(`/api/admin/plants/${plantId}/features`, updatedFeatures).subscribe({
-      error: (err) => {
+      next: () => {
+        this.notificationService.success('Módulos Actualizados', 'Las capacidades de la planta han sido modificadas.');
+      },
+      error: () => {
         // Rollback on error
         this.loadPlants();
-        alert('Error al actualizar módulos: ' + (err.error?.message || 'Error desconocido'));
       }
     });
   }

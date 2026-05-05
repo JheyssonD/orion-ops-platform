@@ -1,12 +1,13 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ToastComponent } from '../toast/toast.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ToastComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css'
 })
@@ -14,6 +15,11 @@ export class ShellComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   public user = this.authService.user;
+  public isSidebarOpen = signal(false);
+
+  public toggleSidebar() {
+    this.isSidebarOpen.update(v => !v);
+  }
 
   constructor() {
     // Basic guard: redirect to login if no user
