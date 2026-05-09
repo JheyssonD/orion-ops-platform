@@ -70,7 +70,9 @@ public class ProductionOrder : AggregateRoot
                 step.Sequence, 
                 step.OperationId, 
                 step.WorkCenterId, 
-                step.StandardTime);
+                step.StandardTime,
+                step.RequiredSequences.ToList(),
+                step.BlockingSequences.ToList());
             
             _operations.Add(op);
         }
@@ -86,14 +88,29 @@ public class ProductionOrder : AggregateRoot
 
     public void StartOperation(Guid operationId)
     {
+        if (State != OrderState.Released && State != OrderState.InProgress)
+            throw new InvalidOperationException("Cannot start operation. Order must be Released or In Progress.");
+
         var op = _operations.FirstOrDefault(o => o.Id == operationId);
         if (op is null) throw new ArgumentException("Operation not found.");
 
-        // Check sequence
-        var previousOps = _operations.Where(o => o.Sequence < op.Sequence);
-        if (previousOps.Any(o => o.Status != OperationStatus.Completed && o.Status != OperationStatus.Skipped))
+        // Dual-Logic Restriction Check
+        // 1. Check operations required by this one
+        if (op.RequiredSequences.Any())
         {
-            throw new InvalidOperationException("Cannot start operation. Previous operations are not completed.");
+            var requirements = _operations.Where(o => op.RequiredSequences.Contains(o.Sequence));
+            if (requirements.Any(o => o.Status != OperationStatus.Completed && o.Status != OperationStatus.Skipped))
+            {
+                throw new InvalidOperationException($"Cannot start operation. Required operations {string.Join(",", op.RequiredSequences)} are not completed.");
+            }
+        }
+
+        // 2. Check operations that have this one as a dependent (Blocking logic)
+        var blockers = _operations.Where(o => o.BlockingSequences.Contains(op.Sequence));
+        if (blockers.Any(o => o.Status != OperationStatus.Completed && o.Status != OperationStatus.Skipped))
+        {
+            var blockingSeqs = blockers.Where(o => o.Status != OperationStatus.Completed && o.Status != OperationStatus.Skipped).Select(o => o.Sequence);
+            throw new InvalidOperationException($"Cannot start operation. Blocked by operations {string.Join(",", blockingSeqs)}.");
         }
 
         op.Start();
@@ -117,11 +134,22 @@ public class ProductionOrder : AggregateRoot
             State = OrderState.Completed;
         }
     }
+
+    public void Cancel()
+    {
+        if (State == OrderState.Completed)
+            throw new InvalidOperationException("Cannot cancel a completed order.");
+        
+        State = OrderState.Cancelled;
+    }
 }
 
 public class OrderOperation : BaseEntity
 {
     private readonly List<ScrapReport> _scrapReports = new();
+
+    private readonly List<int> _requiredSequences = new();
+    private readonly List<int> _blockingSequences = new();
 
     private OrderOperation(
         Guid id, 
@@ -130,7 +158,9 @@ public class OrderOperation : BaseEntity
         int sequence, 
         Guid operationId, 
         Guid workCenterId, 
-        double standardTime) 
+        double standardTime,
+        List<int>? requiredSequences,
+        List<int>? blockingSequences) 
         : base(id, PlantId)
     {
         ProductionOrderId = productionOrderId;
@@ -138,6 +168,8 @@ public class OrderOperation : BaseEntity
         OperationId = operationId;
         WorkCenterId = workCenterId;
         StandardTime = standardTime;
+        if (requiredSequences != null) _requiredSequences.AddRange(requiredSequences);
+        if (blockingSequences != null) _blockingSequences.AddRange(blockingSequences);
         Status = OperationStatus.Pending;
     }
 
@@ -148,6 +180,8 @@ public class OrderOperation : BaseEntity
     public Guid OperationId { get; private set; }
     public Guid WorkCenterId { get; private set; }
     public double StandardTime { get; private set; }
+    public IReadOnlyCollection<int> RequiredSequences => _requiredSequences.AsReadOnly();
+    public IReadOnlyCollection<int> BlockingSequences => _blockingSequences.AsReadOnly();
     public OperationStatus Status { get; private set; }
     public DateTime? ActualStartTime { get; private set; }
     public DateTime? ActualEndTime { get; private set; }
@@ -161,9 +195,11 @@ public class OrderOperation : BaseEntity
         int sequence, 
         Guid operationId, 
         Guid workCenterId, 
-        double standardTime)
+        double standardTime,
+        List<int>? requiredSequences = null,
+        List<int>? blockingSequences = null)
     {
-        return new OrderOperation(Guid.NewGuid(), PlantId, productionOrderId, sequence, operationId, workCenterId, standardTime);
+        return new OrderOperation(Guid.NewGuid(), PlantId, productionOrderId, sequence, operationId, workCenterId, standardTime, requiredSequences, blockingSequences);
     }
 
     public void Start()

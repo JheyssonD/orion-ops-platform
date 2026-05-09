@@ -66,9 +66,9 @@ public class ProcessVersion : BaseEntity
         return new ProcessVersion(Guid.NewGuid(), PlantId, processId, versionNumber, description);
     }
 
-    public void AddStep(int sequence, Guid operationId, Guid workCenterId, double standardTime)
+    public void AddStep(int sequence, Guid operationId, Guid workCenterId, double standardTime, List<int>? requiredSequences = null, List<int>? blockingSequences = null)
     {
-        var step = ProcessStep.Create(PlantId, Id, sequence, operationId, workCenterId, standardTime);
+        var step = ProcessStep.Create(PlantId, Id, sequence, operationId, workCenterId, standardTime, requiredSequences, blockingSequences);
         _steps.Add(step);
     }
 
@@ -77,7 +77,19 @@ public class ProcessVersion : BaseEntity
 
 public class ProcessStep : BaseEntity
 {
-    private ProcessStep(Guid id, Guid PlantId, Guid processVersionId, int sequence, Guid operationId, Guid workCenterId, double standardTime) 
+    private readonly List<int> _requiredSequences = new();
+    private readonly List<int> _blockingSequences = new();
+
+    private ProcessStep(
+        Guid id, 
+        Guid PlantId, 
+        Guid processVersionId, 
+        int sequence, 
+        Guid operationId, 
+        Guid workCenterId, 
+        double standardTime, 
+        List<int>? requiredSequences,
+        List<int>? blockingSequences) 
         : base(id, PlantId)
     {
         ProcessVersionId = processVersionId;
@@ -85,6 +97,8 @@ public class ProcessStep : BaseEntity
         OperationId = operationId;
         WorkCenterId = workCenterId;
         StandardTime = standardTime;
+        if (requiredSequences != null) _requiredSequences.AddRange(requiredSequences);
+        if (blockingSequences != null) _blockingSequences.AddRange(blockingSequences);
     }
 
     private ProcessStep() { }
@@ -94,9 +108,19 @@ public class ProcessStep : BaseEntity
     public Guid OperationId { get; private set; }
     public Guid WorkCenterId { get; private set; }
     public double StandardTime { get; private set; }
+    public IReadOnlyCollection<int> RequiredSequences => _requiredSequences.AsReadOnly();
+    public IReadOnlyCollection<int> BlockingSequences => _blockingSequences.AsReadOnly();
 
-    public static ProcessStep Create(Guid PlantId, Guid processVersionId, int sequence, Guid operationId, Guid workCenterId, double standardTime)
+    public static ProcessStep Create(
+        Guid PlantId, 
+        Guid processVersionId, 
+        int sequence, 
+        Guid operationId, 
+        Guid workCenterId, 
+        double standardTime, 
+        List<int>? requiredSequences = null,
+        List<int>? blockingSequences = null)
     {
-        return new ProcessStep(Guid.NewGuid(), PlantId, processVersionId, sequence, operationId, workCenterId, standardTime);
+        return new ProcessStep(Guid.NewGuid(), PlantId, processVersionId, sequence, operationId, workCenterId, standardTime, requiredSequences, blockingSequences);
     }
 }

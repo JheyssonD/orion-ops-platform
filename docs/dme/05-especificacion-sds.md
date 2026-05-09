@@ -101,7 +101,11 @@ Authorization: Bearer JWT
 
 ### 🔹 Pre-condiciones
 
-(SIN CAMBIO)
+1.  **Estado de la Orden**: Debe ser `Released` o `InProgress`.
+2.  **Restricciones de Precedencia (Dual Logic)**:
+    *   **Inbound**: Todos los pasos listados como `Required` deben estar `Completed` o `Skipped`.
+    *   **Outbound**: Todos los pasos que listan a este como `Blocking` deben estar `Completed` o `Skipped`.
+3.  **Estado del Operador**: Debe estar logueado y asignado a la planta.
 
 ---
 

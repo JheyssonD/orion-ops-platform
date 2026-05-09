@@ -7,14 +7,17 @@ import { HourlyProductionComponent } from './features/hourly-production/hourly-p
 import { GapDashboardComponent } from './features/gap-dashboard/gap-dashboard.component';
 import { PlantManagementComponent } from './features/admin/plants/plants.component';
 import { UserManagementComponent } from './features/admin/users/users.component';
-
+import { ProfileComponent } from './features/profile/profile.component';
 import { LoginComponent } from './features/auth/login.component';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
     path: '',
     component: ShellComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'oee-dashboard', pathMatch: 'full' },
       { path: 'oee-dashboard', component: DashboardComponent },
@@ -22,8 +25,20 @@ export const routes: Routes = [
       { path: 'orders-dashboard', component: OrdersDashboardComponent },
       { path: 'hourly-production', component: HourlyProductionComponent },
       { path: 'gap-dashboard', component: GapDashboardComponent },
-      { path: 'admin/plants', component: PlantManagementComponent },
-      { path: 'admin/users', component: UserManagementComponent }
+      { path: 'profile', component: ProfileComponent },
+      {
+        path: 'admin/plants',
+        component: PlantManagementComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['SystemAdmin'] }
+      },
+      {
+        path: 'admin/users',
+        component: UserManagementComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['SystemAdmin', 'PlantAdmin'] }
+      }
     ]
-  }
+  },
+  { path: '**', redirectTo: '/login' }
 ];

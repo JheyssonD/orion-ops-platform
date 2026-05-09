@@ -114,11 +114,13 @@ No GAP activo en operación cerrada
 
 ---
 
-### I-03 — DAG determinista
+### I-03 — DAG determinista (Grafo de Dependencias)
 
 ```text
-Ready ⇔ predecesores terminados
+Ready ⇔ (Predecesores Requeridos Terminados) AND (Bloqueos Externos Liberados)
 ```
+
+👉 El bloqueo NO es secuencial por posición en la ruta. Es un grafo (DAG) donde una operación puede tener múltiples requerimientos explícitos y ser bloqueada por múltiples dependencias externas.
 
 ---
 

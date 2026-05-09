@@ -25,6 +25,13 @@ public class CatalogsController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpGet("products")]
+    public async Task<IActionResult> GetProducts()
+    {
+        var result = await _sender.Send(new Orion.Api.Features.Catalogs.Products.GetProductsQuery());
+        return Ok(result.Value);
+    }
+
     [HttpPost("work-centers")]
     public async Task<IActionResult> CreateWorkCenter([FromBody] CreateWorkCenterCommand command)
     {

@@ -51,7 +51,7 @@
         <div class="flex flex-wrap gap-1.5">
           <div *ngFor="let module of availableModules"
                (click)="auth.isSystemAdmin() ? toggleModule(plant.id, module.id) : null"
-               [class]="plant.features.includes(module.id) ? 'bg-orion-cyan/20 border-orion-cyan text-orion-cyan' : 'bg-slate-950/50 border-slate-800 text-slate-600 opacity-40'"
+               [class]="(plant.features || []).includes(module.id) ? 'bg-orion-cyan/20 border-orion-cyan text-orion-cyan' : 'bg-slate-950/50 border-slate-800 text-slate-600 opacity-40'"
                class="px-2 py-1 rounded-md border text-[9px] font-bold transition-all select-none"
                [class.cursor-pointer]="auth.isSystemAdmin()"
                [class.hover:scale-105]="auth.isSystemAdmin()">

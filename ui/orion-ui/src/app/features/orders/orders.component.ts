@@ -1,25 +1,53 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../core/services/order.service';
 import { ProductionOrder, OrderState, OperationStatus } from '../../core/models/order.model';
 import { AuthService } from '../../core/services/auth.service';
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, HasRoleDirective],
+  imports: [CommonModule, HasRoleDirective, FormsModule],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss'
 })
 export class OrdersComponent implements OnInit {
   private readonly orderService = inject(OrderService);
+  private readonly http = inject(HttpClient);
   public readonly auth = inject(AuthService);
 
   public orders = signal<ProductionOrder[]>([]);
   public isLoading = signal(false);
   public selectedOrder = signal<ProductionOrder | null>(null);
   public filterStatus = signal<OrderState | 'all'>('all');
+
+  // Modal States
+  public isCreateModalOpen = signal(false);
+  public isCompleteModalOpen = signal(false);
+  public isCancelConfirmOpen = signal(false);
+  public isReleaseConfirmOpen = signal(false);
+
+  // Form Data
+  public activeOp = signal<{orderId: string, opId: string} | null>(null);
+  public completeForm = {
+    quantityOk: 0,
+    scrapItems: [] as any[]
+  };
+
+  public createForm = {
+    orderNumber: '',
+    productId: '',
+    processId: '',
+    quantity: 0,
+    scheduledStartDate: new Date().toISOString().split('T')[0]
+  };
+
+  // Catalog Data
+  public products = signal<any[]>([]);
+  public processes = signal<any[]>([]);
 
   // Filtro reactivo de órdenes
   public filteredOrders = computed(() => {
@@ -58,9 +86,82 @@ export class OrdersComponent implements OnInit {
 
   public startOperation(orderId: string, operationId: string) {
     this.orderService.startOperation(orderId, operationId).subscribe({
+      next: () => this.loadOrders()
+    });
+  }
+
+  public openCreateModal() {
+    this.isCreateModalOpen.set(true);
+    this.loadCatalogs();
+  }
+
+  private loadCatalogs() {
+    this.http.get<any[]>('/api/catalogs/products').subscribe(data => this.products.set(data));
+    this.http.get<any[]>('/api/routing').subscribe(data => this.processes.set(data));
+  }
+
+  public submitCreate() {
+    this.orderService.createOrder(this.createForm).subscribe({
       next: () => {
-        this.loadOrders(); // Recargar para ver estado actualizado
-        // Si la orden seleccionada es la misma, actualizarla (idealmente usaría un store)
+        this.isCreateModalOpen.set(false);
+        this.loadOrders();
+      }
+    });
+  }
+
+  public openCompleteModal(orderId: string, opId: string, targetQty: number) {
+    this.activeOp.set({orderId, opId});
+    this.completeForm.quantityOk = targetQty;
+    this.completeForm.scrapItems = [];
+    this.isCompleteModalOpen.set(true);
+  }
+
+  public addScrapItem() {
+    this.completeForm.scrapItems.push({ defectId: '', quantity: 0, notes: '' });
+  }
+
+  public removeScrapItem(index: number) {
+    this.completeForm.scrapItems.splice(index, 1);
+  }
+
+  public submitComplete() {
+    const op = this.activeOp();
+    if (!op) return;
+
+    this.orderService.completeOperation({
+      orderId: op.orderId,
+      operationId: op.opId,
+      quantityOk: this.completeForm.quantityOk,
+      scrapItems: this.completeForm.scrapItems
+    }).subscribe({
+      next: () => {
+        this.isCompleteModalOpen.set(false);
+        this.loadOrders();
+        this.closeOrderDetails();
+      }
+    });
+  }
+
+  public submitRelease() {
+    const order = this.selectedOrder();
+    if (!order) return;
+    this.orderService.releaseOrder(order.id).subscribe({
+      next: () => {
+        this.isReleaseConfirmOpen.set(false);
+        this.loadOrders();
+        this.closeOrderDetails();
+      }
+    });
+  }
+
+  public submitCancel() {
+    const order = this.selectedOrder();
+    if (!order) return;
+    this.orderService.cancelOrder(order.id).subscribe({
+      next: () => {
+        this.isCancelConfirmOpen.set(false);
+        this.loadOrders();
+        this.closeOrderDetails();
       }
     });
   }

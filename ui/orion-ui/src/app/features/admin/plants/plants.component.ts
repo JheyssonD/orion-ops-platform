@@ -105,7 +105,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
     const plant = this.plants().find(p => p.id === plantId);
     if (!plant) return;
 
-    const currentFeatures = [...plant.features];
+    const currentFeatures = plant.features ? [...plant.features] : [];
     const updatedFeatures = currentFeatures.includes(moduleId)
       ? currentFeatures.filter(f => f !== moduleId)
       : [...currentFeatures, moduleId];

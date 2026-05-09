@@ -39,10 +39,7 @@ export class ShellComponent {
   }
 
   constructor() {
-    // Basic guard: redirect to login if no user
-    if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
-    }
+    // AuthGuard en app.routes.ts maneja la redirección — no necesitamos lógica manual aquí.
   }
 
   public logout() {
@@ -67,7 +64,8 @@ export class ShellComponent {
       { id: 'hourly-production', path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'] },
       { id: 'gap-dashboard', path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['SystemAdmin', 'PlantAdmin', 'Viewer'] },
       { id: 'admin-plants', path: '/admin/plants', label: 'Gestión de Plantas', icon: '🏢', roles: ['SystemAdmin'], skipFeatureCheck: true },
-      { id: 'admin-users', path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['PlantAdmin'], skipFeatureCheck: true }
+      { id: 'admin-users', path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'profile', path: '/profile', label: 'Mi Perfil', icon: '⚙️', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'], skipFeatureCheck: true }
     ];
 
     return items.filter(item => {

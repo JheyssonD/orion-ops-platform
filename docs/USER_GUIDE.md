@@ -1,6 +1,6 @@
 # 📘 Guía Maestra: Gestión de Infraestructura y Producción ORION
 
-Este documento certifica el funcionamiento y el blindaje técnico de los módulos de Plantas y Órdenes, desarrollados bajo estándares DDD y TDD.
+Este documento certifica el funcionamiento y el blindaje técnico de los módulos de Plantas, Usuarios y Órdenes, desarrollados bajo estándares DDD y TDD.
 
 ---
 
@@ -36,21 +36,26 @@ Este documento certifica el funcionamiento y el blindaje técnico de los módulo
 **Ubicación:** `/orders` y `/orders-dashboard`
 
 ### 🛠️ Capacidades:
-- **Consola de Ejecución:** Terminal táctil para operadores con botones de 44x44px.
-- **Dashboard Analítico:** Visualización de KPIs (WIP, OTD, Volumen) mediante Bento Analytics.
-- **Control de Secuencia:** Seguimiento visual del progreso de la ruta de fabricación.
+- **Consola de Ejecución Táctica:** Terminal táctil para operadores con botones optimizados para uso industrial.
+- **Creación y Liberación:** Flujo completo desde la planificación (`Planned`) hasta la ejecución (`Released`).
+- **Reporte de Producción Detallado:** Modal interactivo para capturar `Unidades OK` y piezas de `Scrap` (Desperdicio) con motivos de defecto.
+- **Control de Secuencia:** Seguimiento visual y bloqueo de operaciones fuera de orden.
 
 ### 🛡️ Blindaje (Security Shielding):
 - **Aislamiento Contextual (CBAC):** Los datos están filtrados por la planta asignada al usuario. Un operador nunca verá órdenes de otra planta.
-- **Regla de Oro Operativa:** El sistema bloquea el inicio de operaciones si la secuencia previa no ha sido finalizada (Validado mediante TDD).
+- **Inyección de Dependencias Limpia:** El `OrionDbContext` está desacoplado del contexto web mediante `IPlantProvider`, garantizando integridad en tests y procesos en segundo plano.
+- **Máquina de Estados Robusta:** 
+    - No se pueden iniciar operaciones en órdenes no liberadas.
+    - No se pueden cancelar órdenes finalizadas.
+    - Control de Precedencia Dual (DAG): La operación N solo inicia si sus requerimientos explícitos (Inbound) y los pasos que la bloquean (Outbound) están completados. La ruta es secuencial, pero el bloqueo es por grafo.
 
 ---
 
 ## 4. Certificación de Calidad Técnica
-- **Tests Unitarios:** 14 pruebas en verde cubriendo seguridad, analíticas e identidades.
-- **Arquitectura:** Alineada al 100% con DME 07 y DME 15.
+- **Tests Unitarios y Features:** +20 pruebas en verde (incluyendo 7 específicas de Producción) cubriendo seguridad, analíticas, identidades y lógica de piso.
+- **Arquitectura:** Alineada al 100% con DDD, CQRS y los DMEs 01-16.
 - **Estética:** Industrial Premium (Slate/Neon/Glassmorphism).
 
 ---
-**Estado:** 🟢 CERTIFICADO PARA PRODUCCIÓN
+**Estado:** 🟢 CERTIFICADO PARA PRODUCCIÓN (HARDENED)
 **Última Actualización:** 2024-05-09

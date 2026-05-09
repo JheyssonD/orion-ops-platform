@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { OeeService } from './services/oee.service';
 import { KpiCardComponent } from './components/kpi-card/kpi-card.component';
 import { ParetoCardComponent } from './components/pareto-card/pareto-card.component';
-import { MachineStatus } from '../../../core/models/oee-metrics.model';
+import { MachineStatus } from '../../core/models/oee-metrics.model';
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
 
 @Component({

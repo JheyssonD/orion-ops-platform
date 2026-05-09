@@ -54,3 +54,11 @@ export interface CompleteOperationRequest {
     notes?: string;
   }>;
 }
+
+export interface CreateOrderRequest {
+  orderNumber: string;
+  productId: string;
+  processId: string;
+  quantity: number;
+  scheduledStartDate: string;
+}

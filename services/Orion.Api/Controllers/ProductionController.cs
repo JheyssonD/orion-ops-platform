@@ -18,6 +18,13 @@ public class ProductionController : ControllerBase
         _sender = sender;
     }
 
+    [HttpGet("orders")]
+    public async Task<IActionResult> GetOrders([FromQuery] Guid? plantId = null)
+    {
+        var result = await _sender.Send(new GetOrdersQuery(plantId));
+        return Ok(result);
+    }
+
     [HttpPost("orders")]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderCommand command)
     {
@@ -38,6 +45,20 @@ public class ProductionController : ControllerBase
         if (orderId != command.OrderId || operationId != command.OperationId) return BadRequest();
         
         var result = await _sender.Send(command);
+        return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+    }
+
+    [HttpPost("orders/{orderId}/cancel")]
+    public async Task<IActionResult> CancelOrder(Guid orderId)
+    {
+        var result = await _sender.Send(new CancelOrderCommand(orderId));
+        return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+    }
+
+    [HttpPost("orders/{orderId}/release")]
+    public async Task<IActionResult> ReleaseOrder(Guid orderId)
+    {
+        var result = await _sender.Send(new ReleaseOrderCommand(orderId));
         return result.IsSuccess ? NoContent() : BadRequest(result.Error);
     }
 

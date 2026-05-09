@@ -53,5 +53,21 @@ public static class GlobalSeeder
             );
             Console.WriteLine($"Master Admin created: {adminEmail}");
         }
+
+        // 3. Create Plant Admin User for E2E Tests
+        var plantAdminRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "PlantAdmin");
+        var plantAdminEmail = "plantadmin@orion.com";
+        var plantAdminExists = await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == plantAdminEmail);
+        if (!plantAdminExists)
+        {
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
+            var plantAdminId = Guid.NewGuid();
+            
+            await context.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, NULL, 1, GETUTCDATE())",
+                plantAdminId, plantAdminEmail, passwordHash, plantAdminRole.Id
+            );
+            Console.WriteLine($"Plant Admin created: {plantAdminEmail}");
+        }
     }
 }

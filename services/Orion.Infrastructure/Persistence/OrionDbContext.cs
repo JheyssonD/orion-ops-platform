@@ -22,31 +22,19 @@ namespace Orion.Infrastructure.Persistence;
 public class OrionDbContext : DbContext
 {
     private readonly IClock _clock;
+    private readonly IPlantProvider _plantProvider;
 
     public OrionDbContext(
         DbContextOptions<OrionDbContext> options, 
+        IPlantProvider plantProvider,
         IClock clock)
         : base(options)
     {
+        _plantProvider = plantProvider;
         _clock = clock;
     }
 
-    public Guid CurrentPlantId 
-    {
-        get 
-        {
-            var httpContext = new HttpContextAccessor().HttpContext;
-            var claims = httpContext?.User?.Claims;
-            var plantIdClaim = claims?.FirstOrDefault(c => c.Type == "plant_id" || c.Type == "tenant_id")?.Value;
-
-            if (Guid.TryParse(plantIdClaim, out var plantId)) return plantId;
-
-            var plantIdHeader = httpContext?.Request.Headers["X-Plant-Id"].ToString();
-            if (Guid.TryParse(plantIdHeader, out var headerPlantId)) return headerPlantId;
-
-            return Guid.Empty;
-        }
-    }
+    public Guid CurrentPlantId => _plantProvider.PlantId;
 
     public DbSet<Plant> Plants => Set<Plant>();
     public DbSet<PlantFeature> PlantFeatures => Set<PlantFeature>();
