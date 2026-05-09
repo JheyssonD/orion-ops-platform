@@ -1,172 +1,144 @@
-<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
-  <!-- Header Section -->
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-    <div>
-      <h1 class="text-2xl md:text-4xl font-black text-slate-100 uppercase tracking-tighter">
-        Gobernanza de <span class="text-orion-cyan">Usuarios</span>
+<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
+  
+  <!-- Header: Consola de Identidad -->
+  <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bento-card border-l-4 border-orion-cyan relative overflow-hidden">
+    <div class="glass-accent bg-orion-cyan/10"></div>
+    <div class="relative z-10">
+      <h1 class="text-2xl md:text-4xl font-black text-slate-100 uppercase tracking-tighter mb-1">
+        Gestión de <span class="text-orion-cyan">Identidades</span>
       </h1>
-      <p class="text-slate-400 font-medium mt-2 max-w-md">Control centralizado de identidades, acceso multi-planta y auditoría de privilegios.</p>
+      <p class="text-slate-500 font-medium uppercase tracking-widest text-[10px]">Administración de Usuarios, Roles y Accesos</p>
     </div>
-    <button (click)="openCreateModal()" 
-            class="w-full md:w-auto px-8 py-4 bg-orion-cyan text-slate-900 font-black rounded-2xl shadow-lg hover:brightness-110 transition-all active:scale-95 flex items-center justify-center gap-3 min-h-[48px]"
-            [attr.aria-expanded]="isModalOpen()">
-      <span class="text-xl">+</span> NUEVO USUARIO
+    
+    <button *appHasRole="['SystemAdmin']"
+            (click)="openCreateModal()" 
+            class="relative z-10 px-8 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl shadow-[0_0_30px_rgba(6,182,212,0.3)] hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-xs">
+      + Provisionar Usuario
     </button>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading() && !isModalOpen()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div *ngFor="let i of [1,2,3]" class="h-48 bento-card animate-pulse bg-slate-800/50"></div>
   </div>
 
-  <!-- Main Bento Grid / Container -->
-  <div class="relative min-h-[400px]">
-    
-    <!-- Skeleton Loading State -->
-    <div *ngIf="isLoading() && !isModalOpen()" 
-         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-pulse">
-      <div *ngFor="let i of [1,2,3,4,5,6,7,8]" 
-           class="h-64 bg-orion-card/50 border border-orion-border rounded-3xl flex flex-col p-6 space-y-4">
-        <div class="flex justify-between items-center">
-          <div class="w-12 h-12 bg-orion-border rounded-full"></div>
-          <div class="w-20 h-6 bg-orion-border rounded-lg"></div>
-        </div>
-        <div class="space-y-2">
-          <div class="w-full h-6 bg-orion-border rounded-md"></div>
-          <div class="w-1/2 h-4 bg-orion-border rounded-md"></div>
-        </div>
-        <div class="mt-auto pt-4 border-t border-orion-border">
-          <div class="w-full h-10 bg-orion-border rounded-xl"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty State -->
-    <div *ngIf="!isLoading() && users().length === 0" 
-         class="flex flex-col items-center justify-center py-20 text-center space-y-6 animate-in zoom-in duration-500">
-      <div class="w-24 h-24 bg-orion-card border border-orion-border rounded-full flex items-center justify-center text-4xl shadow-industrial grayscale opacity-50">
-        👥
-      </div>
-      <div>
-        <h3 class="text-xl font-bold text-slate-100 uppercase tracking-widest">Sin Usuarios Registrados</h3>
-        <p class="text-slate-400 mt-2 max-w-xs mx-auto">La base de datos industrial está vacía. Comienza por añadir un nuevo colaborador.</p>
-      </div>
-      <button (click)="openCreateModal()" class="text-orion-cyan font-black hover:underline tracking-widest uppercase text-sm">
-        Provisión Inmediata
-      </button>
-    </div>
-
-    <!-- Real User Grid -->
-    <div *ngIf="!isLoading() && users().length > 0" 
-         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  <!-- User Bento Grid -->
+  <div *ngIf="!isLoading() || isModalOpen()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div *ngFor="let user of users()" 
+         class="bento-card group hover:border-orion-cyan/40 transition-all duration-500 flex flex-col relative overflow-hidden">
       
-      <div *ngFor="let user of users()" 
-           class="group bg-orion-card border border-orion-border rounded-3xl overflow-hidden shadow-industrial hover:border-orion-cyan/50 hover:shadow-orion-cyan/5 transition-all duration-300 flex flex-col">
-        
-        <!-- Card Header -->
-        <div class="p-6 border-b border-orion-border bg-orion-card/30 flex justify-between items-start">
-          <div class="w-12 h-12 bg-orion-slate border border-orion-border rounded-2xl flex items-center justify-center text-2xl shadow-inner group-hover:bg-orion-cyan/10 transition-colors">
-            👤
-          </div>
-          <div [class.bg-orion-success]="user.isActive" 
-               [class.bg-orion-danger]="!user.isActive"
-               class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest text-slate-900 shadow-sm">
-            {{ user.isActive ? 'Activo' : 'Inactivo' }}
-          </div>
-        </div>
+      <!-- Status Indicator Overlay -->
+      <div [class]="user.isActive ? 'bg-orion-cyan/5' : 'bg-orion-danger/5'" class="absolute inset-0 transition-colors"></div>
 
-        <!-- Card Content -->
-        <div class="p-6 space-y-5 flex-1">
+      <!-- Card Header -->
+      <div class="relative z-10 mb-6 flex justify-between items-start">
+        <div class="flex items-center gap-4">
+          <div [class]="user.role === 'SystemAdmin' ? 'bg-orion-cyan/20 border-orion-cyan text-orion-cyan' : (user.role === 'Operator' ? 'bg-orion-amber/20 border-orion-amber text-orion-amber' : 'bg-slate-800 border-slate-700 text-slate-400')"
+               class="w-12 h-12 rounded-full border-2 flex items-center justify-center text-xl font-black shadow-lg">
+            {{ user.name.charAt(0) }}
+          </div>
           <div>
-            <h3 class="text-slate-100 font-bold truncate text-lg tracking-tight">{{ user.email }}</h3>
-            <div class="flex items-center gap-2 mt-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-orion-cyan"></span>
-              <p class="text-[10px] text-orion-cyan font-black uppercase tracking-widest">{{ user.roleName }}</p>
-            </div>
-          </div>
-
-          <div class="pt-4 border-t border-orion-border/50">
-            <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Unidad de Negocio</label>
-            <div class="flex items-center gap-2">
-              <span class="text-sm">🏢</span>
-              <p class="text-sm text-slate-100 font-medium">{{ user.plantName || 'Acceso Global' }}</p>
-            </div>
+            <h3 class="text-sm font-black text-slate-100 uppercase tracking-tight leading-tight">{{ user.name }}</h3>
+            <p class="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">{{ user.email }}</p>
           </div>
         </div>
-
-        <!-- Card Actions (Industrial Hitbox 48x48) -->
-        <div class="px-4 py-3 bg-orion-slate/40 flex justify-between gap-2 mt-auto border-t border-orion-border">
-          <button class="flex-1 min-h-[48px] text-[10px] font-black text-slate-400 hover:text-slate-100 hover:bg-orion-card rounded-xl transition-all uppercase tracking-widest flex items-center justify-center gap-2"
-                  aria-label="Editar usuario">
-            <span>✏️</span> Editar
-          </button>
-          <div class="w-[1px] bg-orion-border h-8 my-auto"></div>
-          <button class="flex-1 min-h-[48px] text-[10px] font-black text-orion-danger hover:bg-orion-danger/10 rounded-xl transition-all uppercase tracking-widest flex items-center justify-center gap-2"
-                  aria-label="Suspender usuario">
-            <span>⚠️</span> Suspender
-          </button>
+        <div [class]="user.isActive ? 'text-orion-success border-orion-success/30 bg-orion-success/10' : 'text-orion-danger border-orion-danger/30 bg-orion-danger/10'"
+             class="text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded border backdrop-blur-md">
+          {{ user.isActive ? 'ACTIVO' : 'BLOQUEADO' }}
         </div>
+      </div>
+
+      <!-- User Details -->
+      <div class="relative z-10 space-y-4 flex-1">
+        <div class="flex flex-col gap-1">
+          <span class="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Rol Asignado</span>
+          <span class="text-xs font-bold text-slate-300">{{ user.role }}</span>
+        </div>
+        
+        <div class="flex flex-col gap-1">
+          <span class="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Contexto Operativo</span>
+          <div *ngIf="user.plantId" class="inline-flex items-center gap-2 px-2 py-1 bg-slate-950 border border-slate-800 rounded-md">
+            <span class="text-[10px] text-orion-cyan font-black">🏢 PLANTA</span>
+            <span class="text-[9px] text-slate-400 font-mono">{{ user.plantId }}</span>
+          </div>
+          <span *ngIf="!user.plantId" class="text-[10px] text-slate-600 font-black italic">ACCESO GLOBAL</span>
+        </div>
+      </div>
+
+      <!-- Actions Footer -->
+      <div class="relative z-10 pt-6 mt-auto border-t border-slate-800/50 flex justify-between items-center">
+        <button *appHasRole="['SystemAdmin']"
+                (click)="toggleStatus(user)"
+                class="text-[10px] font-black transition-colors uppercase tracking-widest"
+                [class]="user.isActive ? 'text-orion-danger/60 hover:text-orion-danger' : 'text-orion-success/60 hover:text-orion-success'">
+          {{ user.isActive ? 'Bloquear' : 'Activar' }}
+        </button>
+        <button *appHasRole="['SystemAdmin']"
+                class="text-[10px] font-black text-slate-500 hover:text-orion-cyan transition-colors uppercase tracking-widest">
+          Editar
+        </button>
       </div>
     </div>
   </div>
 
   <!-- Create User Modal -->
   <div *ngIf="isModalOpen()" 
-       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-orion-slate/95 backdrop-blur-xl animate-in fade-in duration-300">
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-in fade-in duration-300">
     
-    <div class="bg-orion-card border border-orion-border w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
-      <div class="p-8 md:p-10 border-b border-orion-border bg-orion-card/50">
-        <h2 class="text-2xl font-black text-slate-100 uppercase tracking-tighter">Provisión de <span class="text-orion-cyan">Identidad</span></h2>
-        <p class="text-slate-400 text-sm mt-2">Configura un nuevo perfil con acceso restringido a planta.</p>
+    <div class="bg-slate-900 border border-orion-border/50 w-full max-w-lg rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+      <div class="p-8 border-b border-slate-800 bg-slate-800/20">
+        <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Nueva <span class="text-orion-cyan">Identidad</span></h2>
+        <p class="text-slate-500 text-[10px] uppercase tracking-widest mt-1">Provisionamiento de credenciales y accesos.</p>
       </div>
 
-      <form [formGroup]="userForm" (ngSubmit)="submitCreate()" class="p-8 md:p-10 space-y-6">
-        <div class="space-y-2">
-          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" id="email-label">Correo Electrónico Corporativo</label>
-          <input type="email" formControlName="email" placeholder="usuario@orion-mes.com" aria-labelledby="email-label"
-                 class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 placeholder:text-slate-700 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none shadow-inner">
-        </div>
-
-        <div class="space-y-2">
-          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" id="pass-label">Credencial de Acceso</label>
-          <input type="password" formControlName="password" placeholder="••••••••" aria-labelledby="pass-label"
-                 class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none shadow-inner">
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <form [formGroup]="userForm" (ngSubmit)="submitCreate()" class="p-8 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Planta de Origen</label>
-            <div class="relative">
-              <select formControlName="plantId" 
-                      class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 focus:border-orion-cyan outline-none appearance-none shadow-inner">
-                <option value="">Seleccionar...</option>
-                <option *ngFor="let plant of plants()" [value]="plant.id">{{ plant.name }}</option>
-              </select>
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</span>
-            </div>
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nombre Completo</label>
+            <input type="text" formControlName="name" placeholder="Ej. Juan Pérez"
+                   class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-700 focus:border-orion-cyan transition-all outline-none">
           </div>
-
           <div class="space-y-2">
-            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nivel de Privilegios</label>
-            <div class="relative">
-              <select formControlName="roleId" 
-                      class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 focus:border-orion-cyan outline-none appearance-none shadow-inner">
-                <option value="">Seleccionar...</option>
-                <option *ngFor="let role of roles" [value]="role.id">{{ role.name }}</option>
-              </select>
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</span>
-            </div>
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Email Corporativo</label>
+            <input type="email" formControlName="email" placeholder="juan@orion.com"
+                   class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-700 focus:border-orion-cyan transition-all outline-none">
           </div>
         </div>
 
-        <div class="flex flex-col md:flex-row gap-4 pt-8">
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Contraseña Temporal</label>
+          <input type="password" formControlName="password" placeholder="••••••••"
+                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-700 focus:border-orion-cyan transition-all outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Rol de Sistema</label>
+            <select formControlName="role" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-orion-cyan transition-all outline-none appearance-none">
+              <option *ngFor="let role of roles" [value]="role.id">{{ role.name }}</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Asignación de Planta</label>
+            <select formControlName="plantId" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-orion-cyan transition-all outline-none appearance-none">
+              <option [value]="null">Acceso Global (SystemAdmin)</option>
+              <option *ngFor="let plant of plants()" [value]="plant.id">{{ plant.name }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex gap-4 pt-6">
           <button type="button" (click)="closeCreateModal()"
-                  class="order-2 md:order-1 flex-1 px-8 py-4 border border-orion-border text-slate-400 font-bold rounded-2xl hover:bg-orion-card hover:text-slate-100 transition-all min-h-[48px]">
-            CANCELAR
+                  class="flex-1 px-6 py-4 border border-slate-800 text-slate-500 font-black rounded-2xl hover:bg-slate-800 transition-colors uppercase tracking-widest text-[10px]">
+            Cancelar
           </button>
           <button type="submit" [disabled]="userForm.invalid || isSubmitting()"
-                  class="order-1 md:order-2 flex-1 px-8 py-4 bg-orion-cyan text-slate-900 font-black rounded-2xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-3 min-h-[48px]">
-            <div *ngIf="isSubmitting()" class="w-5 h-5 border-3 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
-            {{ isSubmitting() ? 'PROCESANDO...' : 'PROVISIONAR' }}
+                  class="flex-1 px-6 py-4 bg-orion-cyan text-slate-950 font-black rounded-2xl shadow-[0_0_30px_rgba(6,182,212,0.2)] hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 uppercase tracking-widest text-[10px] flex items-center justify-center gap-2">
+            <div *ngIf="isSubmitting()" class="w-3 h-3 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
+            {{ isSubmitting() ? 'Provisionar' : 'Crear Usuario' }}
           </button>
         </div>
       </form>
     </div>
   </div>
 </div>
-
