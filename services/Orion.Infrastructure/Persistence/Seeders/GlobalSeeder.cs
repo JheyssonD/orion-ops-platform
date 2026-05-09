@@ -47,11 +47,10 @@ public static class GlobalSeeder
             Console.WriteLine($"Default Plant created: {plant.Name}");
         }
 
-        // 3. Create Master System Admin User (Global - No Plant)
+        // 3. Create or Update Master System Admin User (Global - No Plant)
         var systemAdminRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "SystemAdmin");
         var adminEmail = "admin@orion.com";
-        var userExists = await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == adminEmail);
-        if (!userExists)
+        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == adminEmail))
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
             await context.Database.ExecuteSqlRawAsync(
@@ -61,43 +60,61 @@ public static class GlobalSeeder
             Console.WriteLine($"Master Admin created: {adminEmail}");
         }
 
-        // 4. Create Plant Admin User (Assigned to Plant)
+        // 4. Create or Update Plant Admin User (Enforce Plant Association)
         var plantAdminRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "PlantAdmin");
         var plantAdminEmail = "plantadmin@orion.com";
-        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == plantAdminEmail))
+        var plantAdmin = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == plantAdminEmail);
+        if (plantAdmin == null)
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
             await context.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, {4}, 1, GETUTCDATE())",
                 Guid.NewGuid(), plantAdminEmail, passwordHash, plantAdminRole.Id, plant.Id
             );
-            Console.WriteLine($"Plant Admin created: {plantAdminEmail} (Plant: {plant.Name})");
+            Console.WriteLine($"Plant Admin created: {plantAdminEmail}");
+        }
+        else if (plantAdmin.PlantId == null)
+        {
+            await context.Database.ExecuteSqlRawAsync("UPDATE Users SET PlantId = {0} WHERE Email = {1}", plant.Id, plantAdminEmail);
+            Console.WriteLine($"Plant Admin updated with PlantId: {plantAdminEmail}");
         }
 
-        // 5. Create Operator User (Assigned to Plant)
+        // 5. Create or Update Operator User (Enforce Plant Association)
         var operatorRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "Operator");
         var operatorEmail = "operator@orion.com";
-        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == operatorEmail))
+        var operatorUser = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == operatorEmail);
+        if (operatorUser == null)
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
             await context.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, {4}, 1, GETUTCDATE())",
                 Guid.NewGuid(), operatorEmail, passwordHash, operatorRole.Id, plant.Id
             );
-            Console.WriteLine($"Operator created: {operatorEmail} (Plant: {plant.Name})");
+            Console.WriteLine($"Operator created: {operatorEmail}");
+        }
+        else if (operatorUser.PlantId == null)
+        {
+            await context.Database.ExecuteSqlRawAsync("UPDATE Users SET PlantId = {0} WHERE Email = {1}", plant.Id, operatorEmail);
+            Console.WriteLine($"Operator updated with PlantId: {operatorEmail}");
         }
 
-        // 6. Create Viewer User (Assigned to Plant)
+        // 6. Create or Update Viewer User (Enforce Plant Association)
         var viewerRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "Viewer");
         var viewerEmail = "viewer@orion.com";
-        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == viewerEmail))
+        var viewerUser = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == viewerEmail);
+        if (viewerUser == null)
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
             await context.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, {4}, 1, GETUTCDATE())",
                 Guid.NewGuid(), viewerEmail, passwordHash, viewerRole.Id, plant.Id
             );
-            Console.WriteLine($"Viewer created: {viewerEmail} (Plant: {plant.Name})");
+            Console.WriteLine($"Viewer created: {viewerEmail}");
+        }
+        else if (viewerUser.PlantId == null)
+        {
+            await context.Database.ExecuteSqlRawAsync("UPDATE Users SET PlantId = {0} WHERE Email = {1}", plant.Id, viewerEmail);
+            Console.WriteLine($"Viewer updated with PlantId: {viewerEmail}");
         }
     }
 }

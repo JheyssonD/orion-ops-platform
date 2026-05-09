@@ -23,6 +23,6 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> GetMachineOee(Guid machineId, [FromQuery] DateTime from, [FromQuery] DateTime to)
     {
         var result = await _sender.Send(new GetMachineOeeQuery(machineId, from, to));
-        return Ok(result.Value);
+        return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
     }
 }
