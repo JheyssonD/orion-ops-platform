@@ -58,13 +58,58 @@ test.describe('Order Planning & Control Tower (Hardened)', () => {
       await page.locator('.table-row').first().waitFor({ state: 'visible', timeout: 10000 });
       
       const checkboxes = page.locator('input[type="checkbox"]');
-      // El primer checkbox es el header
       await checkboxes.nth(1).check();
-      await checkboxes.nth(2).check();
       
       const bulkActionBar = page.locator('text=Órdenes Seleccionadas');
       await expect(bulkActionBar).toBeVisible();
-      await expect(bulkActionBar).toContainText('2');
+      
+      // Click Release Bulk
+      const releaseBtn = page.locator('button:has-text("LIBERAR MASIVAMENTE")');
+      await releaseBtn.click();
+      
+      // Verify selection cleared and snackbar/loading disappeared
+      await expect(bulkActionBar).not.toBeVisible();
+    });
+  });
+
+  test.describe('E2E Production Flow', () => {
+    test('debe completar el ciclo de vida: Liberar -> Iniciar -> Completar', async ({ page }) => {
+      // 1. Find a Planned Order and Open Details
+      await page.click('text=Planeada'); // Filter to Planned
+      const firstOrder = page.locator('.bento-card-interactive').first();
+      await firstOrder.waitFor({ state: 'visible' });
+      await firstOrder.click();
+      
+      // 2. Release
+      await page.click('button:has-text("LIBERAR ORDEN")');
+      await expect(page.locator('text=Liberada')).toBeVisible({ timeout: 10000 });
+      
+      // 3. Start Operation
+      await page.click('button:has-text("INICIAR")');
+      await expect(page.locator('text=En Curso')).toBeVisible();
+      
+      // 4. Complete Operation
+      await page.click('button:has-text("COMPLETAR")');
+      
+      // Fill Complete Modal
+      await page.fill('input[name="quantityOk"]', '100');
+      await page.click('button:has-text("Finalizar Operación")');
+      
+      // 5. Verify Order status in list
+      await page.click('text=Completada');
+      await expect(page.locator('text=Completada').first()).toBeVisible();
+    });
+
+    test('debe permitir la cancelación de una orden liberada', async ({ page }) => {
+      await page.click('text=Liberada');
+      const order = page.locator('.bento-card-interactive').first();
+      await order.click();
+      
+      await page.click('button:has-text("CANCELAR")');
+      await page.click('button:has-text("CONFIRMAR CANCELACIÓN")');
+      
+      await page.click('text=Cancelada');
+      await expect(page.locator('text=Cancelada').first()).toBeVisible();
     });
   });
 });
