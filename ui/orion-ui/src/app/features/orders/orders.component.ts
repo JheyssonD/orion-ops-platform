@@ -210,6 +210,36 @@ export class OrdersComponent implements OnInit {
     });
   }
 
+  public submitBulkRelease() {
+    const ids = Array.from(this.selectedOrderIds());
+    if (ids.length === 0) return;
+
+    this.isLoading.set(true);
+    this.orderService.bulkReleaseOrders(ids).subscribe({
+      next: (count) => {
+        console.log(`Successfully released ${count} orders`);
+        this.selectedOrderIds.set(new Set());
+        this.loadOrders();
+      },
+      error: () => this.isLoading.set(false)
+    });
+  }
+
+  public submitBulkCancel() {
+    const ids = Array.from(this.selectedOrderIds());
+    if (ids.length === 0) return;
+
+    this.isLoading.set(true);
+    this.orderService.bulkCancelOrders(ids).subscribe({
+      next: (count) => {
+        console.log(`Successfully cancelled ${count} orders`);
+        this.selectedOrderIds.set(new Set());
+        this.loadOrders();
+      },
+      error: () => this.isLoading.set(false)
+    });
+  }
+
   public getStatusLabel(state: OrderState): string {
     switch(state) {
       case OrderState.Planned: return 'Planeada';

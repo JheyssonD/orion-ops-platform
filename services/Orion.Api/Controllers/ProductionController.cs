@@ -62,6 +62,20 @@ public class ProductionController : ControllerBase
         return result.IsSuccess ? NoContent() : BadRequest(result.Error);
     }
 
+    [HttpPost("orders/bulk-release")]
+    public async Task<IActionResult> BulkRelease([FromBody] BulkReleaseOrdersCommand command)
+    {
+        var result = await _sender.Send(command);
+        return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+    }
+
+    [HttpPost("orders/bulk-cancel")]
+    public async Task<IActionResult> BulkCancel([FromBody] BulkCancelOrdersCommand command)
+    {
+        var result = await _sender.Send(command);
+        return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+    }
+
     [HttpPost("downtime/start")]
     public async Task<IActionResult> StartDowntime([FromBody] StartDowntimeCommand command)
     {

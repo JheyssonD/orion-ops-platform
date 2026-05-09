@@ -54,6 +54,14 @@ export class OrderService {
     return this.http.post(`${this.apiUrl}/${orderId}/release`, {});
   }
 
+  bulkReleaseOrders(orderIds: string[]): Observable<number> {
+    return this.http.post<number>(`${this.apiUrl}/bulk-release`, { orderIds });
+  }
+
+  bulkCancelOrders(orderIds: string[]): Observable<number> {
+    return this.http.post<number>(`${this.apiUrl}/bulk-cancel`, { orderIds });
+  }
+
   /**
    * Cancela una orden de producción (Solo PlantAdmin).
    */
