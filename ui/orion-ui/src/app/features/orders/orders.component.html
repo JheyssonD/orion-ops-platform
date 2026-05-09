@@ -67,7 +67,7 @@
         {{ viewMode() === 'grid' ? '🗂️' : '📋' }}
       </button>
 
-      <button *appHasRole="['PlantAdmin']"
+      <button *appHasRole="['PlantAdmin', 'SystemAdmin']"
               (click)="openCreateModal()"
               class="px-6 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl text-[11px] uppercase tracking-[0.2em] hover:scale-105 hover:shadow-lg transition-all flex items-center gap-2">
         <span>+</span> Crear Orden
@@ -256,13 +256,13 @@
            [class.border-slate-200]="themeService.currentTheme() === 'light'">
         <div class="text-slate-500 text-[10px] font-black">USUARIO: {{ auth.user()?.name }}</div>
         <div class="flex gap-3">
-          <button *appHasRole="['PlantAdmin']"
+          <button *appHasRole="['PlantAdmin', 'SystemAdmin']"
                   [disabled]="selectedOrder()?.state !== 0"
                   (click)="isReleaseConfirmOpen.set(true)"
                   class="text-orion-cyan text-[10px] font-black uppercase tracking-widest hover:brightness-125 transition-all border border-orion-cyan/30 px-4 py-2 rounded-lg disabled:opacity-30">
             Liberar Orden
           </button>
-          <button *appHasRole="['PlantAdmin']"
+          <button *appHasRole="['PlantAdmin', 'SystemAdmin']"
                   (click)="isCancelConfirmOpen.set(true)"
                   class="text-orion-danger text-[10px] font-black uppercase tracking-widest hover:brightness-125 transition-all">
             Cancelar Orden
