@@ -36,70 +36,68 @@ public static class GlobalSeeder
             }
         }
         
-        var role = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "SystemAdmin");
+        // 2. Create Default Plant for E2E Tests
+        var defaultPlantIdentifier = "plant-alpha";
+        var plant = await context.Plants.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Identifier == defaultPlantIdentifier);
+        if (plant == null)
+        {
+            plant = Plant.Create("Planta Alfa", defaultPlantIdentifier);
+            context.Plants.Add(plant);
+            await context.SaveChangesAsync();
+            Console.WriteLine($"Default Plant created: {plant.Name}");
+        }
 
-        // 2. Create Master System Admin User
+        // 3. Create Master System Admin User (Global - No Plant)
+        var systemAdminRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "SystemAdmin");
         var adminEmail = "admin@orion.com";
         var userExists = await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == adminEmail);
         if (!userExists)
         {
-            // Use BCrypt to generate a valid hash for password123
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
-            var adminId = Guid.NewGuid();
-            
             await context.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, NULL, 1, GETUTCDATE())",
-                adminId, adminEmail, passwordHash, role.Id
+                Guid.NewGuid(), adminEmail, passwordHash, systemAdminRole.Id
             );
             Console.WriteLine($"Master Admin created: {adminEmail}");
         }
 
-        // 3. Create Plant Admin User for E2E Tests
+        // 4. Create Plant Admin User (Assigned to Plant)
         var plantAdminRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "PlantAdmin");
         var plantAdminEmail = "plantadmin@orion.com";
-        var plantAdminExists = await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == plantAdminEmail);
-        if (!plantAdminExists)
+        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == plantAdminEmail))
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
-            var plantAdminId = Guid.NewGuid();
-            
             await context.Database.ExecuteSqlRawAsync(
-                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, NULL, 1, GETUTCDATE())",
-                plantAdminId, plantAdminEmail, passwordHash, plantAdminRole.Id
+                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, {4}, 1, GETUTCDATE())",
+                Guid.NewGuid(), plantAdminEmail, passwordHash, plantAdminRole.Id, plant.Id
             );
-            Console.WriteLine($"Plant Admin created: {plantAdminEmail}");
+            Console.WriteLine($"Plant Admin created: {plantAdminEmail} (Plant: {plant.Name})");
         }
 
-        // 4. Create Operator User for E2E Tests
+        // 5. Create Operator User (Assigned to Plant)
         var operatorRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "Operator");
         var operatorEmail = "operator@orion.com";
-        var operatorExists = await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == operatorEmail);
-        if (!operatorExists)
+        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == operatorEmail))
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
-            var operatorId = Guid.NewGuid();
-            
             await context.Database.ExecuteSqlRawAsync(
-                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, NULL, 1, GETUTCDATE())",
-                operatorId, operatorEmail, passwordHash, operatorRole.Id
+                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, {4}, 1, GETUTCDATE())",
+                Guid.NewGuid(), operatorEmail, passwordHash, operatorRole.Id, plant.Id
             );
-            Console.WriteLine($"Operator created: {operatorEmail}");
+            Console.WriteLine($"Operator created: {operatorEmail} (Plant: {plant.Name})");
         }
 
-        // 5. Create Viewer User for E2E Tests
+        // 6. Create Viewer User (Assigned to Plant)
         var viewerRole = await context.Roles.IgnoreQueryFilters().FirstAsync(r => r.Name == "Viewer");
         var viewerEmail = "viewer@orion.com";
-        var viewerExists = await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == viewerEmail);
-        if (!viewerExists)
+        if (!await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == viewerEmail))
         {
             var passwordHash = BCrypt.Net.BCrypt.HashPassword("password123");
-            var viewerId = Guid.NewGuid();
-            
             await context.Database.ExecuteSqlRawAsync(
-                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, NULL, 1, GETUTCDATE())",
-                viewerId, viewerEmail, passwordHash, viewerRole.Id
+                "INSERT INTO Users (Id, Email, PasswordHash, RoleId, PlantId, IsActive, CreatedAt) VALUES ({0}, {1}, {2}, {3}, {4}, 1, GETUTCDATE())",
+                Guid.NewGuid(), viewerEmail, passwordHash, viewerRole.Id, plant.Id
             );
-            Console.WriteLine($"Viewer created: {viewerEmail}");
+            Console.WriteLine($"Viewer created: {viewerEmail} (Plant: {plant.Name})");
         }
     }
 }
