@@ -4,16 +4,16 @@ using Microsoft.AspNetCore.Mvc;
 using Orion.Api.Features.Routing;
 using System.Threading.Tasks;
 
-namespace Orion.Api.Controllers;
+namespace Orion.Api.Features.Routing;
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class RoutingController : ControllerBase
+public class ProcessesController : ControllerBase
 {
     private readonly ISender _sender;
 
-    public RoutingController(ISender sender)
+    public ProcessesController(ISender sender)
     {
         _sender = sender;
     }
