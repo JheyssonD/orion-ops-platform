@@ -18,7 +18,21 @@ Este documento certifica el funcionamiento y el blindaje técnico de los módulo
 
 ---
 
-## 2. Módulo: Gestión de Órdenes (Producción)
+## 2. Módulo: Gestión de Identidades (Usuarios)
+**Ubicación:** `/admin/users`
+
+### 🛠️ Capacidades:
+- **Provisionamiento Centralizado:** Creación de usuarios con asignación de rol y planta.
+- **Identity Bento Grid:** Avatares semánticos que identifican el rango (Cian: Admin, Ámbar: Operador).
+- **Control de Acceso:** Activación/Desactivación instantánea de credenciales.
+
+### 🛡️ Blindaje (Security Shielding):
+- **Jerarquía de Privilegios:** Solo el `SystemAdmin` puede ver la lista global de usuarios y modificar sus estados.
+- **Vínculo Multitenant:** Cada usuario es anclado a una planta específica, lo que "ciega" su acceso a datos de otras unidades operativas de forma automática.
+
+---
+
+## 3. Módulo: Gestión de Órdenes (Producción)
 **Ubicación:** `/orders` y `/orders-dashboard`
 
 ### 🛠️ Capacidades:
@@ -32,8 +46,8 @@ Este documento certifica el funcionamiento y el blindaje técnico de los módulo
 
 ---
 
-## 3. Certificación de Calidad Técnica
-- **Tests Unitarios:** 11 pruebas en verde cubriendo seguridad, analíticas y servicios core.
+## 4. Certificación de Calidad Técnica
+- **Tests Unitarios:** 14 pruebas en verde cubriendo seguridad, analíticas e identidades.
 - **Arquitectura:** Alineada al 100% con DME 07 y DME 15.
 - **Estética:** Industrial Premium (Slate/Neon/Glassmorphism).
 
