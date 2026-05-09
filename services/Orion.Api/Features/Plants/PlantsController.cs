@@ -2,9 +2,11 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Orion.Api.Features.Commands.Plants.CreatePlant;
 using Orion.Api.Features.Queries.Plants.GetPlants;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Orion.Api.Controllers;
+namespace Orion.Api.Features.Plants;
 
 [ApiController]
 [Route("api/admin/[controller]")]
@@ -27,7 +29,7 @@ public class PlantsController : ControllerBase
     [HttpPatch("{id}/features")]
     public async Task<IActionResult> UpdateFeatures(Guid id, [FromBody] List<string> featureIds)
     {
-        var result = await _sender.Send(new Features.Commands.Plants.UpdatePlantFeatures.UpdatePlantFeaturesCommand(id, featureIds));
+        var result = await _sender.Send(new Commands.Plants.UpdatePlantFeatures.UpdatePlantFeaturesCommand(id, featureIds));
         return result.IsSuccess ? NoContent() : BadRequest(result.Error);
     }
 

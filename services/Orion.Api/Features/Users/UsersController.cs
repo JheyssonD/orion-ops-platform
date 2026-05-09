@@ -6,11 +6,11 @@ using Orion.Api.Features.Users.UpdateUser;
 using System;
 using System.Threading.Tasks;
 
-namespace Orion.Api.Controllers;
+namespace Orion.Api.Features.Users;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] // Admin only usually, but let's keep it simple for Phase 1
+[Authorize]
 public class UsersController : ControllerBase
 {
     private readonly ISender _sender;
