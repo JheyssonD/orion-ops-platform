@@ -17,17 +17,33 @@
         {{ oeeService.metrics()?.machineName || 'Línea de Producción' }}
       </h1>
       
-      <div class="flex items-center gap-4 mt-6" *appHasRole="['SystemAdmin', 'PlantAdmin']">
-        <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Contexto Operativo:</span>
-        <div class="relative group/select">
-          <select 
-            class="bg-[var(--bg-card)] border border-[var(--border-color)] text-primary text-[11px] font-black rounded-xl px-4 py-2.5 outline-none focus:border-orion-cyan transition-all appearance-none pr-10 shadow-sm uppercase tracking-wider cursor-pointer"
-            (change)="onShiftChange($event)">
-            <option *ngFor="let shift of oeeService.shifts()" [value]="shift.id" [selected]="shift.id === oeeService.selectedShiftId()">
-              {{ shift.name }} ({{ shift.startTime }} - {{ shift.endTime }})
-            </option>
-          </select>
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary text-[8px]">▼</span>
+      <div class="flex flex-wrap items-center gap-4 mt-6" *appHasRole="['SystemAdmin', 'PlantAdmin']">
+        <div class="flex items-center gap-3">
+          <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Máquina:</span>
+          <div class="relative group/select">
+            <select 
+              class="bg-[var(--bg-card)] border border-[var(--border-color)] text-primary text-[11px] font-black rounded-xl px-4 py-2.5 outline-none focus:border-orion-cyan transition-all appearance-none pr-10 shadow-sm uppercase tracking-wider cursor-pointer min-w-[180px]"
+              (change)="onMachineChange($event)">
+              <option *ngFor="let machine of oeeService.machines()" [value]="machine.id" [selected]="machine.id === oeeService.selectedMachineId()">
+                {{ machine.name }} ({{ machine.code }})
+              </option>
+            </select>
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary text-[8px]">▼</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Turno:</span>
+          <div class="relative group/select">
+            <select 
+              class="bg-[var(--bg-card)] border border-[var(--border-color)] text-primary text-[11px] font-black rounded-xl px-4 py-2.5 outline-none focus:border-orion-cyan transition-all appearance-none pr-10 shadow-sm uppercase tracking-wider cursor-pointer"
+              (change)="onShiftChange($event)">
+              <option *ngFor="let shift of oeeService.shifts()" [value]="shift.id" [selected]="shift.id === oeeService.selectedShiftId()">
+                {{ shift.name }} ({{ shift.startTime }} - {{ shift.endTime }})
+              </option>
+            </select>
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary text-[8px]">▼</span>
+          </div>
         </div>
       </div>
     </div>

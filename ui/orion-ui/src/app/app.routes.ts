@@ -7,6 +7,8 @@ import { HourlyProductionComponent } from './features/hourly-production/hourly-p
 import { GapDashboardComponent } from './features/gap-dashboard/gap-dashboard.component';
 import { PlantManagementComponent } from './features/admin/plants/plants.component';
 import { UserManagementComponent } from './features/admin/users/users.component';
+import { ProductsComponent } from './features/catalogs/products/products.component';
+import { RoutingsComponent } from './features/catalogs/routings/routings.component';
 import { ProfileComponent } from './features/profile/profile.component';
 import { LoginComponent } from './features/auth/login.component';
 import { authGuard } from './core/guards/auth.guard';

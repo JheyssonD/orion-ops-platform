@@ -28,8 +28,11 @@ export class DashboardComponent {
     };
   }
 
-  onShiftChange(event: Event) {
-    const select = event.target as HTMLSelectElement;
-    this.oeeService.setSelectedShift(select.value);
+  onShiftChange(event: any) {
+    this.oeeService.setSelectedShift(event.target.value);
+  }
+
+  onMachineChange(event: any) {
+    this.oeeService.setSelectedMachine(event.target.value);
   }
 }

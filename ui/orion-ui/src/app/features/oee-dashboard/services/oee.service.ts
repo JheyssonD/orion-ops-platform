@@ -3,13 +3,25 @@ import { HttpClient } from '@angular/common/http';
 import { timer, switchMap, filter, catchError, of, combineLatest } from 'rxjs';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { OeeMetrics, MachineStatus, Shift } from '../../../core/models/oee-metrics.model';
+import { CatalogService } from '../../../core/services/catalog.service';
+import { environment } from '../../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OeeService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/Dashboard';
+  private catalogService = inject(CatalogService);
+  private apiUrl = `${environment.apiUrl}/api/Dashboard`;
+
+  constructor() {
+    this.catalogService.getMachines().subscribe(machines => {
+      this._machines.set(machines);
+      if (machines.length > 0) {
+        this.setSelectedMachine(machines[0].id);
+      }
+    });
+  }
 
   // Shifts state (Mocking database source for now)
   private readonly _shifts = signal<Shift[]>([
@@ -18,6 +30,10 @@ export class OeeService {
     { id: '3', name: 'NOCHE', startTime: '22:00', endTime: '06:00' }
   ]);
   public shifts = this._shifts.asReadonly();
+
+  // Machines state
+  private readonly _machines = signal<any[]>([]);
+  public machines = this._machines.asReadonly();
   
   // Selected shift state
   private readonly _selectedShiftId = signal<string>('1');
@@ -41,12 +57,18 @@ export class OeeService {
     toObservable(this._selectedShiftId),
     toObservable(this._selectedMachineId)
   ]).pipe(
-    filter(() => document.visibilityState === 'visible'),
-    switchMap(([_, shiftId, machineId]) => this.http.get<OeeMetrics>(`${this.apiUrl}/machine/${machineId}/oee?shiftId=${shiftId}`)),
-    catchError(err => {
-      console.warn('OEE API failed, using mock data for validation:', err);
-      return of(this.getMockData(this._selectedShiftId(), this._selectedMachineId()));
-    })
+    filter(([_, shiftId, machineId]) => 
+      document.visibilityState === 'visible' && 
+      machineId !== '00000000-0000-0000-0000-000000000000'
+    ),
+    switchMap(([_, shiftId, machineId]) => 
+      this.http.get<OeeMetrics>(`${this.apiUrl}/machine/${machineId}/oee?shiftId=${shiftId}`).pipe(
+        catchError(err => {
+          console.warn('OEE API failed, using mock data for validation:', err);
+          return of(this.getMockData(shiftId, machineId));
+        })
+      )
+    )
   );
 
   private getMockData(shiftId: string, machineId: string): OeeMetrics {

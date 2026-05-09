@@ -19,7 +19,8 @@ public record CreateProcessStepRequest(
     int Sequence, 
     Guid OperationId, 
     Guid WorkCenterId, 
-    double StandardTime);
+    double StandardTime,
+    List<int>? RequiredSequences = null);
 
 public class CreateProcessHandler : IRequestHandler<CreateProcessCommand, Result<Guid>>
 {
@@ -43,8 +44,12 @@ public class CreateProcessHandler : IRequestHandler<CreateProcessCommand, Result
         
         foreach (var step in request.Steps)
         {
-            version.AddStep(step.Sequence, step.OperationId, step.WorkCenterId, step.StandardTime);
+            version.AddStep(step.Sequence, step.OperationId, step.WorkCenterId, step.StandardTime, step.RequiredSequences);
         }
+
+        var validationResult = version.Validate();
+        if (!validationResult.IsSuccess)
+            return Result<Guid>.Failure(validationResult.Error);
 
         await _context.Processes.AddAsync(process, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);

@@ -72,6 +72,47 @@ public class ProcessVersion : BaseEntity
         _steps.Add(step);
     }
 
+    public Result Validate()
+    {
+        // Simple Cycle Detection using DFS
+        var adj = new Dictionary<int, List<int>>();
+        foreach (var step in _steps)
+        {
+            adj[step.Sequence] = new List<int>(step.RequiredSequences);
+        }
+
+        var visited = new HashSet<int>();
+        var stack = new HashSet<int>();
+
+        foreach (var seq in adj.Keys)
+        {
+            if (HasCycle(seq, adj, visited, stack))
+                return Result.Failure(new Error("Routing.CircularDependency", $"Se detectó una dependencia circular que involucra la secuencia {seq}."));
+        }
+
+        return Result.Success();
+    }
+
+    private bool HasCycle(int u, Dictionary<int, List<int>> adj, HashSet<int> visited, HashSet<int> stack)
+    {
+        if (stack.Contains(u)) return true;
+        if (visited.Contains(u)) return false;
+
+        visited.Add(u);
+        stack.Add(u);
+
+        if (adj.ContainsKey(u))
+        {
+            foreach (var v in adj[u])
+            {
+                if (HasCycle(v, adj, visited, stack)) return true;
+            }
+        }
+
+        stack.Remove(u);
+        return false;
+    }
+
     public void Deactivate() => IsActive = false;
 }
 

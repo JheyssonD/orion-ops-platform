@@ -4,7 +4,7 @@ using Orion.Api.Features.Auth.Login;
 using Orion.Api.Features.Auth.Register;
 using System.Threading.Tasks;
 
-namespace Orion.Api.Controllers;
+namespace Orion.Api.Features.Auth;
 
 [ApiController]
 [Route("api/[controller]")]

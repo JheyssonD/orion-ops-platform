@@ -1,0 +1,83 @@
+<div class="page-container" [class.dark-theme]="themeService.currentTheme() === 'dark'">
+  <header class="page-header">
+    <div class="header-info">
+      <h1>Catálogo de Productos</h1>
+      <p>Gestión maestra de SKUs y componentes industriales</p>
+    </div>
+    <button class="btn-primary" id="btn-new-product" (click)="openCreateModal()">
+      <span class="icon">＋</span> Nuevo Producto
+    </button>
+  </header>
+
+  <div class="content-area">
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="spinner"></div>
+      <p>Sincronizando catálogo...</p>
+    </div>
+
+    <div *ngIf="!isLoading() && products().length === 0" class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>Catálogo Vacío</h3>
+      <p>No hay productos registrados en esta planta.</p>
+      <button class="btn-secondary" (click)="openCreateModal()">Registrar Primer SKU</button>
+    </div>
+
+    <div class="product-grid" *ngIf="!isLoading() && products().length > 0">
+      <div class="product-card bento-item" *ngFor="let product of products()">
+        <div class="card-header">
+          <span class="sku-tag">{{ product.sku }}</span>
+          <div class="actions">
+            <button class="btn-icon">⋮</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>{{ product.name }}</h3>
+          <div class="meta">
+            <span>ID: {{ product.id.substring(0, 8) }}...</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn-text">Ver Hojas de Ruta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Drawer (Modal) -->
+  <div class="modal-overlay" *ngIf="isModalOpen()" (click)="closeCreateModal()">
+    <div class="drawer" (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <h2>Nuevo Producto</h2>
+        <button class="close-btn" (click)="closeCreateModal()">×</button>
+      </div>
+
+      <form [formGroup]="productForm" (ngSubmit)="submitCreate()" class="drawer-body">
+        <div class="form-group">
+          <label for="product-name">Nombre del Producto</label>
+          <input type="text" id="product-name" formControlName="name" placeholder="Ej: Motor Industrial 5HP"
+                 [class.error]="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+          <small class="error-msg" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+            El nombre es requerido (mín. 3 caracteres)
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="product-sku">SKU / Código Maestro</label>
+          <input type="text" id="product-sku" formControlName="sku" placeholder="Ej: MOT-5HP-001"
+                 [class.error]="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+          <small class="error-msg" *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+            El SKU es requerido (mín. 3 caracteres)
+          </small>
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" class="btn-secondary" (click)="closeCreateModal()">Cancelar</button>
+          <button type="submit" id="btn-save-product" class="btn-primary" [disabled]="isSubmitting()">
+            <span *ngIf="!isSubmitting()">Guardar Producto</span>
+            <span *ngIf="isSubmitting()" class="spinner-small"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

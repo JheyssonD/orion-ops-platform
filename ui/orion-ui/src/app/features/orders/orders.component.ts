@@ -5,13 +5,13 @@ import { OrderService } from '../../core/services/order.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { ProductionOrder, OrderState, OperationStatus } from '../../core/models/order.model';
 import { AuthService } from '../../core/services/auth.service';
-import { HasRoleDirective } from '../../shared/directives/has-role.directive';
+import { IfRoleDirective } from '../../core/directives/if-role.directive';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, HasRoleDirective, FormsModule],
+  imports: [CommonModule, IfRoleDirective, FormsModule],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss'
 })

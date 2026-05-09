@@ -32,10 +32,24 @@ public class CatalogsController : ControllerBase
         return Ok(result.Value);
     }
 
-    [HttpPost("work-centers")]
-    public async Task<IActionResult> CreateWorkCenter([FromBody] CreateWorkCenterCommand command)
+    [HttpPost("products")]
+    public async Task<IActionResult> CreateProduct([FromBody] Orion.Api.Features.Catalogs.Products.CreateProductCommand command)
     {
         var result = await _sender.Send(command);
         return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+    }
+
+    [HttpGet("operations")]
+    public async Task<IActionResult> GetOperations()
+    {
+        var result = await _sender.Send(new Orion.Api.Features.Catalogs.Operations.GetOperationsQuery());
+        return Ok(result.Value);
+    }
+
+    [HttpGet("machines")]
+    public async Task<IActionResult> GetMachines()
+    {
+        var result = await _sender.Send(new Orion.Api.Features.Catalogs.Machines.GetMachinesQuery());
+        return Ok(result.Value);
     }
 }

@@ -1,4 +1,4 @@
-import { Directive, Input, TemplateRef, ViewContainerRef, inject, effect } from '@angular/core';
+import { Directive, Input, TemplateRef, ViewContainerRef, inject, effect, signal } from '@angular/core';
 import { AuthService, UserRole } from '../services/auth.service';
 
 @Directive({
@@ -9,19 +9,21 @@ export class IfRoleDirective {
   private authService = inject(AuthService);
   private templateRef = inject(TemplateRef<any>);
   private viewContainer = inject(ViewContainerRef);
+  
+  private roles = signal<UserRole[]>([]);
 
   @Input() set ifRole(roles: UserRole | UserRole[]) {
-    const rolesArray = Array.isArray(roles) ? roles : [roles];
-    
-    // Usamos un efecto para reaccionar a cambios en el usuario/rol
+    this.roles.set(Array.isArray(roles) ? roles : [roles]);
+  }
+
+  constructor() {
     effect(() => {
+      const allowedRoles = this.roles();
       const currentRole = this.authService.user()?.role;
       
-      if (currentRole && rolesArray.includes(currentRole)) {
-        this.viewContainer.clear();
+      this.viewContainer.clear();
+      if (currentRole && allowedRoles.includes(currentRole)) {
         this.viewContainer.createEmbeddedView(this.templateRef);
-      } else {
-        this.viewContainer.clear();
       }
     });
   }

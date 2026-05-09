@@ -19,6 +19,12 @@ public class Product : BaseEntity
 
     public static Product Create(Guid PlantId, string name, string sku)
     {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("El nombre del producto no puede estar vacío.", nameof(name));
+        
+        if (string.IsNullOrWhiteSpace(sku))
+            throw new ArgumentException("El SKU del producto no puede estar vacío.", nameof(sku));
+
         return new Product(Guid.NewGuid(), PlantId, name, sku);
     }
 }

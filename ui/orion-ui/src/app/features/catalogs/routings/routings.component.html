@@ -1,0 +1,175 @@
+<div class="page-container" [class.dark-theme]="themeService.currentTheme() === 'dark'">
+  
+  <!-- HEADER -->
+  <header class="page-header">
+    <div class="header-info">
+      <div class="breadcrumb">Catálogos / Hojas de Ruta</div>
+      <h1>Gestión de Procesos</h1>
+      <p>Configuración de flujos de trabajo y dependencias operacionales</p>
+    </div>
+    <div class="header-actions">
+      <button *ngIf="viewMode() === 'list'" class="btn-primary" (click)="enterDesigner()">
+        <span class="icon">＋</span> Nueva Hoja de Ruta
+      </button>
+      <button *ngIf="viewMode() === 'designer'" class="btn-secondary" (click)="cancelDesigner()">
+        Cancelar
+      </button>
+      <button *ngIf="viewMode() === 'designer'" class="btn-primary" (click)="saveRouting()" [disabled]="!newRouting().name || newRouting().steps?.length === 0">
+        Guardar Proceso
+      </button>
+    </div>
+  </header>
+
+  <!-- LIST VIEW -->
+  <div *ngIf="viewMode() === 'list'" class="content-area list-view">
+    <div class="grid-layout">
+      
+      <!-- STATS CARDS -->
+      <div class="card stat-card total-routes">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+          <span class="label">Total Procesos</span>
+          <span class="value">{{ routings().length }}</span>
+        </div>
+      </div>
+
+      <!-- ROUTES LIST -->
+      <div class="card table-card full-width">
+        <div class="card-header">
+          <h2>Hojas de Ruta Registradas</h2>
+          <div class="search-box">
+            <input type="text" placeholder="Buscar por código o nombre...">
+          </div>
+        </div>
+        
+        <div class="table-container shadow-inner">
+          <table *ngIf="routings().length > 0; else emptyState">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Versión</th>
+                <th>Pasos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let route of routings()">
+                <td><span class="badge code">{{ route.code }}</span></td>
+                <td class="font-bold">{{ route.name }}</td>
+                <td><span class="badge version">v{{ route.version }}</span></td>
+                <td>{{ route.steps.length || 0 }} etapas</td>
+                <td>
+                  <button class="btn-icon" title="Ver Detalle">👁️</button>
+                  <button class="btn-icon" title="Clonar">📋</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <ng-template #emptyState>
+            <div class="empty-state">
+              <div class="empty-icon">📂</div>
+              <h3>No hay procesos registrados</h3>
+              <p>Comienza creando tu primera hoja de ruta para definir el flujo de producción.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGNER VIEW -->
+  <div *ngIf="viewMode() === 'designer'" class="content-area designer-view">
+    <div class="designer-grid">
+      
+      <!-- FORM PANEL -->
+      <div class="card designer-panel shadow-lg">
+        <div class="panel-section">
+          <h3>Información General</h3>
+          <div class="form-group">
+            <label>Nombre del Proceso</label>
+            <input type="text" [(ngModel)]="newRouting().name" placeholder="Ej: Ensamble Motor X1">
+          </div>
+          <div class="form-group">
+            <label>Código Identificador</label>
+            <input type="text" [(ngModel)]="newRouting().code" readonly>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Agregar Etapa</h3>
+          <div class="form-row">
+            <div class="form-group col-4">
+              <label>Secuencia</label>
+              <input type="number" [(ngModel)]="currentStep().sequence" step="10">
+            </div>
+            <div class="form-group col-8">
+              <label>Operación</label>
+              <select [(ngModel)]="currentStep().operationId">
+                <option value="">Seleccione...</option>
+                <option *ngFor="let op of operations()" [value]="op.id">{{ op.name }} ({{ op.code }})</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-12">
+              <label>Centro de Trabajo</label>
+              <select [(ngModel)]="currentStep().workCenterId">
+                <option value="">Seleccione...</option>
+                <option *ngFor="let wc of workCenters()" [value]="wc.id">{{ wc.name }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Depende de (Opcional)</label>
+            <div class="dependency-selector">
+              <div *ngFor="let step of newRouting().steps" class="checkbox-item">
+                <input type="checkbox" [id]="'dep-' + step.sequence" 
+                       [checked]="currentStep().requiredSequences?.includes(step.sequence)"
+                       (change)="$event.target.checked ? (currentStep().requiredSequences && currentStep().requiredSequences!.push(step.sequence)) : (currentStep().requiredSequences && currentStep().requiredSequences!.splice(currentStep().requiredSequences!.indexOf(step.sequence), 1))">
+                <label [for]="'dep-' + step.sequence">Paso {{ step.sequence }} ({{ getOperationName(step.operationId) }})</label>
+              </div>
+            </div>
+          </div>
+          <button class="btn-outline w-full" (click)="addStep()" [disabled]="!currentStep().operationId || !currentStep().workCenterId">
+            ＋ Añadir a la Ruta
+          </button>
+        </div>
+
+        <div class="panel-section steps-list">
+          <h3>Secuencia Actual</h3>
+          <div class="steps-container shadow-inner">
+            <div *ngFor="let step of newRouting().steps; let i = index" class="step-item">
+              <div class="step-seq">{{ step.sequence }}</div>
+              <div class="step-info">
+                <strong>{{ getOperationName(step.operationId) }}</strong>
+                <span>{{ getWorkCenterName(step.workCenterId) }}</span>
+              </div>
+              <button class="btn-delete" (click)="removeStep(i)">✕</button>
+            </div>
+            <div *ngIf="(newRouting().steps?.length || 0) === 0" class="empty-steps">
+              Sin etapas definidas
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISUALIZATION PANEL -->
+      <div class="card visualization-panel shadow-lg">
+        <div class="panel-header">
+          <h3>Visualización del Flujo (DAG)</h3>
+          <span class="badge live">Vista en Vivo</span>
+        </div>
+        <div class="graph-container">
+            <app-route-graph [definition]="mermaidDefinition()"></app-route-graph>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div *ngIf="isLoading()" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Procesando...</p>
+  </div>
+</div>

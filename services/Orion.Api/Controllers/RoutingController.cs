@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Orion.Api.Features.Routing;
-using System;
 using System.Threading.Tasks;
 
 namespace Orion.Api.Controllers;
@@ -19,14 +18,14 @@ public class RoutingController : ControllerBase
         _sender = sender;
     }
 
-    [HttpGet]
+    [HttpGet("processes")]
     public async Task<IActionResult> GetProcesses()
     {
         var result = await _sender.Send(new GetProcessesQuery());
         return Ok(result.Value);
     }
 
-    [HttpPost]
+    [HttpPost("processes")]
     public async Task<IActionResult> CreateProcess([FromBody] CreateProcessCommand command)
     {
         var result = await _sender.Send(command);

@@ -63,6 +63,8 @@ export class ShellComponent {
       { id: 'orders-dashboard', path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['PlantAdmin', 'Viewer'] },
       { id: 'hourly-production', path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['PlantAdmin', 'Operator', 'Viewer'] },
       { id: 'gap-dashboard', path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['PlantAdmin', 'Viewer'] },
+      { id: 'admin-products', path: '/admin/products', label: 'Gestión de Productos', icon: '📦', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'admin-routings', path: '/admin/routings', label: 'Hojas de Ruta', icon: '🗺️', roles: ['PlantAdmin'], skipFeatureCheck: true },
       { id: 'admin-plants', path: '/admin/plants', label: 'Gestión de Plantas', icon: '🏢', roles: ['SystemAdmin'], skipFeatureCheck: true },
       { id: 'admin-users', path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['PlantAdmin'], skipFeatureCheck: true },
       { id: 'profile', path: '/profile', label: 'Mi Perfil', icon: '⚙️', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'], skipFeatureCheck: true }
