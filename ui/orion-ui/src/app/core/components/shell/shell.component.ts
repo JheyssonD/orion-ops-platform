@@ -1,7 +1,9 @@
 import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../../services/theme.service';
 import { ToastComponent } from '../toast/toast.component';
 
 @Component({
@@ -13,12 +15,26 @@ import { ToastComponent } from '../toast/toast.component';
 })
 export class ShellComponent {
   private authService = inject(AuthService);
+  private themeService = inject(ThemeService);
   private router = inject(Router);
+  private document = inject(DOCUMENT);
+
   public user = this.authService.user;
   public isSidebarOpen = signal(false);
+  public currentTheme = this.themeService.currentTheme;
 
   public toggleSidebar() {
     this.isSidebarOpen.update(v => !v);
+    // Block scroll when sidebar is open on mobile
+    if (this.isSidebarOpen()) {
+      this.document.body.style.overflow = 'hidden';
+    } else {
+      this.document.body.style.overflow = 'auto';
+    }
+  }
+
+  public toggleTheme() {
+    this.themeService.toggleTheme();
   }
 
   constructor() {

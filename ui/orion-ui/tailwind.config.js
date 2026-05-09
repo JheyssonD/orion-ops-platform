@@ -6,15 +6,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'orion-slate': '#0f172a',
-        'orion-cyan': '#06b6d4',
-        'orion-amber': '#f59e0b',
-        'orion-danger': '#ef4444',
-        'orion-success': '#10b981',
+        'orion-slate': 'var(--bg-primary)',
+        'orion-card': 'var(--bg-card)',
+        'orion-cyan': 'var(--accent)',
+        'orion-amber': 'var(--orion-amber)',
+        'orion-danger': 'var(--orion-danger)',
+        'orion-success': 'var(--orion-success)',
+        'orion-border': 'var(--border-color)',
+        'slate': {
+          '100': 'var(--text-primary)',
+          '500': 'var(--text-secondary)',
+        }
       },
       fontFamily: {
         'sans': ['Inter', 'system-ui', 'sans-serif'],
       },
+      boxShadow: {
+        'industrial': 'var(--shadow-sm)',
+      }
     },
   },
   plugins: [],
