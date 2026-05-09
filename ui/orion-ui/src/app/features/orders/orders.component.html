@@ -14,6 +14,16 @@
 
     <!-- Filtros y Acciones -->
     <div class="relative z-10 flex flex-wrap items-center gap-4">
+      <!-- Search Bar -->
+      <div class="relative group">
+        <input type="text" 
+               [ngModel]="productSearch()"
+               (ngModelChange)="productSearch.set($event)"
+               placeholder="Buscar orden o producto..."
+               class="pl-10 pr-4 py-2 bg-slate-900/50 border border-slate-800 rounded-xl text-[10px] font-black uppercase tracking-widest text-white outline-none focus:border-orion-cyan transition-all w-[240px]">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-40">🔍</span>
+      </div>
+
       <div class="flex gap-1 p-1 rounded-xl border transition-colors shadow-inner"
            [class.bg-slate-900]="themeService.currentTheme() === 'dark'"
            [class.border-slate-800]="themeService.currentTheme() === 'dark'"
@@ -50,6 +60,13 @@
         </button>
       </div>
 
+      <!-- View Toggle -->
+      <button (click)="toggleView()" 
+              [attr.aria-label]="'Toggle View'"
+              class="w-10 h-10 border border-slate-800 rounded-xl flex items-center justify-center text-lg hover:bg-slate-800 transition-all shadow-inner">
+        {{ viewMode() === 'grid' ? '🗂️' : '📋' }}
+      </button>
+
       <button *appHasRole="['PlantAdmin']"
               (click)="openCreateModal()"
               class="px-6 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl text-[11px] uppercase tracking-[0.2em] hover:scale-105 hover:shadow-lg transition-all flex items-center gap-2">
@@ -58,44 +75,108 @@
     </div>
   </header>
 
-  <!-- Grid de Órdenes (Bento Style) -->
-  <div *ngIf="!isLoading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-    <div *ngFor="let order of filteredOrders()" 
-         (click)="selectOrder(order)"
-         class="bento-card-interactive group flex flex-col relative overflow-hidden h-full"
-         [class.border-orion-amber]="order.state === 2"
-         [class.shadow-lg]="order.state === 2">
-      
-      <div class="relative z-10 flex flex-col h-full justify-between">
-        <div>
-          <div class="flex justify-between items-start mb-4">
-            <div class="text-[10px] font-mono text-orion-amber font-black">{{ order.orderNumber }}</div>
-            <div [class]="order.state === 2 ? 'text-orion-amber border-orion-amber/30 bg-orion-amber/10 animate-pulse' : 'text-slate-500 border-[var(--border-color)] bg-[var(--bg-card)]'"
-                 class="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border shadow-sm">
-              {{ getStatusLabel(order.state) }}
+  <!-- Vista de Órdenes -->
+  <div *ngIf="!isLoading()">
+    
+    <!-- GRID VIEW (Bento) -->
+    <div *ngIf="viewMode() === 'grid'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div *ngFor="let order of filteredOrders()" 
+           (click)="selectOrder(order)"
+           class="bento-card-interactive group flex flex-col relative overflow-hidden h-full"
+           [class.border-orion-amber]="order.state === 2"
+           [class.shadow-lg]="order.state === 2">
+        <!-- ... (keep existing content but wrap in this div) ... -->
+        <div class="relative z-10 flex flex-col h-full justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <div class="text-[10px] font-mono text-orion-amber font-black">{{ order.orderNumber }}</div>
+              <div [class]="order.state === 2 ? 'text-orion-amber border-orion-amber/30 bg-orion-amber/10 animate-pulse' : 'text-slate-500 border-[var(--border-color)] bg-[var(--bg-card)]'"
+                   class="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border shadow-sm">
+                {{ getStatusLabel(order.state) }}
+              </div>
+            </div>
+            
+            <h3 class="text-lg font-black uppercase tracking-tighter leading-tight mb-1 transition-colors"
+                [class.text-white]="themeService.currentTheme() === 'dark'"
+                [class.text-slate-900]="themeService.currentTheme() === 'light'">
+              {{ order.productName || 'Producto sin Nombre' }}
+            </h3>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest opacity-60">Meta: {{ order.targetQuantity }} unidades</p>
+          </div>
+
+          <div class="mt-6 space-y-2">
+            <div class="flex justify-between items-center text-[9px] font-black text-slate-500 uppercase tracking-widest">
+              <span>Ruta de Fabricación</span>
+              <span>{{ order.operations.length }} Pasos</span>
+            </div>
+            <div class="flex gap-1 h-2">
+              <div *ngFor="let op of order.operations"
+                   [class]="op.status === 2 ? 'bg-emerald-500' : (op.status === 1 ? 'bg-orion-cyan' : 'bg-slate-300 dark:bg-slate-800')"
+                   class="flex-1 rounded-full shadow-inner"></div>
             </div>
           </div>
-          
-          <h3 class="text-lg font-black uppercase tracking-tighter leading-tight mb-1 transition-colors"
-              [class.text-white]="themeService.currentTheme() === 'dark'"
-              [class.text-slate-900]="themeService.currentTheme() === 'light'">
-            {{ order.productName || 'Producto sin Nombre' }}
-          </h3>
-          <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest opacity-60">Meta: {{ order.targetQuantity }} unidades</p>
         </div>
+      </div>
+    </div>
 
-        <!-- Mini Visualización de Ruta -->
-        <div class="mt-6 space-y-2">
-          <div class="flex justify-between items-center text-[9px] font-black text-slate-500 uppercase tracking-widest">
-            <span>Ruta de Fabricación</span>
-            <span>{{ order.operations.length }} Pasos</span>
-          </div>
-          <div class="flex gap-1 h-2">
-            <div *ngFor="let op of order.operations"
-                 [class]="op.status === 2 ? 'bg-emerald-500' : (op.status === 1 ? 'bg-orion-cyan' : 'bg-slate-300 dark:bg-slate-800')"
-                 class="flex-1 rounded-full shadow-inner"></div>
-          </div>
-        </div>
+    <!-- LIST VIEW (Control Tower Table) -->
+    <div *ngIf="viewMode() === 'list'" class="bento-card-static overflow-hidden p-0 border-slate-800/50">
+      <table class="industrial-table w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-950/50 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] border-b border-slate-800">
+            <th class="p-5 w-12"><input type="checkbox" class="accent-orion-cyan"></th>
+            <th class="p-5">Orden</th>
+            <th class="p-5">Producto</th>
+            <th class="p-5 text-center">Meta</th>
+            <th class="p-5">Progreso</th>
+            <th class="p-5">Estado</th>
+            <th class="p-5 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/50">
+          <tr *ngFor="let order of filteredOrders()" 
+              (click)="selectOrder(order)"
+              class="table-row group hover:bg-slate-800/30 transition-colors cursor-pointer">
+            <td class="p-5" (click)="$event.stopPropagation()">
+              <input type="checkbox" 
+                     [checked]="selectedOrderIds().has(order.id)"
+                     (change)="toggleSelection(order.id)"
+                     class="accent-orion-cyan">
+            </td>
+            <td class="p-5">
+              <span class="text-xs font-mono font-bold text-orion-amber">{{ order.orderNumber }}</span>
+            </td>
+            <td class="p-5">
+              <div class="text-[11px] font-black uppercase text-white">{{ order.productName }}</div>
+              <div class="text-[9px] text-slate-500 font-mono">{{ order.productId }}</div>
+            </td>
+            <td class="p-5 text-center font-black text-slate-400">{{ order.targetQuantity }}</td>
+            <td class="p-5">
+              <div class="flex gap-0.5 w-24">
+                <div *ngFor="let op of order.operations"
+                     [class]="op.status === 2 ? 'bg-emerald-500' : (op.status === 1 ? 'bg-orion-cyan' : 'bg-slate-800')"
+                     class="h-1.5 flex-1 rounded-full"></div>
+              </div>
+            </td>
+            <td class="p-5">
+              <span [class]="order.state === 2 ? 'text-orion-amber bg-orion-amber/10' : 'text-slate-500 bg-slate-800'"
+                    class="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border border-current opacity-70">
+                {{ getStatusLabel(order.state) }}
+              </span>
+            </td>
+            <td class="p-5 text-right">
+              <button class="text-slate-500 group-hover:text-orion-cyan transition-colors">⚙️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Bulk Actions Bar -->
+      <div *ngIf="selectedOrderIds().size > 0" 
+           class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-orion-cyan text-slate-950 px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-6 animate-in slide-in-from-bottom duration-500 z-50">
+        <span class="text-xs font-black uppercase tracking-widest">{{ selectedOrderIds().size }} Órdenes Seleccionadas</span>
+        <div class="h-4 w-[1px] bg-slate-950/20"></div>
+        <button class="text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 transition-all">Liberar Selección</button>
       </div>
     </div>
   </div>
@@ -208,23 +289,66 @@
           <h2 class="text-xl font-black uppercase tracking-tighter transition-colors"
               [class.text-white]="themeService.currentTheme() === 'dark'"
               [class.text-slate-900]="themeService.currentTheme() === 'light'">
-            Nueva <span class="text-orion-cyan">Orden de Producción</span>
+            Planificación de <span class="text-orion-cyan">Nueva Orden</span>
           </h2>
-          <button (click)="isCreateModalOpen.set(false)" class="text-slate-500 hover:text-orion-danger">✕</button>
+          <button (click)="isCreateModalOpen.set(false)" class="text-slate-500 hover:text-orion-danger text-2xl">✕</button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-1">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Número de Orden</label>
-            <input [(ngModel)]="createForm.orderNumber" class="form-input w-full p-3 bg-slate-100 dark:bg-slate-800 rounded-lg outline-none focus:ring-2 ring-orion-cyan/30" placeholder="Ej: OP-2024-001">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Form Section -->
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Identificador de Orden</label>
+              <input [(ngModel)]="createForm.orderNumber" class="w-full p-3 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono text-orion-cyan outline-none" placeholder="OP-XXXX-000">
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Producto (Catálogo Maestro)</label>
+              <select [(ngModel)]="createForm.productId" class="w-full p-3 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-[var(--text-primary)] outline-none">
+                <option value="" disabled selected>Seleccione producto...</option>
+                <option *ngFor="let p of products()" [value]="p.id">{{ p.name }} ({{ p.id }})</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Hoja de Ruta (Routing)</label>
+              <select [(ngModel)]="createForm.processId" (change)="onProcessChange()" class="w-full p-3 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-[var(--text-primary)] outline-none">
+                <option value="" disabled selected>Seleccione proceso...</option>
+                <option *ngFor="let r of processes()" [value]="r.id">{{ r.name }}</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Lote de Producción (Meta)</label>
+              <input type="number" [(ngModel)]="createForm.quantity" class="w-full p-3 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-black text-[var(--text-primary)] outline-none">
+            </div>
           </div>
-          <div class="space-y-1">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Cantidad Meta</label>
-            <input type="number" [(ngModel)]="createForm.quantity" class="form-input w-full p-3 bg-slate-100 dark:bg-slate-800 rounded-lg outline-none">
+
+          <!-- Preview Section -->
+          <div class="bg-slate-100 dark:bg-slate-950/50 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+            <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4">Vista Previa de Ruta</h4>
+            <div *ngIf="selectedProcessSteps().length === 0" class="h-full flex items-center justify-center text-center p-8 opacity-40">
+              <p class="text-[10px] font-bold uppercase tracking-widest">Seleccione un proceso para previsualizar los pasos tácticos.</p>
+            </div>
+            <div class="space-y-3">
+              <div *ngFor="let step of selectedProcessSteps(); let i = index" class="flex items-center gap-3 animate-in slide-in-from-right duration-300" [style.animation-delay]="i*50 + 'ms'">
+                <div class="w-6 h-6 bg-orion-cyan/10 border border-orion-cyan/30 rounded-full flex items-center justify-center text-[10px] font-black text-orion-cyan">{{ step.sequence }}</div>
+                <div class="flex-1">
+                  <div class="text-[11px] font-black uppercase text-[var(--text-primary)]">{{ step.name || step.operationId }}</div>
+                  <div class="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{{ step.workCenterId }}</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="flex gap-4 mt-8">
-          <button (click)="isCreateModalOpen.set(false)" class="flex-1 py-3 border border-slate-300 dark:border-slate-800 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500">Cancelar</button>
-          <button (click)="submitCreate()" class="flex-1 py-3 bg-orion-cyan text-slate-950 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-md">Crear Orden</button>
+
+        <div class="flex gap-4 mt-10">
+          <button (click)="isCreateModalOpen.set(false)" class="flex-1 py-4 border border-slate-300 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100 transition-all">Descartar</button>
+          <button (click)="submitCreate()" 
+                  [disabled]="!createForm.orderNumber || !createForm.productId || !createForm.processId || createForm.quantity <= 0"
+                  class="flex-1 py-4 bg-orion-cyan text-slate-950 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-orion-cyan/20 disabled:opacity-30 transition-all">
+            Confirmar Planificación
+          </button>
         </div>
       </ng-container>
 

@@ -1,100 +1,100 @@
 <div class="min-h-screen flex flex-col items-center justify-center p-6 bg-[var(--bg-primary)] relative overflow-hidden transition-colors duration-500">
   
-  <!-- Background Ambient Glow -->
-  <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
-    <div class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-amber-500/10 blur-[150px] rounded-full animate-pulse"></div>
-    <div class="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-cyan-500/10 blur-[150px] rounded-full"></div>
-  </div>
-
-  <!-- Theme Toggle -->
-  <div class="absolute top-8 right-8 z-50">
-    <button (click)="theme.toggleTheme()" 
-            class="bento-card-interactive !p-4 !rounded-2xl flex items-center justify-center shadow-lg border border-[var(--border-color)]">
-      <span class="text-xl">{{ theme.currentTheme() === 'dark' ? '🌙' : '☀️' }}</span>
-    </button>
-  </div>
-
-  <!-- Main Login Portal -->
-  <div class="w-full max-w-md bento-card-static border-[var(--border-color)] animate-bento relative z-10 p-10">
-    
-    <div class="glass-accent bg-amber-500/10"></div>
-    
-    <!-- Logo / Identity -->
-    <div class="flex flex-col items-center mb-12">
-      <div class="w-20 h-20 rounded-3xl bg-amber-500 flex items-center justify-center shadow-[0_15px_30px_-5px_rgba(245,158,11,0.6)] mb-6 border-4 border-white/10">
-        <span class="text-5xl font-black text-slate-950">Φ</span>
-      </div>
-      
-      <div class="text-center">
-        <h1 class="text-4xl font-black uppercase tracking-tighter mb-2 transition-colors"
-            [class.text-white]="theme.currentTheme() === 'dark'"
-            [class.text-slate-900]="theme.currentTheme() === 'light'">
-          ORION <span class="text-amber-500">MES</span>
-        </h1>
-        <div class="flex items-center justify-center gap-2">
-          <span class="h-[1px] w-4 bg-amber-500/40"></span>
-          <p class="text-slate-400 font-black uppercase tracking-[0.25em] text-[10px] opacity-70"
-             [class.text-slate-600]="theme.currentTheme() === 'light'">Industrial Intelligence</p>
-          <span class="h-[1px] w-4 bg-amber-500/40"></span>
-        </div>
-      </div>
+    <!-- Background Ambient Glow -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
+      <div class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-orion-cyan/10 blur-[150px] rounded-full animate-pulse"></div>
+      <div class="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-orion-cyan/10 blur-[150px] rounded-full"></div>
     </div>
 
-    <!-- Auth Form -->
-    <form (ngSubmit)="onSubmit()" class="space-y-8">
-      <div class="space-y-3">
-        <label class="text-[10px] font-black uppercase tracking-[0.2em] block ml-2"
-               [class.text-slate-400]="theme.currentTheme() === 'dark'"
-               [class.text-slate-500]="theme.currentTheme() === 'light'">Email Corporativo</label>
-        <div class="relative group">
-          <input type="email" [(ngModel)]="email" name="email" required
-                 class="w-full border rounded-2xl p-5 outline-none transition-all placeholder-slate-500 font-bold shadow-inner"
-                 [class.bg-slate-950]="theme.currentTheme() === 'dark'"
-                 [class.text-white]="theme.currentTheme() === 'dark'"
-                 [class.border-slate-800]="theme.currentTheme() === 'dark'"
-                 [class.bg-slate-50]="theme.currentTheme() === 'light'"
-                 [class.text-slate-900]="theme.currentTheme() === 'light'"
-                 [class.border-slate-200]="theme.currentTheme() === 'light'"
-                 [class.focus:border-amber-500]="true"
-                 placeholder="usuario@orion.com">
-          <div class="absolute inset-y-0 right-4 flex items-center opacity-20 group-focus-within:opacity-100 transition-opacity">
-            <span class="text-sm">📧</span>
-          </div>
-        </div>
-      </div>
+    <!-- Theme Toggle -->
+    <div class="absolute top-8 right-8 z-50">
+      <button (click)="theme.toggleTheme()" 
+              class="bento-card-interactive !p-4 !rounded-2xl flex items-center justify-center shadow-lg border border-[var(--border-color)]">
+        <span class="text-xl">{{ theme.currentTheme() === 'dark' ? '🌙' : '☀️' }}</span>
+      </button>
+    </div>
+
+    <!-- Main Login Portal -->
+    <div class="w-full max-w-md bento-card-static border-[var(--border-color)] animate-bento relative z-10 p-10">
       
-      <div class="space-y-3">
-        <label class="text-[10px] font-black uppercase tracking-[0.2em] block ml-2"
-               [class.text-slate-400]="theme.currentTheme() === 'dark'"
-               [class.text-slate-500]="theme.currentTheme() === 'light'">Contraseña</label>
-        <div class="relative group">
-          <input type="password" [(ngModel)]="password" name="password" required
-                 class="w-full border rounded-2xl p-5 outline-none transition-all placeholder-slate-500 font-bold shadow-inner"
-                 [class.bg-slate-950]="theme.currentTheme() === 'dark'"
-                 [class.text-white]="theme.currentTheme() === 'dark'"
-                 [class.border-slate-800]="theme.currentTheme() === 'dark'"
-                 [class.bg-slate-50]="theme.currentTheme() === 'light'"
-                 [class.text-slate-900]="theme.currentTheme() === 'light'"
-                 [class.border-slate-200]="theme.currentTheme() === 'light'"
-                 [class.focus:border-amber-500]="true"
-                 placeholder="••••••••">
-          <div class="absolute inset-y-0 right-4 flex items-center opacity-20 group-focus-within:opacity-100 transition-opacity">
-            <span class="text-sm">🔒</span>
+      <div class="glass-accent bg-orion-cyan/10"></div>
+      
+      <!-- Logo / Identity -->
+      <div class="flex flex-col items-center mb-12">
+        <div class="w-20 h-20 rounded-3xl bg-orion-cyan flex items-center justify-center shadow-[0_15px_30px_-5px_rgba(var(--accent-rgb),0.6)] mb-6 border-4 border-white/10">
+          <span class="text-5xl font-black text-slate-950">Φ</span>
+        </div>
+        
+        <div class="text-center">
+          <h1 class="text-4xl font-black uppercase tracking-tighter mb-2 transition-colors"
+              [class.text-white]="theme.currentTheme() === 'dark'"
+              [class.text-slate-900]="theme.currentTheme() === 'light'">
+            ORION <span class="text-orion-cyan">MES</span>
+          </h1>
+          <div class="flex items-center justify-center gap-2">
+            <span class="h-[1px] w-4 bg-orion-cyan/40"></span>
+            <p class="text-slate-400 font-black uppercase tracking-[0.25em] text-[10px] opacity-70"
+               [class.text-slate-600]="theme.currentTheme() === 'light'">Industrial Intelligence</p>
+            <span class="h-[1px] w-4 bg-orion-cyan/40"></span>
           </div>
         </div>
       </div>
 
-      @if (error()) {
-        <div class="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-black uppercase tracking-widest text-center animate-in fade-in slide-in-from-top-2">
-          ⚠️ {{ error() }}
+      <!-- Auth Form -->
+      <form (ngSubmit)="onSubmit()" class="space-y-8">
+        <div class="space-y-3">
+          <label class="text-[10px] font-black uppercase tracking-[0.2em] block ml-2"
+                 [class.text-slate-400]="theme.currentTheme() === 'dark'"
+                 [class.text-slate-500]="theme.currentTheme() === 'light'">Email Corporativo</label>
+          <div class="relative group">
+            <input type="email" [(ngModel)]="email" name="email" required
+                   class="w-full border rounded-2xl p-5 outline-none transition-all placeholder-slate-500 font-bold shadow-inner"
+                   [class.bg-slate-950]="theme.currentTheme() === 'dark'"
+                   [class.text-white]="theme.currentTheme() === 'dark'"
+                   [class.border-slate-800]="theme.currentTheme() === 'dark'"
+                   [class.bg-slate-50]="theme.currentTheme() === 'light'"
+                   [class.text-slate-900]="theme.currentTheme() === 'light'"
+                   [class.border-slate-200]="theme.currentTheme() === 'light'"
+                   [class.focus:border-orion-cyan]="true"
+                   placeholder="usuario@orion.com">
+            <div class="absolute inset-y-0 right-4 flex items-center opacity-20 group-focus-within:opacity-100 transition-opacity">
+              <span class="text-sm">📧</span>
+            </div>
+          </div>
         </div>
-      }
-      
-      <button type="submit" [disabled]="loading()"
-              class="login-button w-full py-5 bg-amber-500 text-slate-950 font-black rounded-2xl text-[12px] uppercase tracking-[0.3em] transition-all shadow-[0_10px_25px_-5px_rgba(245,158,11,0.6)] active:scale-[0.98] disabled:opacity-50 disabled:grayscale">
-        {{ loading() ? 'AUTENTICANDO...' : 'ACCEDER AL SISTEMA' }}
-      </button>
-    </form>
+        
+        <div class="space-y-3">
+          <label class="text-[10px] font-black uppercase tracking-[0.2em] block ml-2"
+                 [class.text-slate-400]="theme.currentTheme() === 'dark'"
+                 [class.text-slate-500]="theme.currentTheme() === 'light'">Contraseña</label>
+          <div class="relative group">
+            <input type="password" [(ngModel)]="password" name="password" required
+                   class="w-full border rounded-2xl p-5 outline-none transition-all placeholder-slate-500 font-bold shadow-inner"
+                   [class.bg-slate-950]="theme.currentTheme() === 'dark'"
+                   [class.text-white]="theme.currentTheme() === 'dark'"
+                   [class.border-slate-800]="theme.currentTheme() === 'dark'"
+                   [class.bg-slate-50]="theme.currentTheme() === 'light'"
+                   [class.text-slate-900]="theme.currentTheme() === 'light'"
+                   [class.border-slate-200]="theme.currentTheme() === 'light'"
+                   [class.focus:border-orion-cyan]="true"
+                   placeholder="••••••••">
+            <div class="absolute inset-y-0 right-4 flex items-center opacity-20 group-focus-within:opacity-100 transition-opacity">
+              <span class="text-sm">🔒</span>
+            </div>
+          </div>
+        </div>
+
+        @if (error()) {
+          <div class="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-black uppercase tracking-widest text-center animate-in fade-in slide-in-from-top-2">
+            ⚠️ {{ error() }}
+          </div>
+        }
+        
+        <button type="submit" [disabled]="loading()"
+                class="login-button w-full py-5 bg-orion-cyan text-slate-950 font-black rounded-2xl text-[12px] uppercase tracking-[0.3em] transition-all shadow-[0_10px_25px_-5px_rgba(var(--accent-rgb),0.6)] active:scale-[0.98] disabled:opacity-50 disabled:grayscale">
+          {{ loading() ? 'AUTENTICANDO...' : 'ACCEDER AL SISTEMA' }}
+        </button>
+      </form>
 
     <!-- Footer -->
     <div class="mt-12 pt-8 border-t border-[var(--border-color)] flex justify-between items-center opacity-40 text-[9px] font-black uppercase tracking-widest">

@@ -25,6 +25,14 @@ export class OrdersComponent implements OnInit {
   public isLoading = signal(false);
   public selectedOrder = signal<ProductionOrder | null>(null);
   public filterStatus = signal<OrderState | 'all'>('all');
+  
+  // Option 2: View States
+  public viewMode = signal<'grid' | 'list'>('grid');
+  public selectedOrderIds = signal<Set<string>>(new Set());
+
+  // Option 1: Search & Catalogs
+  public productSearch = signal('');
+  public selectedProcessSteps = signal<any[]>([]);
 
   // Modal States
   public isCreateModalOpen = signal(false);
@@ -51,12 +59,24 @@ export class OrdersComponent implements OnInit {
   public products = signal<any[]>([]);
   public processes = signal<any[]>([]);
 
-  // Filtro reactivo de órdenes
+  // Filtro reactivo de órdenes (Filtro + Búsqueda)
   public filteredOrders = computed(() => {
-    const all = this.orders();
+    let list = this.orders();
     const filter = this.filterStatus();
-    if (filter === 'all') return all;
-    return all.filter(o => o.state === filter);
+    const search = this.productSearch().toLowerCase();
+
+    if (filter !== 'all') {
+      list = list.filter(o => o.state === filter);
+    }
+
+    if (search) {
+      list = list.filter(o => 
+        o.orderNumber.toLowerCase().includes(search) || 
+        (o.productName || '').toLowerCase().includes(search)
+      );
+    }
+
+    return list;
   });
 
   public ngOnInit() {
@@ -95,6 +115,28 @@ export class OrdersComponent implements OnInit {
   public openCreateModal() {
     this.isCreateModalOpen.set(true);
     this.loadCatalogs();
+  }
+
+  public toggleView() {
+    this.viewMode.update(v => v === 'grid' ? 'list' : 'grid');
+    this.selectedOrderIds.set(new Set());
+  }
+
+  public toggleSelection(id: string) {
+    const current = new Set(this.selectedOrderIds());
+    if (current.has(id)) current.delete(id);
+    else current.add(id);
+    this.selectedOrderIds.set(current);
+  }
+
+  public onProcessChange() {
+    const processId = this.createForm.processId;
+    const process = this.processes().find(p => p.id === processId);
+    if (process && process.operations) {
+      this.selectedProcessSteps.set(process.operations);
+    } else {
+      this.selectedProcessSteps.set([]);
+    }
   }
 
   private loadCatalogs() {
