@@ -7,12 +7,12 @@ module.exports = {
     extend: {
       colors: {
         'orion-slate': 'var(--bg-primary)',
-        'orion-card': 'var(--bg-card)',
+        'orion-card': 'rgb(var(--bg-card-rgb) / <alpha-value>)',
         'orion-cyan': 'rgb(var(--accent-rgb) / <alpha-value>)',
-        'orion-amber': 'var(--orion-amber)',
+        'orion-amber': 'rgb(var(--orion-amber-rgb) / <alpha-value>)',
         'orion-danger': 'rgb(var(--orion-danger-rgb) / <alpha-value>)',
-        'orion-success': 'var(--orion-success)',
-        'orion-border': 'var(--border-color)',
+        'orion-success': 'rgb(var(--orion-success-rgb) / <alpha-value>)',
+        'orion-border': 'rgb(var(--border-rgb) / <alpha-value>)',
         'slate': {
           '100': 'var(--text-primary)',
           '500': 'var(--text-secondary)',

@@ -9,13 +9,17 @@
   --orion-success: #10b981;
   --orion-cyan-rgb: 6, 182, 212;
   --orion-cyan-electric-rgb: 8, 145, 178;
+  --orion-amber-rgb: 245, 158, 11;
+  --orion-success-rgb: 16, 185, 129;
 
   /* Theme: Dark (Default) */
   --bg-primary: #0f172a;
   --bg-card: #1e293b;
+  --bg-card-rgb: 30, 41, 59;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --border-color: #334155;
+  --border-rgb: 51, 65, 85;
   --accent-rgb: var(--orion-cyan-rgb);
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
@@ -23,9 +27,11 @@
 [data-theme='light'] {
   --bg-primary: #f8fafc;
   --bg-card: #ffffff;
+  --bg-card-rgb: 255, 255, 255;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --border-color: #e2e8f0;
+  --border-rgb: 226, 232, 240;
   --accent-rgb: var(--orion-cyan-electric-rgb);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
