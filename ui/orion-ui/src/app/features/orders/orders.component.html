@@ -228,15 +228,81 @@
         </div>
       </ng-container>
 
+      <!-- Content for Complete Operation -->
+      <ng-container *ngIf="isCompleteModalOpen()">
+        <div class="flex justify-between items-center border-b border-[var(--border-color)] pb-4 mb-6">
+          <h2 class="text-xl font-black uppercase tracking-tighter transition-colors"
+              [class.text-white]="themeService.currentTheme() === 'dark'"
+              [class.text-slate-900]="themeService.currentTheme() === 'light'">
+            Reporte de <span class="text-emerald-500">Producción Finalizada</span>
+          </h2>
+          <button (click)="isCompleteModalOpen.set(false)" class="text-slate-500 hover:text-orion-danger text-2xl">✕</button>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-slate-100 dark:bg-slate-950 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-inner">
+            <label class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em] mb-4 block text-center">Unidades OK (Calidad Certificada)</label>
+            <input type="number" [(ngModel)]="completeForm.quantityOk" 
+                   class="w-full bg-transparent text-center text-6xl font-black outline-none border-none transition-colors"
+                   [class.text-slate-900]="themeService.currentTheme() === 'light'"
+                   [class.text-white]="themeService.currentTheme() === 'dark'">
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Reporte de Desperdicio (Scrap)</h4>
+              <button (click)="addScrapItem()" class="text-[9px] font-black text-orion-amber uppercase tracking-widest border border-orion-amber/20 px-3 py-1.5 rounded-lg hover:bg-orion-amber/10 transition-all">+ Agregar Defecto</button>
+            </div>
+
+            <div class="max-h-[200px] overflow-y-auto pr-2 space-y-3">
+              <div *ngFor="let scrap of completeForm.scrapItems; let i = index" class="grid grid-cols-12 gap-3 animate-in slide-in-from-left duration-300">
+                <div class="col-span-5">
+                  <input [(ngModel)]="scrap.defectId" placeholder="ID Defecto" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-xs text-[var(--text-primary)]">
+                </div>
+                <div class="col-span-3">
+                  <input type="number" [(ngModel)]="scrap.quantity" placeholder="Cant" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-xs text-[var(--text-primary)]">
+                </div>
+                <div class="col-span-3">
+                  <input [(ngModel)]="scrap.notes" placeholder="Notas" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-xs text-[var(--text-primary)]">
+                </div>
+                <button (click)="removeScrapItem(i)" class="col-span-1 text-orion-danger flex items-center justify-center hover:scale-125 transition-transform text-lg">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-4 mt-8">
+          <button (click)="isCompleteModalOpen.set(false)" class="flex-1 py-4 border border-slate-300 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-500">Regresar</button>
+          <button (click)="submitComplete()" class="flex-1 py-4 bg-emerald-500 text-slate-950 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:brightness-110 shadow-lg shadow-emerald-500/20 transition-all">Registrar Producción</button>
+        </div>
+      </ng-container>
+
+      <!-- Content for Release -->
+      <ng-container *ngIf="isReleaseConfirmOpen()">
+        <div class="text-center space-y-8 py-4">
+          <div class="w-20 h-20 bg-orion-cyan/10 text-orion-cyan rounded-full flex items-center justify-center mx-auto text-4xl shadow-glow animate-pulse">🚀</div>
+          <div class="space-y-2">
+            <h2 class="text-2xl font-black uppercase tracking-tighter transition-colors" [class.text-slate-900]="themeService.currentTheme() === 'light'" [class.text-white]="themeService.currentTheme() === 'dark'">¿<span class="text-orion-cyan">Liberar</span> Orden?</h2>
+            <p class="text-slate-500 text-sm font-bold">La orden {{ selectedOrder()?.orderNumber }} pasará a piso de producción para su ejecución inmediata.</p>
+          </div>
+          <div class="flex gap-4">
+            <button (click)="isReleaseConfirmOpen.set(false)" class="flex-1 py-4 border border-slate-300 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest">Esperar</button>
+            <button (click)="submitRelease()" class="flex-1 py-4 bg-orion-cyan text-slate-950 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-orion-cyan/30">Sí, Liberar Orden</button>
+          </div>
+        </div>
+      </ng-container>
+
       <!-- Content for Cancel -->
       <ng-container *ngIf="isCancelConfirmOpen()">
-        <div class="text-center space-y-6">
-          <div class="w-16 h-16 bg-orion-danger/10 text-orion-danger rounded-full flex items-center justify-center mx-auto text-2xl font-black shadow-inner">⚠️</div>
-          <h2 class="text-xl font-black uppercase tracking-tighter" [class.text-slate-900]="themeService.currentTheme() === 'light'" [class.text-white]="themeService.currentTheme() === 'dark'">¿Confirmar <span class="text-orion-danger">Cancelación</span>?</h2>
-          <p class="text-slate-500 text-xs font-bold">Esta acción detendrá la orden {{ selectedOrder()?.orderNumber }} de forma definitiva.</p>
-          <div class="flex gap-3">
-            <button (click)="isCancelConfirmOpen.set(false)" class="flex-1 py-3 border border-slate-300 dark:border-slate-800 rounded-lg text-[10px] font-black uppercase tracking-widest">Volver</button>
-            <button (click)="submitCancel()" class="flex-1 py-3 bg-orion-danger text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg">Sí, Cancelar</button>
+        <div class="text-center space-y-8 py-4">
+          <div class="w-20 h-20 bg-orion-danger/10 text-orion-danger rounded-full flex items-center justify-center mx-auto text-4xl shadow-glow">⚠️</div>
+          <div class="space-y-2">
+            <h2 class="text-2xl font-black uppercase tracking-tighter transition-colors" [class.text-slate-900]="themeService.currentTheme() === 'light'" [class.text-white]="themeService.currentTheme() === 'dark'">¿Confirmar <span class="text-orion-danger">Cancelación</span>?</h2>
+            <p class="text-slate-500 text-sm font-bold">Esta acción detendrá la orden {{ selectedOrder()?.orderNumber }} de forma definitiva.</p>
+          </div>
+          <div class="flex gap-4">
+            <button (click)="isCancelConfirmOpen.set(false)" class="flex-1 py-4 border border-slate-300 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest">Regresar</button>
+            <button (click)="submitCancel()" class="flex-1 py-4 bg-orion-danger text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-orion-danger/30">Sí, Cancelar</button>
           </div>
         </div>
       </ng-container>

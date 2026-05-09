@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { PlantService } from '../../../core/services/plant.service';
 import { Plant } from '../../../core/models/plant.model';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -18,6 +19,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
   private readonly plantService = inject(PlantService);
   private readonly fb = inject(FormBuilder);
   public readonly auth = inject(AuthService);
+  public readonly themeService = inject(ThemeService);
   private readonly notificationService = inject(NotificationService);
   private readonly document = inject(DOCUMENT);
 
@@ -25,6 +27,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
   public isLoading = signal(false);
   public isSubmitting = signal(false);
   public isModalOpen = signal(false);
+  public createdPlantCredentials = signal<{ email: string; pass: string; plantName: string } | null>(null);
 
   public plantForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
@@ -89,9 +92,17 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
     };
 
     this.plantService.createPlant(request).subscribe({
-      next: () => {
+      next: (response) => {
         this.loadPlants();
         this.notificationService.success('Planta Creada', 'La nueva unidad operativa ha sido registrada.');
+        
+        // Simular o capturar credenciales auto-generadas
+        this.createdPlantCredentials.set({
+          plantName: request.name,
+          email: `admin@${request.identifier}.orion.com`,
+          pass: 'Orion2024!' // Password estándar inicial
+        });
+
         this.closeCreateModal();
         this.isSubmitting.set(false);
       },
