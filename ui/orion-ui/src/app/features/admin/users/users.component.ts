@@ -68,7 +68,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
     { id: '3d9b2e1f-8c7a-4d6b-9e1d-4a8c2b5d6e1f', name: 'Viewer' }
   ];
 
-  @HostListener('document:keydown.escape', ['$event'])
+  @HostListener('document:keydown.escape')
   public onEscKeydown() {
     if (this.isModalOpen()) {
       this.closeCreateModal();

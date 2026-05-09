@@ -8,9 +8,9 @@ module.exports = {
       colors: {
         'orion-slate': 'var(--bg-primary)',
         'orion-card': 'var(--bg-card)',
-        'orion-cyan': 'var(--accent)',
+        'orion-cyan': 'rgb(var(--accent-rgb) / <alpha-value>)',
         'orion-amber': 'var(--orion-amber)',
-        'orion-danger': 'var(--orion-danger)',
+        'orion-danger': 'rgb(var(--orion-danger-rgb) / <alpha-value>)',
         'orion-success': 'var(--orion-success)',
         'orion-border': 'var(--border-color)',
         'slate': {

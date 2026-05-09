@@ -76,7 +76,7 @@
         <!-- Theme Toggle -->
         <button (click)="toggleTheme()" 
                 class="w-10 h-10 flex items-center justify-center rounded-xl bg-orion-card border border-orion-border text-slate-500 hover:text-orion-cyan transition-all shadow-industrial"
-                [ariaLabel]="currentTheme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+                [attr.aria-label]="currentTheme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
           <span class="text-xl">{{ currentTheme() === 'dark' ? '☀️' : '🌙' }}</span>
         </button>
 

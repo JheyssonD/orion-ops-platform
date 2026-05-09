@@ -69,3 +69,9 @@ ehthumbs.db
 # Herramientas de cobertura de código
 TestResults/
 *.opencover.xml
+
+# Playwright
+ui/orion-ui/test-results/
+ui/orion-ui/playwright-report/
+ui/orion-ui/blob-report/
+ui/orion-ui/playwright/.cache/
