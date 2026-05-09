@@ -13,10 +13,8 @@ module.exports = {
         'orion-danger': 'rgb(var(--orion-danger-rgb) / <alpha-value>)',
         'orion-success': 'rgb(var(--orion-success-rgb) / <alpha-value>)',
         'orion-border': 'rgb(var(--border-rgb) / <alpha-value>)',
-        'slate': {
-          '100': 'var(--text-primary)',
-          '500': 'var(--text-secondary)',
-        }
+        'orion-text-primary': 'var(--text-primary)',
+        'orion-text-secondary': 'var(--text-secondary)',
       },
       fontFamily: {
         'sans': ['Inter', 'system-ui', 'sans-serif'],
