@@ -1,64 +1,608 @@
 # 📑 15. Arquitectura del Frontend (UI/UX Technical Standard)
 
-## 1. Filosofía de Diseño: "Industrial-First"
-La UI de ORION no es un sitio web; es una **herramienta de precisión**.
-*   **Contrast over Aesthetics**: El contraste visual es más importante que los colores pasteles. Uso de paletas Slate y Dark Mode por defecto para reducir fatiga visual.
-*   **Touch Ready**: Botones operativos (Start/Stop) con área mínima de 44x44px para uso con guantes o pantallas táctiles industriales.
-*   **Information Density**: Alta densidad en dashboards de gestión, baja densidad en terminales de operario.
+---
 
-## 2. Estructura de Directorios Estricta (Feature-Based SCAM)
-Para evitar archivos gigantes y dependencias circulares, se prohíbe la estructura por "tipo de archivo" (services/, components/). Se obliga la estructura por **Features**:
+# 15.1 Filosofía de Diseño: “Industrial-First”
+
+La UI de ORION no es un sitio web convencional; es una herramienta operacional de precisión para entornos industriales.
+
+Las decisiones visuales y arquitectónicas deben priorizar:
+
+* legibilidad
+* velocidad operacional
+* mantenibilidad
+* aislamiento de responsabilidades
+* reducción de fatiga visual
+* estabilidad de rendering
+
+---
+
+## 🔹 Contrast over Aesthetics
+
+El contraste visual es más importante que estilos decorativos.
+
+### Reglas:
+
+* Dark Mode por defecto
+* Uso obligatorio de paletas Slate/Neutral
+* Contraste mínimo WCAG AA (4.5:1)
+* Colores semánticos centralizados mediante design tokens
+
+---
+
+## 🔹 Touch Ready
+
+Toda interacción operacional debe ser compatible con:
+
+* pantallas táctiles industriales
+* uso con guantes
+* baja precisión táctil
+
+### Reglas:
+
+* Área mínima interactiva: `44x44px`
+* Separación mínima entre acciones críticas
+* Estados hover nunca deben ser la única señal visual
+
+---
+
+## 🔹 Information Density
+
+La densidad visual depende del contexto operacional.
+
+| Contexto               | Densidad |
+| ---------------------- | -------- |
+| Dashboards gerenciales | Alta     |
+| Terminales de operario | Baja     |
+| Formularios críticos   | Media    |
+
+---
+
+# 15.2 Arquitectura Frontend Obligatoria (Feature-Based Vertical Slice)
+
+Se prohíbe la organización basada en tipo técnico (`components/`, `services/`, `helpers/` globales).
+
+Toda la aplicación debe organizarse por dominio funcional.
+
+---
+
+## ✅ Estructura Obligatoria
+
 ```text
 src/app/
-├── core/              # Singleton Services (Auth, Interceptors, Global Signals)
-│   ├── interceptors/  # Auth & Tenant Enforcement
-│   ├── models/        # DTOs espejeados del Backend (SDS)
-│   └── services/      # App-wide services (Theme, Clock)
-├── shared/            # UI Components puros (Buttons, Inputs, Kendo Wrappers)
-└── features/          # Vertical Slices del Frontend
-    ├── orders/        # Dominio de Órdenes
+├── core/
+│   ├── interceptors/
+│   ├── guards/
+│   ├── services/
+│   ├── state/
+│   ├── models/
+│   └── config/
+│
+├── shared/
+│   ├── ui/
+│   ├── directives/
+│   ├── pipes/
+│   └── utils/
+│
+└── features/
+    ├── orders/
+    │   ├── pages/
     │   ├── components/
-    │   ├── services/  # Signal-based Data Services
+    │   ├── services/
+    │   ├── state/
+    │   ├── models/
+    │   ├── dialogs/
+    │   ├── grids/
     │   └── orders.routes.ts
-    └── dashboard/     # Dashboards de OEE
+    │
+    └── dashboard/
 ```
 
-## 3. Reglas de Oro de Signals (Anti-State Pollution)
-Para evitar que el estado se disperse y se vuelva impredecible:
-1.  **State in Services only**: Los componentes **tienen prohibido** manejar lógica de estado compleja. Solo consumen Signals expuestos por servicios.
-2.  **Private Write, Public Read**: Los servicios exponen el estado como `asReadonly()` para evitar que un componente mute el Signal directamente.
-3.  **Effect() Monitoring**: El uso de `effect()` está restringido a sincronización con APIs externas (ej. LocalStorage). Prohibido usarlo para mutar otros Signals (causa loops infinitos).
+---
 
-## 4. Comunicación: Smart Polling & Interceptors
-### 🔹 Interceptor Obligatorio (Security Enforcement)
-Todo request saliente debe inyectar mediante un Interceptor funcional:
-*   `Authorization: Bearer <token>`
-*   `X-Tenant-Id: <tenant_id>` (Extraído del UserSignal en `core/services`).
+# 15.3 Componentización Obligatoria (UI Composition Enforcement)
 
-### 🔹 Patrón de Smart Polling (Performance Enforcement)
-Para evitar saturación de red y fugas de memoria, todo polling debe seguir este patrón reactivo:
+---
+
+## 🔹 Filosofía
+
+Las Features NO representan componentes visuales únicos.
+
+Toda Feature debe actuar como:
+
+* boundary de dominio
+* composition root
+* coordinador de estado
+* orquestador de layout
+
+---
+
+## ❌ Prohibido
+
+Templates monolíticos que contengan:
+
+* grids
+* dialogs
+* toolbars
+* forms
+* widgets
+* cards
+* tabs
+* summaries
+* filtros
+* dashboards completos
+
+dentro de un único componente.
+
+---
+
+## ✅ Obligatorio
+
+Toda pantalla debe fragmentarse en componentes especializados.
+
+---
+
+## ✅ Estructura Correcta
+
+```text
+features/orders/
+├── pages/
+│   └── orders-page/
+│
+├── components/
+│   ├── order-toolbar/
+│   ├── order-filters/
+│   ├── order-summary/
+│   ├── order-status-badge/
+│   └── order-cards/
+│
+├── grids/
+│   └── order-grid/
+│
+├── dialogs/
+│   └── order-dialog/
+```
+
+---
+
+# 15.4 Smart / Presentation Pattern
+
+---
+
+## 🔹 Smart Components (Containers)
+
+Responsabilidades:
+
+* consumir Signals
+* coordinación de layout
+* integración con rutas
+* orquestación de eventos
+
+### ❌ Prohibido:
+
+* templates extensos
+* lógica visual compleja
+* grids inline
+* dialogs inline
+
+---
+
+## 🔹 Presentation Components
+
+Responsabilidad única:
+
+* renderizar una sección visual específica
+
+Ejemplos:
+
+* toolbar
+* filters
+* cards
+* summary
+* dialog
+* badge
+
+---
+
+## 🔹 Atomic Components
+
+Componentes mínimos reutilizables:
+
+```text
+status-badge
+metric-card (KPI)
+machine-indicator
+pareto-chart (Analítico)
+signal-pill
+```
+
+---
+
+# 15.5 Patrón de Layout: Bento Grid Industrial
+
+Para dashboards de alta densidad (gerenciales y operativos), se adopta el patrón **Bento Grid** para organizar la información de forma jerárquica y visualmente balanceada.
+
+### Reglas del Bento Grid:
+* **Jerarquía:** Los KPIs primarios (OEE, Disponibilidad) deben ocupar el nivel superior o áreas destacadas.
+* **Agrupación:** La información analítica (Paros, Defectos) se agrupa en tarjetas de mayor tamaño en niveles inferiores.
+* **Aislamiento:** Cada celda del Bento Grid DEBE ser un componente independiente (p.ej. `app-kpi-card`, `app-pareto-card`).
+* **Estética:** Uso obligatorio de *Glassmorphism* (backdrop-blur) y acentos neón para indicadores críticos.
+
+---
+
+# 15.6 Gestión de Horarios y Turnos (Temporal Aggregation)
+
+La gestión de horarios es una responsabilidad del dominio de **Plantas** y debe ser consumida de forma dinámica por los dashboards operacionales.
+
+### Definición Técnica:
+* **Persistencia:** Los horarios deben ser dinámicos y provenir de la base de datos (Entidad `Shift`).
+* **Inyección de Dependencia:** El `OeeService` o servicios de dashboard deben exponer la colección de turnos disponibles mediante `Signals`.
+* **Sincronización:** Al cambiar el turno en la UI, el sistema debe emitir un nuevo contexto de filtrado que actualice atómicamente todos los KPIs de la vista.
+* **UX Standard:** El selector de turnos debe incluir el rango horario visible: `Nombre (HH:mm - HH:mm)`.
+
+---
+
+# 15.7 Separación Obligatoria de Archivos
+
+---
+
+## ❌ Prohibido
+
+Uso de:
+
+* inline templates
+* inline styles
+* componentes autocontenidos gigantes
+* HTML dentro del `.ts`
+* CSS dentro del `.ts`
+
+---
+
+## ✅ Estructura Obligatoria
+
+```text
+component-name/
+├── component-name.component.ts
+├── component-name.component.html
+├── component-name.component.scss
+└── component-name.component.spec.ts
+```
+
+---
+
+## 🚫 Inline Template Ban
+
+### Prohibido:
+
 ```typescript
-// En el Servicio de la Feature (ej. OeeService)
-private pollInterval$ = timer(0, 5000).pipe(
-  filter(() => document.visibilityState === 'visible'), // Detener si la pestaña no es activa
-  switchMap(() => this.http.get<OeeMetrics>('/api/metrics')),
-  tap(data => this._metrics.set(data)),
-  takeUntilDestroyed() // Blindaje automático contra fugas de memoria
+@Component({
+  template: `...`
+})
+```
+
+---
+
+## 🚫 Inline Styles Ban
+
+### Prohibido:
+
+```typescript
+styles: [`...`]
+```
+
+---
+
+# 15.8 Reglas de Oro de Signals (Anti-State Pollution)
+
+---
+
+## 🔹 State in Services Only
+
+Los componentes tienen prohibido manejar estado complejo.
+
+El estado global o feature-level debe vivir exclusivamente en:
+
+* services
+* stores
+* signal facades
+
+---
+
+## 🔹 Private Write / Public Read
+
+```typescript
+private readonly _orders = signal<Order[]>([]);
+
+readonly orders = this._orders.asReadonly();
+```
+
+---
+
+## 🔹 Effect Usage Restriction
+
+`effect()` solo puede usarse para:
+
+* sincronización externa
+* localStorage
+* telemetry
+* analytics
+* integrations
+
+---
+
+## ❌ Prohibido
+
+Usar `effect()` para:
+
+* mutar otros signals
+* encadenar estados
+* lógica de negocio
+
+---
+
+# 15.9 Comunicación y Networking
+
+---
+
+# 🔹 Security Interceptor (Obligatorio)
+
+Todo request HTTP debe inyectar automáticamente:
+
+```http
+Authorization: Bearer <token>
+X-Tenant-Id: <tenant>
+```
+
+---
+
+# 🔹 Smart Polling Pattern
+
+Todo polling debe:
+
+* detenerse en tabs inactivas
+* evitar memory leaks
+* cancelar requests obsoletos
+
+---
+
+## ✅ Patrón Obligatorio
+
+```typescript
+timer(0, 5000).pipe(
+  filter(() => document.visibilityState === 'visible'),
+  switchMap(() => this.http.get(...)),
+  takeUntilDestroyed()
 );
 ```
 
-## 5. Manejo de Errores Industrial (RFC 7807)
-El Frontend no debe "adivinar" el error ni fallar silenciosamente:
-*   **Global Error Interceptor**: Debe capturar respuestas 4xx/5xx y extraer el campo `detail` y `errors` del estándar RFC 7807.
-*   **Feedback Visual**: Los errores se muestran mediante **Kendo UI Notification Service** con un `hideAfter` de 5000ms.
-*   **Prohibido**: Uso de `alert()`, `confirm()` nativos o `console.log()` para comunicar estados al usuario.
+---
 
-## 6. Reglas "Anti-Alucinación" (Hard Constraints)
-1.  **No `any`**: El uso de `any` es motivo de rechazo automático en CI/CD. Todo debe estar tipado.
-2.  **OnPush Everywhere**: Todos los componentes deben declarar `changeDetection: ChangeDetectionStrategy.OnPush`.
-3.  **CSS Variables Only**: Prohibido el uso de colores "hardcoded" (ej. `#ff0000`). Se debe usar el sistema de tokens de `styles.css` (ej. `var(--orion-danger)`).
-4.  **No Manual Subscriptions**: Prohibido el uso de `.subscribe()` dentro de componentes. Se debe usar el `AsyncPipe` o, preferiblemente, convertir Observables a Signals con `toSignal()`.
+# 15.10 Manejo de Errores Industrial (RFC 7807)
 
-## 7. Testing y Calidad
-*   **Visual Consistency**: Las pantallas deben probarse en resolución 1366x768 (estándar industrial).
-*   **Accessibility**: Contraste mínimo de 4.5:1 (WCAG AA) para legibilidad en entornos con alta iluminación.
+---
+
+## 🔹 Estándar Obligatorio
+
+El frontend debe consumir errores bajo RFC 7807.
+
+---
+
+## 🔹 Global Error Interceptor
+
+Debe capturar:
+
+* 4xx
+* 5xx
+* network failures
+
+y extraer:
+
+* `detail`
+* `errors`
+* `status`
+* `traceId`
+
+---
+
+## 🔹 Feedback Visual
+
+Todo error debe mostrarse mediante:
+
+* Kendo Notification Service
+* snackbars centralizados
+* mensajes consistentes
+
+---
+
+## ❌ Prohibido
+
+* `alert()`
+* `confirm()`
+* `console.log()` como UX
+
+---
+
+# 15.11 Hard Constraints (Anti-Alucinación)
+
+---
+
+## 🚫 No `any`
+
+El uso de `any` implica rechazo automático en CI/CD.
+
+---
+
+## 🚫 OnPush Everywhere
+
+Todos los componentes deben usar:
+
+```typescript
+changeDetection: ChangeDetectionStrategy.OnPush
+```
+
+---
+
+## 🚫 CSS Hardcoded Colors
+
+### Prohibido:
+
+```scss
+color: #ff0000;
+```
+
+### Obligatorio:
+
+```scss
+color: var(--orion-danger);
+```
+
+---
+
+## 🚫 Manual Subscriptions
+
+### Prohibido:
+
+```typescript
+observable.subscribe(...)
+```
+
+en componentes.
+
+---
+
+## ✅ Obligatorio
+
+Uso de:
+
+* `AsyncPipe`
+* `toSignal()`
+
+---
+
+# 15.12 Restricciones de Complejidad
+
+---
+
+## 📏 Límites Máximos
+
+| Elemento | Máximo     |
+| -------- | ---------- |
+| `.ts`    | 200 líneas |
+| `.html`  | 150 líneas |
+| `.scss`  | 200 líneas |
+
+---
+
+## 🚫 Extract Component Rule
+
+Si un componente contiene:
+
+* múltiples secciones
+* múltiples cards
+* múltiples grids
+* múltiples dialogs
+* tabs
+* accordions
+* widgets
+
+👉 extracción obligatoria.
+
+---
+
+# 15.13 Performance Enforcement
+
+---
+
+## 🔹 Render Boundaries
+
+Toda sección pesada debe encapsularse en componentes independientes para minimizar rendering innecesario.
+
+---
+
+## 🔹 Virtualization
+
+Grids industriales grandes deben usar:
+
+* virtual scrolling
+* pagination server-side
+* lazy rendering
+
+---
+
+## 🔹 Lazy Loading
+
+Toda Feature debe ser lazy-loaded.
+
+---
+
+# 15.14 Testing y Calidad
+
+---
+
+## 🔹 Visual Consistency
+
+Todas las pantallas deben validarse en:
+
+```text
+1366x768
+```
+
+(entorno industrial estándar)
+
+---
+
+## 🔹 Accessibility
+
+Cumplimiento obligatorio:
+
+* WCAG AA
+* navegación teclado
+* focus states visibles
+* contraste mínimo 4.5:1
+
+---
+
+## 🔹 Component Isolation Testing
+
+Todo componente presentation debe poder probarse de forma aislada.
+
+---
+
+# 15.15 Principios Arquitectónicos Finales
+
+---
+
+## 🔹 Regla Fundamental
+
+> “Todo componente debe ser cognitivamente pequeño y visualmente aislable.”
+
+---
+
+## 🔹 Composition Root Rule
+
+> “Los componentes raíz de Features actúan exclusivamente como composition containers.”
+
+---
+
+## 🔹 Single Visual Responsibility
+
+> “Cada componente debe tener exactamente una responsabilidad visual claramente identificable.”
+
+---
+
+## 🔹 Enterprise Maintainability First
+
+La prioridad arquitectónica del frontend es:
+
+1. mantenibilidad
+2. claridad
+3. aislamiento
+4. predictibilidad
+5. performance
+6. estética
+
+La estética nunca puede comprometer:
+
+* legibilidad
+* estabilidad operacional
+* capacidad de evolución del sistema.

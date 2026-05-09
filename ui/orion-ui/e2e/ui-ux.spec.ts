@@ -38,25 +38,30 @@ test.describe('UI/UX Industrial Standards', () => {
 
   test('Visual Regression: User Governance Dashboard', async ({ page }) => {
     await page.goto('/admin/users', { waitUntil: 'networkidle' });
-    await page.waitForSelector('.animate-pulse', { state: 'detached' });
+    // Esperar a que los elementos estáticos carguen
+    await page.waitForTimeout(1000); 
     await expect(page).toHaveScreenshot('user-governance-dashboard.png', { maxDiffPixelRatio: 0.1 });
   });
 
-  test('Theme Persistence: Should maintain Light Mode after refresh', async ({ page }) => {
-    await page.goto('/admin/users', { waitUntil: 'networkidle' });
+  test('Theme Persistence: Should maintain state after refresh', async ({ page }) => {
+    await page.goto('/oee-dashboard');
     
-    // Toggle to light mode using forced click to ensure propagation
-    const toggle = page.getByRole('button', { name: /cambiar a modo claro/i });
+    // Get initial theme
+    const initialTheme = await page.locator('html').getAttribute('data-theme');
+    const expectedNewTheme = initialTheme === 'dark' ? 'light' : 'dark';
+    
+    // Toggle the theme
+    const toggle = page.locator('button[aria-label^="Cambiar a modo"]');
     await toggle.click({ force: true });
     
     // Wait for DOM update
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', { timeout: 5000 });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', expectedNewTheme, { timeout: 5000 });
 
     // Reload page
     await page.reload({ waitUntil: 'networkidle' });
     
     // Verify persistence
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', { timeout: 5000 });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', expectedNewTheme, { timeout: 5000 });
   });
 
   test('Industrial Hitbox: Critical actions should be 48x48px', async ({ page }) => {

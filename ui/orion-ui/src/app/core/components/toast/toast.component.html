@@ -1,6 +1,6 @@
 <div class="fixed top-4 right-4 z-[100] flex flex-col gap-3 w-full max-w-sm pointer-events-none" aria-live="polite">
   <div *ngFor="let n of notifications()" 
-       class="toast-card pointer-events-auto group"
+       class="toast-card pointer-events-auto group border-l-4"
        [ngClass]="n.type"
        role="alert">
     
@@ -15,7 +15,7 @@
 
       <!-- Content Area -->
       <div class="flex-1 min-w-0">
-        <h4 class="text-sm font-black text-white uppercase tracking-widest leading-none mb-1">
+        <h4 class="text-sm font-black text-current uppercase tracking-widest leading-none mb-1">
           {{ n.title }}
         </h4>
         <p class="text-xs text-slate-400 font-medium leading-relaxed">

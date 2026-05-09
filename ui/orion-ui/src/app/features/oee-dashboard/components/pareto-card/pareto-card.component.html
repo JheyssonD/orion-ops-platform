@@ -1,0 +1,27 @@
+<div class="bg-orion-card/40 backdrop-blur-xl border border-orion-border rounded-3xl p-6 transition-all duration-300 hover:border-orion-cyan/30 hover:bg-orion-card/60 shadow-sm h-full">
+  <h3 class="text-sm font-black text-slate-100 uppercase tracking-tighter mb-6 flex items-center gap-3">
+    <span class="w-8 h-8 rounded-lg bg-slate-800/50 border border-orion-border flex items-center justify-center text-xs">{{ icon }}</span>
+    {{ title }}
+  </h3>
+
+  <div *ngIf="items && items.length > 0; else noData" class="space-y-6">
+    <div *ngFor="let item of items; let i = index" class="space-y-2 group">
+      <div class="flex justify-between text-[10px] font-black uppercase tracking-widest">
+        <span class="text-slate-400 group-hover:text-slate-200 transition-colors">{{ item.name }}</span>
+        <span [ngClass]="valueColorClass">{{ item.value }} {{ unit }}</span>
+      </div>
+      <div class="w-full bg-slate-800/50 h-2 rounded-full overflow-hidden p-[1px]">
+        <div [ngClass]="progressClass" 
+             class="h-full rounded-full transition-all duration-700" 
+             [style.width.%]="calculateWidth(item.value)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noData>
+    <div class="py-12 text-center">
+      <p class="text-slate-600 text-xs font-bold uppercase tracking-widest">Sin datos registrados</p>
+    </div>
+  </ng-template>
+</div>

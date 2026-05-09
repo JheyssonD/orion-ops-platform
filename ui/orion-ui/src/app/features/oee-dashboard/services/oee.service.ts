@@ -1,39 +1,73 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { timer, switchMap, filter, tap, catchError, of } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { OeeMetrics } from '../../../core/models/oee-metrics.model';
+import { timer, switchMap, filter, catchError, of, combineLatest } from 'rxjs';
+import { toSignal, toObservable } from '@angular/core/rxjs-interop';
+import { OeeMetrics, MachineStatus, Shift } from '../../../core/models/oee-metrics.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OeeService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/Dashboard'; // Base URL
+  private apiUrl = '/api/Dashboard';
 
-  // Smart Polling Pattern (DME Doc 15 Section 4)
-  private metrics$ = timer(0, 5000).pipe(
+  // Shifts state (Mocking database source for now)
+  private readonly _shifts = signal<Shift[]>([
+    { id: '1', name: 'MAÑANA', startTime: '06:00', endTime: '14:00' },
+    { id: '2', name: 'TARDE', startTime: '14:00', endTime: '22:00' },
+    { id: '3', name: 'NOCHE', startTime: '22:00', endTime: '06:00' }
+  ]);
+  public shifts = this._shifts.asReadonly();
+  
+  // Selected shift state
+  private readonly _selectedShiftId = signal<string>('1');
+  public selectedShiftId = this._selectedShiftId.asReadonly();
+
+  // Selected machine state
+  private readonly _selectedMachineId = signal<string>('00000000-0000-0000-0000-000000000000');
+  public selectedMachineId = this._selectedMachineId.asReadonly();
+
+  public setSelectedShift(shiftId: string) {
+    this._selectedShiftId.set(shiftId);
+  }
+
+  public setSelectedMachine(machineId: string) {
+    this._selectedMachineId.set(machineId);
+  }
+
+  // Smart Polling Pattern (DME Doc 15 Section 4) with Shift and Machine context
+  private metrics$ = combineLatest([
+    timer(0, 5000),
+    toObservable(this._selectedShiftId),
+    toObservable(this._selectedMachineId)
+  ]).pipe(
     filter(() => document.visibilityState === 'visible'),
-    switchMap(() => this.http.get<OeeMetrics>(`${this.apiUrl}/machine/00000000-0000-0000-0000-000000000000/oee`)),
+    switchMap(([_, shiftId, machineId]) => this.http.get<OeeMetrics>(`${this.apiUrl}/machine/${machineId}/oee?shiftId=${shiftId}`)),
     catchError(err => {
       console.warn('OEE API failed, using mock data for validation:', err);
-      return of(this.getMockData());
+      return of(this.getMockData(this._selectedShiftId(), this._selectedMachineId()));
     })
   );
 
-  private getMockData(): OeeMetrics {
+  private getMockData(shiftId: string, machineId: string): OeeMetrics {
+    const shift = this._shifts().find(s => s.id === shiftId);
+    const shiftName = shift ? shift.name : this._shifts()[0].name;
+
+    // Simulate varying data based on shift for UX verification
+    const randomModifier = shiftId === '1' ? 1 : shiftId === '2' ? 0.9 : 0.8;
+
     return {
       machineName: 'INYECTORA 01 (MOCK)',
-      currentShiftName: 'TURNO MAÑANA',
-      availability: 85.5,
-      performance: 92.0,
-      quality: 98.5,
-      oee: 77.5,
+      currentShiftName: shiftName,
+      availability: Number((85.5 * randomModifier).toFixed(1)),
+      performance: Number((92.0 * randomModifier).toFixed(1)),
+      quality: Number((98.5 * randomModifier).toFixed(1)),
+      oee: Number((77.5 * randomModifier).toFixed(1)),
       totalTime: '08:00:00',
       downtime: '00:45:00',
       totalProduced: 1200,
       totalScrap: 18,
-      status: 'Running',
+      status: MachineStatus.RUNNING,
       topDowntimeReasons: [
         { name: 'Cambio de Molde', value: 30 },
         { name: 'Falta de Material', value: 10 },
@@ -47,10 +81,5 @@ export class OeeService {
     };
   }
 
-  // Expose as Readonly Signal
   public metrics = toSignal(this.metrics$);
-  
-  // Alternative: Manual refresh signal
-  private _loading = signal(false);
-  public loading = this._loading.asReadonly();
 }

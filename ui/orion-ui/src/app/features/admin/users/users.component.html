@@ -5,7 +5,7 @@
       <h1 class="text-2xl md:text-4xl font-black text-slate-100 uppercase tracking-tighter">
         Gobernanza de <span class="text-orion-cyan">Usuarios</span>
       </h1>
-      <p class="text-slate-500 font-medium mt-2 max-w-md">Control centralizado de identidades, acceso multi-planta y auditoría de privilegios.</p>
+      <p class="text-slate-400 font-medium mt-2 max-w-md">Control centralizado de identidades, acceso multi-planta y auditoría de privilegios.</p>
     </div>
     <button (click)="openCreateModal()" 
             class="w-full md:w-auto px-8 py-4 bg-orion-cyan text-slate-900 font-black rounded-2xl shadow-lg hover:brightness-110 transition-all active:scale-95 flex items-center justify-center gap-3 min-h-[48px]"
@@ -44,7 +44,7 @@
       </div>
       <div>
         <h3 class="text-xl font-bold text-slate-100 uppercase tracking-widest">Sin Usuarios Registrados</h3>
-        <p class="text-slate-500 mt-2 max-w-xs mx-auto">La base de datos industrial está vacía. Comienza por añadir un nuevo colaborador.</p>
+        <p class="text-slate-400 mt-2 max-w-xs mx-auto">La base de datos industrial está vacía. Comienza por añadir un nuevo colaborador.</p>
       </div>
       <button (click)="openCreateModal()" class="text-orion-cyan font-black hover:underline tracking-widest uppercase text-sm">
         Provisión Inmediata
@@ -81,17 +81,17 @@
           </div>
 
           <div class="pt-4 border-t border-orion-border/50">
-            <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1">Unidad de Negocio</label>
+            <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Unidad de Negocio</label>
             <div class="flex items-center gap-2">
               <span class="text-sm">🏢</span>
-              <p class="text-sm text-slate-300 font-medium">{{ user.plantName || 'Acceso Global' }}</p>
+              <p class="text-sm text-slate-100 font-medium">{{ user.plantName || 'Acceso Global' }}</p>
             </div>
           </div>
         </div>
 
         <!-- Card Actions (Industrial Hitbox 48x48) -->
         <div class="px-4 py-3 bg-orion-slate/40 flex justify-between gap-2 mt-auto border-t border-orion-border">
-          <button class="flex-1 min-h-[48px] text-[10px] font-black text-slate-500 hover:text-slate-100 hover:bg-orion-card rounded-xl transition-all uppercase tracking-widest flex items-center justify-center gap-2"
+          <button class="flex-1 min-h-[48px] text-[10px] font-black text-slate-400 hover:text-slate-100 hover:bg-orion-card rounded-xl transition-all uppercase tracking-widest flex items-center justify-center gap-2"
                   aria-label="Editar usuario">
             <span>✏️</span> Editar
           </button>
@@ -112,51 +112,51 @@
     <div class="bg-orion-card border border-orion-border w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
       <div class="p-8 md:p-10 border-b border-orion-border bg-orion-card/50">
         <h2 class="text-2xl font-black text-slate-100 uppercase tracking-tighter">Provisión de <span class="text-orion-cyan">Identidad</span></h2>
-        <p class="text-slate-500 text-sm mt-2">Configura un nuevo perfil con acceso restringido a planta.</p>
+        <p class="text-slate-400 text-sm mt-2">Configura un nuevo perfil con acceso restringido a planta.</p>
       </div>
 
       <form [formGroup]="userForm" (ngSubmit)="submitCreate()" class="p-8 md:p-10 space-y-6">
         <div class="space-y-2">
-          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1" id="email-label">Correo Electrónico Corporativo</label>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" id="email-label">Correo Electrónico Corporativo</label>
           <input type="email" formControlName="email" placeholder="usuario@orion-mes.com" aria-labelledby="email-label"
                  class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 placeholder:text-slate-700 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none shadow-inner">
         </div>
 
         <div class="space-y-2">
-          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1" id="pass-label">Credencial de Acceso</label>
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" id="pass-label">Credencial de Acceso</label>
           <input type="password" formControlName="password" placeholder="••••••••" aria-labelledby="pass-label"
                  class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none shadow-inner">
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Planta de Origen</label>
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Planta de Origen</label>
             <div class="relative">
               <select formControlName="plantId" 
                       class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 focus:border-orion-cyan outline-none appearance-none shadow-inner">
                 <option value="">Seleccionar...</option>
                 <option *ngFor="let plant of plants()" [value]="plant.id">{{ plant.name }}</option>
               </select>
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">▼</span>
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</span>
             </div>
           </div>
 
           <div class="space-y-2">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Nivel de Privilegios</label>
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nivel de Privilegios</label>
             <div class="relative">
               <select formControlName="roleId" 
                       class="w-full bg-orion-slate border border-orion-border rounded-2xl px-5 py-4 text-slate-100 focus:border-orion-cyan outline-none appearance-none shadow-inner">
                 <option value="">Seleccionar...</option>
                 <option *ngFor="let role of roles" [value]="role.id">{{ role.name }}</option>
               </select>
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">▼</span>
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</span>
             </div>
           </div>
         </div>
 
         <div class="flex flex-col md:flex-row gap-4 pt-8">
           <button type="button" (click)="closeCreateModal()"
-                  class="order-2 md:order-1 flex-1 px-8 py-4 border border-orion-border text-slate-500 font-bold rounded-2xl hover:bg-orion-card hover:text-slate-100 transition-all min-h-[48px]">
+                  class="order-2 md:order-1 flex-1 px-8 py-4 border border-orion-border text-slate-400 font-bold rounded-2xl hover:bg-orion-card hover:text-slate-100 transition-all min-h-[48px]">
             CANCELAR
           </button>
           <button type="submit" [disabled]="userForm.invalid || isSubmitting()"
@@ -169,3 +169,4 @@
     </div>
   </div>
 </div>
+

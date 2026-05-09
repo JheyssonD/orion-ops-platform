@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
@@ -11,7 +11,8 @@ import { ToastComponent } from '../toast/toast.component';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ToastComponent],
   templateUrl: './shell.component.html',
-  styleUrl: './shell.component.css'
+  styleUrl: './shell.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShellComponent {
   private authService = inject(AuthService);
@@ -48,12 +49,19 @@ export class ShellComponent {
     this.authService.logout();
   }
 
+  public currentSectionLabel = computed(() => {
+    const url = this.router.url;
+    const items = this.menuItems();
+    const activeItem = items.find(item => url.startsWith(item.path));
+    return activeItem ? activeItem.label : 'Dashboard';
+  });
+
   public menuItems = computed(() => {
     const user = this.authService.user();
     if (!user) return [];
 
     const items = [
-      { id: 'oee-dashboard', path: '/oee-dashboard', label: 'OEE Dashboard', icon: '📊', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'] },
+      { id: 'oee-dashboard', path: '/oee-dashboard', label: 'Dashboard OEE', icon: '📊', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'] },
       { id: 'orders', path: '/orders', label: 'Gestión de Órdenes', icon: '📝', roles: ['SystemAdmin', 'PlantAdmin', 'Operator'] },
       { id: 'orders-dashboard', path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['SystemAdmin', 'PlantAdmin', 'Viewer'] },
       { id: 'hourly-production', path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'] },

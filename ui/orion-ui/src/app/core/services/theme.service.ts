@@ -29,7 +29,7 @@ export class ThemeService {
     const saved = localStorage.getItem(this.STORAGE_KEY) as Theme;
     if (saved) return saved;
 
-    // Default to system preference or dark as fallback
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    // DME 15: Dark Mode por defecto
+    return 'dark';
   }
 }

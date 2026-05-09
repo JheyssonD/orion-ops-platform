@@ -75,4 +75,4 @@ ui/orion-ui/test-results/
 ui/orion-ui/playwright-report/
 ui/orion-ui/blob-report/
 ui/orion-ui/playwright/.cache/
-ui/orion-ui/e2e/
+ui/orion-ui/e2e/**/*-snapshots/

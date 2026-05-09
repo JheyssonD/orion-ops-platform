@@ -1,3 +1,16 @@
+export enum MachineStatus {
+  RUNNING = 'Running',
+  DOWN = 'Down',
+  IDLE = 'Idle'
+}
+
+export interface Shift {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+}
+
 export interface ParetoItem {
   name: string;
   value: number;
@@ -16,5 +29,5 @@ export interface OeeMetrics {
   totalScrap: number;
   topDowntimeReasons: ParetoItem[];
   topDefects: ParetoItem[];
-  status: 'Running' | 'Down' | 'Idle';
+  status: MachineStatus;
 }

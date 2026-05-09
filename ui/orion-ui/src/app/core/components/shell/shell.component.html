@@ -10,10 +10,10 @@
   <aside [class.-translate-x-full]="!isSidebarOpen()"
          class="fixed md:static inset-y-0 left-0 w-64 bg-orion-card border-r border-orion-border flex flex-col shadow-2xl z-50 transform transition-transform duration-300 ease-in-out md:translate-x-0">
     <!-- Brand -->
-    <div class="p-6 border-b border-orion-border bg-orion-card/50 flex items-center justify-between">
+    <div class="h-16 px-6 border-b border-orion-border bg-orion-card/50 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-8 h-8 bg-orion-cyan rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.5)]">
-          <span class="text-slate-900 font-black">O</span>
+        <div class="w-8 h-8 bg-orion-cyan rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.4)]">
+          <span [class.text-slate-900]="currentTheme() === 'light'" [class.text-white]="currentTheme() === 'dark'" class="font-black text-sm">Φ</span>
         </div>
         <h2 class="text-xl font-black tracking-tighter text-slate-100">ORION <span class="text-orion-cyan">MES</span></h2>
       </div>
@@ -24,27 +24,27 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+    <nav class="flex-1 p-4 space-y-3 overflow-y-auto">
       <div *ngFor="let item of menuItems()">
         <a [routerLink]="item.path" 
            (click)="isSidebarOpen.set(false)"
-           routerLinkActive="bg-orion-cyan/10 border-l-4 border-orion-cyan text-slate-100 shadow-lg"
-           class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-500 hover:bg-orion-cyan/5 hover:text-slate-100 transition-all group">
-          <span class="text-lg group-hover:scale-125 transition-transform">{{ item.icon }}</span>
-          <span>{{ item.label }}</span>
+           routerLinkActive="active-menu-item text-slate-100"
+           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-500 hover:bg-orion-cyan/5 hover:text-slate-100 transition-all group relative overflow-hidden">
+          <span class="text-lg group-hover:scale-125 transition-transform z-10">{{ item.icon }}</span>
+          <span class="z-10">{{ item.label }}</span>
         </a>
       </div>
     </nav>
 
-    <!-- Footer / User Profile -->
-    <div class="p-4 border-t border-orion-border bg-orion-card/30">
-      <div class="flex items-center gap-3 p-3 bg-orion-card/50 rounded-xl border border-orion-border">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orion-cyan to-blue-600 flex items-center justify-center text-xs font-bold text-white shadow-inner">
+    <!-- Footer / User Profile: Matched to header height -->
+    <div class="h-16 px-4 border-t border-orion-border bg-orion-card/30 flex items-center">
+      <div class="flex items-center gap-3 p-1.5 bg-orion-card/50 rounded-xl border border-orion-border w-full">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orion-cyan to-blue-600 flex items-center justify-center text-[10px] font-black text-white shadow-inner shrink-0">
           {{ user()?.name?.substring(0, 2)?.toUpperCase() }}
         </div>
         <div class="overflow-hidden">
-          <p class="text-xs font-bold truncate text-slate-100">{{ user()?.name }}</p>
-          <p class="text-[10px] text-slate-500 truncate uppercase tracking-tighter">
+          <p class="text-[10px] font-black truncate text-slate-100">{{ user()?.name }}</p>
+          <p class="text-[8px] text-slate-500 truncate uppercase tracking-tighter">
             {{ user()?.plantId ? 'Planta Principal' : 'Admin System' }}
           </p>
         </div>
@@ -65,10 +65,10 @@
           <span class="text-2xl">☰</span>
         </button>
         
-        <div class="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
-          <span>Módulo</span>
-          <span class="text-orion-border">/</span>
-          <span class="text-orion-cyan">Actual</span>
+        <div class="hidden sm:flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">
+          <span>ORION</span>
+          <span class="text-orion-border text-lg font-light">/</span>
+          <span class="text-orion-cyan">{{ currentSectionLabel() }}</span>
         </div>
       </div>
       
@@ -80,14 +80,10 @@
           <span class="text-xl">{{ currentTheme() === 'dark' ? '☀️' : '🌙' }}</span>
         </button>
 
-        <div class="flex items-center gap-2 text-[10px] md:text-xs font-bold px-3 py-1 bg-orion-card rounded-full border border-orion-border shadow-industrial">
-          <span class="w-2 h-2 rounded-full bg-orion-success animate-pulse"></span>
-          <span class="hidden xs:inline">Sistema Online</span>
+        <div class="flex items-center gap-2 text-[10px] md:text-xs font-black px-4 py-1.5 bg-orion-card rounded-full border border-orion-border shadow-industrial">
+          <span class="w-2 h-2 rounded-full bg-orion-success animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+          <span class="text-slate-400">SISTEMA <span class="text-orion-success">ONLINE</span></span>
         </div>
-        
-        <button class="w-10 h-10 flex items-center justify-center text-slate-500 hover:text-slate-100 transition-colors" aria-label="Configuración">
-          <span class="text-xl">⚙️</span>
-        </button>
       </div>
     </header>
 

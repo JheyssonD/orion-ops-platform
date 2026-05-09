@@ -9,7 +9,16 @@
           {{ oeeService.metrics()?.machineName || 'Monitor Industrial' }}
         </h1>
       </div>
-      <p class="text-slate-500 font-medium">TURNO: <span class="text-slate-300 font-bold">{{ oeeService.metrics()?.currentShiftName || '...' }}</span></p>
+      <div class="flex items-center gap-3">
+        <p class="text-slate-500 font-medium">TURNO:</p>
+        <select 
+          class="bg-orion-card border border-orion-border text-slate-300 text-xs font-bold rounded-lg px-2 py-1 outline-none focus:border-orion-cyan transition-all"
+          (change)="onShiftChange($event)">
+          <option *ngFor="let shift of oeeService.shifts()" [value]="shift.id" [selected]="shift.id === oeeService.selectedShiftId()">
+            {{ shift.name }} ({{ shift.startTime }} - {{ shift.endTime }})
+          </option>
+        </select>
+      </div>
     </div>
     
     <div class="flex items-center gap-6 relative z-10">
@@ -23,106 +32,80 @@
           <span class="text-xl font-black text-slate-100 uppercase tracking-tighter">{{ oeeService.metrics()?.status || 'SIN DATOS' }}</span>
         </div>
       </div>
-      <button class="w-12 h-12 rounded-2xl bg-orion-card border border-orion-border flex items-center justify-center text-slate-500 hover:text-orion-cyan hover:border-orion-cyan/50 transition-all shadow-industrial">
-        <span class="text-xl">⚙️</span>
-      </button>
     </div>
   </header>
 
-  <!-- Bento Grid Main -->
-  <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-6">
-    
-    <!-- OEE Global Card: Feature Card (Spans 6 cols) -->
-    <div class="md:col-span-6 lg:col-span-4 bento-card bg-gradient-to-br from-orion-card/60 to-slate-900/60 flex flex-col justify-between min-h-[280px] group animate-bento" style="animation-delay: 0.1s">
-      <div class="flex justify-between items-start">
-        <div class="p-3 bg-orion-cyan/10 rounded-2xl border border-orion-cyan/20">
-          <span class="text-2xl">⚡</span>
-        </div>
-        <span class="text-[10px] font-black text-orion-cyan bg-orion-cyan/10 px-3 py-1 rounded-full uppercase tracking-widest">KPI Principal</span>
-      </div>
-      <div>
-        <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">OEE Global del Turno</p>
-        <div *ngIf="oeeService.metrics(); else oeeSkeleton" class="flex items-end gap-2">
-          <h2 class="metric-value text-7xl text-orion-cyan">{{ oeeService.metrics()?.oee }}</h2>
-          <span class="text-2xl font-black text-slate-500 mb-3">%</span>
-        </div>
-        <ng-template #oeeSkeleton>
-          <div class="h-16 w-32 bg-slate-700/50 rounded-2xl animate-pulse"></div>
-        </ng-template>
-      </div>
-      <div class="mt-4 pt-4 border-t border-orion-border flex items-center gap-2">
-        <span class="text-orion-success text-xs font-bold">▲ 2.4%</span>
-        <span class="text-slate-600 text-[10px] uppercase font-bold">vs Turno Anterior</span>
-      </div>
+  <!-- Bento Grid Main: 4 Core KPIs -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+    <app-kpi-card 
+      title="Disponibilidad" 
+      [value]="oeeService.metrics()?.availability" 
+      icon="⚙️"
+      borderColor="rgb(var(--orion-cyan-rgb))"
+      progressClass="progress-neon-cyan"
+      style="animation-delay: 0.1s"
+      class="animate-bento h-full">
+    </app-kpi-card>
+
+    <app-kpi-card 
+      title="Performance" 
+      [value]="oeeService.metrics()?.performance" 
+      icon="🚀"
+      borderColor="rgb(var(--orion-amber-rgb))"
+      progressClass="progress-neon-amber"
+      style="animation-delay: 0.2s"
+      class="animate-bento h-full">
+    </app-kpi-card>
+
+    <app-kpi-card 
+      title="Calidad" 
+      [value]="oeeService.metrics()?.quality" 
+      icon="✨"
+      borderColor="rgb(var(--orion-success-rgb))"
+      progressClass="progress-neon-success"
+      style="animation-delay: 0.3s"
+      class="animate-bento h-full">
+    </app-kpi-card>
+
+    <app-kpi-card 
+      title="OEE Global" 
+      [value]="oeeService.metrics()?.oee" 
+      icon="🏆"
+      borderColor="rgb(var(--orion-cyan-rgb))"
+      progressClass="progress-neon-cyan"
+      valueSizeClass="text-5xl text-orion-cyan drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]"
+      [showProgress]="true"
+      style="animation-delay: 0.4s"
+      class="animate-bento h-full">
+    </app-kpi-card>
+  </div>
+
+  <!-- Bento Grid Secondary: Paretos -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-6">
+      <app-pareto-card
+        title="Análisis de Paros (Top 5)"
+        icon="⚠️"
+        [items]="oeeService.metrics()?.topDowntimeReasons || []"
+        unit="MIN"
+        progressClass="progress-neon-amber"
+        valueColorClass="text-orion-amber"
+        style="animation-delay: 0.5s"
+        class="animate-bento h-full">
+      </app-pareto-card>
     </div>
 
-    <!-- Secondary Metrics (Spans 2 cols each) -->
-    <div class="md:col-span-3 lg:col-span-4 bento-card animate-bento" style="animation-delay: 0.2s">
-      <p class="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-4">Disponibilidad</p>
-      <div *ngIf="oeeService.metrics(); else valSkeleton">
-        <h2 class="text-5xl font-black text-slate-100 tracking-tighter">{{ oeeService.metrics()?.availability }}%</h2>
-        <div class="mt-4 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-          <div class="progress-neon-cyan h-full transition-all duration-1000" [style.width.%]="oeeService.metrics()?.availability"></div>
-        </div>
-      </div>
+    <div class="lg:col-span-6">
+      <app-pareto-card
+        title="Pérdida por Calidad (Top 5)"
+        icon="✖"
+        [items]="oeeService.metrics()?.topDefects || []"
+        unit="PCS"
+        progressClass="progress-neon-danger"
+        valueColorClass="text-orion-danger"
+        style="animation-delay: 0.6s"
+        class="animate-bento h-full">
+      </app-pareto-card>
     </div>
-
-    <div class="md:col-span-3 lg:col-span-4 bento-card animate-bento" style="animation-delay: 0.3s">
-      <p class="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-4">Performance</p>
-      <div *ngIf="oeeService.metrics(); else valSkeleton">
-        <h2 class="text-5xl font-black text-slate-100 tracking-tighter">{{ oeeService.metrics()?.performance }}%</h2>
-        <div class="mt-4 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-          <div class="progress-neon-amber h-full transition-all duration-1000" [style.width.%]="oeeService.metrics()?.performance"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Paretos Section -->
-    <div class="md:col-span-6 lg:col-span-6 bento-card animate-bento" style="animation-delay: 0.4s">
-      <h3 class="text-sm font-black text-slate-100 uppercase tracking-tighter mb-6 flex items-center gap-3">
-        <span class="w-8 h-8 rounded-lg bg-orion-amber/10 text-orion-amber flex items-center justify-center text-xs">⚠️</span>
-        Análisis de Paros (Top 5)
-      </h3>
-      <div class="space-y-4">
-        <div *ngFor="let item of oeeService.metrics()?.topDowntimeReasons" class="group/item">
-          <div class="flex justify-between text-[11px] font-black uppercase mb-1.5">
-            <span class="text-slate-400 group-hover/item:text-slate-200 transition-colors">{{ item.name }}</span>
-            <span class="text-orion-amber">{{ item.value }} MIN</span>
-          </div>
-          <div class="w-full bg-slate-800/50 h-2 rounded-full overflow-hidden p-[1px]">
-            <div class="progress-neon-amber h-full rounded-full transition-all duration-700" 
-                 [style.width.%]="calculateWidth(item.value, oeeService.metrics()?.topDowntimeReasons || [])"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="md:col-span-6 lg:col-span-6 bento-card animate-bento" style="animation-delay: 0.5s">
-      <h3 class="text-sm font-black text-slate-100 uppercase tracking-tighter mb-6 flex items-center gap-3">
-        <span class="w-8 h-8 rounded-lg bg-orion-danger/10 text-orion-danger flex items-center justify-center text-xs">✖</span>
-        Pérdida por Calidad (Top 5)
-      </h3>
-      <div class="space-y-4">
-        <div *ngFor="let item of oeeService.metrics()?.topDefects" class="group/item">
-          <div class="flex justify-between text-[11px] font-black uppercase mb-1.5">
-            <span class="text-slate-400 group-hover/item:text-slate-200 transition-colors">{{ item.name }}</span>
-            <span class="text-orion-danger">{{ item.value }} PCS</span>
-          </div>
-          <div class="w-full bg-slate-800/50 h-2 rounded-full overflow-hidden p-[1px]">
-            <div class="progress-neon-danger h-full rounded-full transition-all duration-700" 
-                 [style.width.%]="calculateWidth(item.value, oeeService.metrics()?.topDefects || [])"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </div>
-
-<!-- Skeletons Templates -->
-<ng-template #valSkeleton>
-  <div class="space-y-4 animate-pulse">
-    <div class="h-10 w-24 bg-slate-700/50 rounded-xl"></div>
-    <div class="h-1.5 w-full bg-slate-800 rounded-full"></div>
-  </div>
-</ng-template>
