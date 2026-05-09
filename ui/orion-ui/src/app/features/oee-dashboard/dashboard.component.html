@@ -9,7 +9,7 @@
           {{ oeeService.metrics()?.machineName || 'Monitor Industrial' }}
         </h1>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3" *appHasRole="['SystemAdmin', 'PlantAdmin']">
         <p class="text-slate-500 font-medium">TURNO:</p>
         <select 
           class="bg-orion-card border border-orion-border text-slate-300 text-xs font-bold rounded-lg px-2 py-1 outline-none focus:border-orion-cyan transition-all"

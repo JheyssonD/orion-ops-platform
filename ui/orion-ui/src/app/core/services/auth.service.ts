@@ -38,6 +38,7 @@ export class AuthService {
   public readonly isAuthenticated = computed(() => !!this.userContext());
   public readonly isSystemAdmin = computed(() => this.userContext()?.role === 'SystemAdmin');
   public readonly isPlantAdmin = computed(() => this.userContext()?.role === 'PlantAdmin');
+  public readonly isAdmin = computed(() => this.isSystemAdmin() || this.isPlantAdmin());
   public readonly currentPlantId = computed(() => this.userContext()?.plantId);
 
   public async login(credentials: { email: string, password: string }): Promise<void> {

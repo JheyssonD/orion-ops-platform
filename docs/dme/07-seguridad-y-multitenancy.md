@@ -387,3 +387,29 @@ Esta versión te deja:
 * ✔ Seguridad suficiente para producción inicial
 * ✔ Costo casi cero
 * ✔ Base limpia para escalar
+
+---
+
+## 16. Segregación Contextual de Datos (RBAC + CBAC)
+
+### 🔹 Definición
+La seguridad en ORION no es solo binaria (Acceso/No Acceso), sino **Contextual**. Un usuario solo puede interactuar con los datos que pertenecen a su jerarquía operativa asignada.
+
+### 🔹 Reglas de Oro por Rol
+
+| Rol | Alcance de Datos (Data Scope) | Visibilidad de UI |
+| :--- | :--- | :--- |
+| **SystemAdmin** | Global (Todos los Tenants/Plantas) | Control total de configuración. |
+| **PlantAdmin** | Limitado a su `PlantId` | Gestión de órdenes y usuarios de su planta. |
+| **Operator** | Limitado a su `MachineId` asignado | Solo telemetría y ejecución de órdenes. |
+| **Viewer** | Lectura según `PlantId` | Solo dashboards (Andon Boards). |
+
+### 🔹 Enforcement
+1. **Frontend**: Los servicios DEBEN anexar automáticamente los filtros `plantId` o `machineId` obtenidos del `UserContext`.
+2. **Backend**: Los Handlers DEBEN validar que el `PlantId` solicitado coincida con el Claim del usuario (o ser SystemAdmin).
+3. **UI**: El uso de la directiva `*appHasRole` es obligatorio para ocultar controles administrativos en terminales de planta.
+
+---
+
+## 17. Conclusión
+Esta arquitectura garantiza un entorno **Zero Trust** entre plantas, donde un error de configuración en una línea no puede comprometer la visibilidad de otra planta del mismo Tenant.

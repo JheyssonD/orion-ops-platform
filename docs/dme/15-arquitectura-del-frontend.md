@@ -606,3 +606,23 @@ La estética nunca puede comprometer:
 * legibilidad
 * estabilidad operacional
 * capacidad de evolución del sistema.
+
+---
+
+## 15.7 Seguridad Declarativa y Contextual (RBAC/CBAC)
+
+Para garantizar la segregación de datos multiplanta y la limpieza de la UI, se establece el siguiente estándar de seguridad.
+
+### 🔹 Directiva `*appHasRole`
+Toda acción administrativa o selector de contexto (cambio de planta/máquina) DEBE ser protegido mediante la directiva estructural `appHasRole`.
+
+```html
+<!-- Ejemplo de uso -->
+<app-admin-panel *appHasRole="['SystemAdmin', 'PlantAdmin']"></app-admin-panel>
+```
+
+### 🔹 Inyección de Contexto en Servicios
+Los servicios de Feature (OEE, Orders, etc.) NO deben recibir IDs de planta o máquina como parámetros estáticos. Deben inyectar el `AuthService` y usar el `userContext` para anexar los filtros a las peticiones HTTP de forma reactiva.
+
+### 🔹 Regla de Oro
+La UI debe adaptarse al rol más restrictivo por defecto. Si un usuario es **Operator**, el sistema debe bloquear la navegación y visibilidad a su máquina asignada automáticamente.
