@@ -1,5 +1,6 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ThemeService } from '../../../../core/services/theme.service';
 
 @Component({
   selector: 'app-kpi-card',
@@ -10,6 +11,7 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class KpiCardComponent {
+  public themeService = inject(ThemeService);
   @Input() title: string = '';
   @Input() value?: number;
   @Input() unit: string = '%';
@@ -18,5 +20,5 @@ export class KpiCardComponent {
   @Input() borderColor: string = '';
   @Input() showProgress: boolean = true;
   @Input() progressClass: string = 'progress-neon-cyan';
-  @Input() valueSizeClass: string = 'text-4xl text-slate-100';
+  @Input() valueSizeClass: string = 'text-4xl';
 }

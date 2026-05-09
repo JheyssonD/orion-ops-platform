@@ -3,76 +3,90 @@
 @tailwind utilities;
 
 :root {
-  /* Common Industrial Colors (RGB for Tailwind opacity support) */
-  --orion-amber: #f59e0b;
-  --orion-danger-rgb: 239, 68, 68;
-  --orion-success: #10b981;
-  --orion-cyan-rgb: 6, 182, 212;
-  --orion-cyan-electric-rgb: 8, 145, 178;
-  --orion-amber-rgb: 245, 158, 11;
+  /* Common Industrial Colors (RGB for Tailwind) */
+  --orion-cyan-rgb: 34, 211, 238; /* Cyan Neon */
+  --orion-amber-rgb: 251, 191, 36; /* Amber Gold */
+  --orion-danger-rgb: 244, 63, 94; /* Rose 500 */
   --orion-success-rgb: 16, 185, 129;
 
-  /* Theme: Dark (Default) */
-  --bg-primary: #0f172a;
-  --bg-card: #1e293b;
-  --bg-card-rgb: 30, 41, 59;
-  --text-primary: #f1f5f9;
+  /* Theme: Dark (Deep Nebula) */
+  --bg-primary: #020617;
+  --bg-card: #0f172a;
+  --bg-card-rgb: 15, 23, 42;
+  --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --border-color: #334155;
-  --border-rgb: 51, 65, 85;
+  --border-color: rgba(56, 189, 248, 0.1);
   --accent-rgb: var(--orion-cyan-rgb);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 [data-theme='light'] {
+  /* Theme: Light (Industrial Ice) */
   --bg-primary: #f8fafc;
   --bg-card: #ffffff;
   --bg-card-rgb: 255, 255, 255;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --border-color: #e2e8f0;
-  --border-rgb: 226, 232, 240;
-  --accent-rgb: var(--orion-cyan-electric-rgb);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --border-color: rgba(15, 23, 42, 0.08);
+  --accent-rgb: 8, 145, 178; /* Cyan Pro */
 }
 
 body {
-  @apply bg-[var(--bg-primary)] antialiased transition-colors duration-300;
+  @apply bg-[var(--bg-primary)] antialiased transition-colors duration-500;
   margin: 0;
   overflow-x: hidden;
   color: var(--text-primary);
-}
-
-/* Global Neon Progress Bars */
-.progress-neon-cyan {
-  background: linear-gradient(90deg, rgb(var(--orion-cyan-rgb)) 0%, #0ea5e9 100%);
-  box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
-}
-
-.progress-neon-amber {
-  background: linear-gradient(90deg, rgb(var(--orion-amber-rgb)) 0%, #f97316 100%);
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
-}
-
-.progress-neon-success {
-  background: linear-gradient(90deg, rgb(var(--orion-success-rgb)) 0%, #059669 100%);
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
-}
-
-.progress-neon-danger {
-  background: linear-gradient(90deg, rgb(var(--orion-danger-rgb)) 0%, #dc2626 100%);
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 /* Industrial Bento Utilities */
 .bento-card {
-  @apply bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[2rem] p-6 shadow-2xl relative transition-all duration-300;
-  background: linear-gradient(145deg, rgba(var(--bg-card-rgb), 0.9) 0%, rgba(var(--bg-card-rgb), 0.7) 100%);
-  backdrop-filter: blur(10px);
+  @apply bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[2rem] p-8 relative transition-all;
+  transition-duration: 400ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(135deg, rgba(var(--bg-card-rgb), 0.95) 0%, rgba(var(--bg-card-rgb), 0.8) 100%);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
+/* Solo las tarjetas con esta clase tendrán el efecto hover de elevación */
+.bento-card-interactive {
+  @extend .bento-card;
+  cursor: pointer;
+}
+
+.bento-card-interactive:hover {
+  @apply -translate-y-1 scale-[1.01];
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.bento-card-static {
+  @extend .bento-card;
+}
+
+/* Glass Accent for Bento Cards */
 .glass-accent {
-  @apply absolute top-0 right-0 w-32 h-32 blur-[80px] rounded-full -translate-y-1/2 translate-x-1/2 opacity-20 pointer-events-none;
+  @apply absolute top-0 right-0 w-48 h-48 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2 opacity-5 pointer-events-none;
+}
+
+/* Global Neon Progress Bars */
+.progress-neon-cyan {
+  background: linear-gradient(90deg, rgb(var(--orion-cyan-rgb)) 0%, #22d3ee 100%);
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+}
+
+.progress-neon-amber {
+  background: linear-gradient(90deg, rgb(var(--orion-amber-rgb)) 0%, #fbbf24 100%);
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+}
+
+.progress-neon-success {
+  background: linear-gradient(90deg, rgb(var(--orion-success-rgb)) 0%, #34d399 100%);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+}
+
+.progress-neon-danger {
+  background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
 }
 
 .animate-bento {

@@ -1,0 +1,17 @@
+.login-button {
+    border-bottom: 4px solid #b45309; // amber-700
+    
+    &:hover {
+        filter: brightness(1.1);
+    }
+
+    &:active {
+        transform: scale(0.98) translateY(2px);
+        border-bottom-width: 0;
+    }
+
+    &:disabled {
+        border-bottom-width: 0;
+        filter: grayscale(1);
+    }
+}

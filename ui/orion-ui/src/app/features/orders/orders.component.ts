@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../core/services/order.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { ProductionOrder, OrderState, OperationStatus } from '../../core/models/order.model';
 import { AuthService } from '../../core/services/auth.service';
 import { HasRoleDirective } from '../../shared/directives/has-role.directive';
@@ -18,6 +19,7 @@ export class OrdersComponent implements OnInit {
   private readonly orderService = inject(OrderService);
   private readonly http = inject(HttpClient);
   public readonly auth = inject(AuthService);
+  public readonly themeService = inject(ThemeService);
 
   public orders = signal<ProductionOrder[]>([]);
   public isLoading = signal(false);
@@ -178,11 +180,16 @@ export class OrdersComponent implements OnInit {
   }
 
   public getOpStatusClass(status: OperationStatus): string {
+    const isDark = this.themeService.currentTheme() === 'dark';
     switch(status) {
-      case OperationStatus.Pending: return 'bg-slate-800 border-slate-700 text-slate-500';
-      case OperationStatus.InProgress: return 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan animate-pulse';
-      case OperationStatus.Completed: return 'bg-orion-success/10 border-orion-success text-orion-success';
-      case OperationStatus.Skipped: return 'bg-slate-800 border-slate-700 text-slate-600 opacity-50';
+      case OperationStatus.Pending: 
+        return isDark ? 'bg-slate-800 border-slate-700 text-slate-500' : 'bg-slate-100 border-slate-200 text-slate-400';
+      case OperationStatus.InProgress: 
+        return 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan animate-pulse';
+      case OperationStatus.Completed: 
+        return 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600';
+      case OperationStatus.Skipped: 
+        return isDark ? 'bg-slate-800 border-slate-700 text-slate-600 opacity-50' : 'bg-slate-50 border-slate-200 text-slate-300 opacity-50';
       default: return '';
     }
   }

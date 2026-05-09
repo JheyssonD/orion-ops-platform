@@ -1,38 +1,58 @@
 <div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
   
   <!-- Header Operativo -->
-  <header class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bento-card border-l-4 border-orion-amber relative overflow-hidden">
-    <div class="glass-accent bg-orion-amber/10"></div>
-    <div class="relative z-10">
-      <h1 class="text-2xl md:text-4xl font-black text-slate-100 uppercase tracking-tighter mb-1">
+  <header class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bento-card-static border-l-4 border-orion-amber relative overflow-hidden">
+    <div class="glass-accent bg-orion-amber/5"></div>
+    <div class="relative z-10 pl-4">
+      <h1 class="text-2xl md:text-4xl font-black uppercase tracking-tighter mb-1 transition-colors"
+          [class.text-white]="themeService.currentTheme() === 'dark'"
+          [class.text-slate-900]="themeService.currentTheme() === 'light'">
         Consola de <span class="text-orion-amber">Producción</span>
       </h1>
-      <p class="text-slate-500 font-medium uppercase tracking-widest text-[10px]">Ejecución y Control de Órdenes en Tiempo Real</p>
+      <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Ejecución y Control de Órdenes en Tiempo Real</p>
     </div>
 
     <!-- Filtros y Acciones -->
     <div class="relative z-10 flex flex-wrap items-center gap-4">
-      <div class="flex gap-2 bg-slate-900/50 p-1 rounded-xl border border-slate-800">
+      <div class="flex gap-1 p-1 rounded-xl border transition-colors shadow-inner"
+           [class.bg-slate-900]="themeService.currentTheme() === 'dark'"
+           [class.border-slate-800]="themeService.currentTheme() === 'dark'"
+           [class.bg-slate-200]="themeService.currentTheme() === 'light'"
+           [class.border-slate-300]="themeService.currentTheme() === 'light'">
+        
         <button (click)="setFilter('all')" 
-                [class]="filterStatus() === 'all' ? 'bg-slate-100 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'"
-                class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">
+                class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                [class.bg-white]="filterStatus() === 'all' && themeService.currentTheme() === 'light'"
+                [class.text-slate-900]="filterStatus() === 'all' && themeService.currentTheme() === 'light'"
+                [class.shadow-md]="filterStatus() === 'all' && themeService.currentTheme() === 'light'"
+                [class.bg-slate-100]="filterStatus() === 'all' && themeService.currentTheme() === 'dark'"
+                [class.text-slate-900]="filterStatus() === 'all' && themeService.currentTheme() === 'dark'"
+                [class.text-slate-500]="filterStatus() !== 'all'">
           Todas
         </button>
+        
         <button (click)="setFilter(1)" 
-                [class]="filterStatus() === 1 ? 'bg-orion-cyan text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'"
-                class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">
+                class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                [class.bg-orion-cyan]="filterStatus() === 1"
+                [class.text-slate-950]="filterStatus() === 1"
+                [class.shadow-md]="filterStatus() === 1"
+                [class.text-slate-500]="filterStatus() !== 1">
           Liberadas
         </button>
+        
         <button (click)="setFilter(2)" 
-                [class]="filterStatus() === 2 ? 'bg-orion-amber text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'"
-                class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all">
+                class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                [class.bg-orion-amber]="filterStatus() === 2"
+                [class.text-slate-950]="filterStatus() === 2"
+                [class.shadow-md]="filterStatus() === 2"
+                [class.text-slate-500]="filterStatus() !== 2">
           En Curso
         </button>
       </div>
 
       <button *appHasRole="['PlantAdmin']"
               (click)="openCreateModal()"
-              class="px-6 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl text-[11px] uppercase tracking-[0.2em] hover:scale-105 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center gap-2">
+              class="px-6 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl text-[11px] uppercase tracking-[0.2em] hover:scale-105 hover:shadow-lg transition-all flex items-center gap-2">
         <span>+</span> Crear Orden
       </button>
     </div>
@@ -42,19 +62,27 @@
   <div *ngIf="!isLoading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
     <div *ngFor="let order of filteredOrders()" 
          (click)="selectOrder(order)"
-         class="bento-card group cursor-pointer hover:border-orion-amber/40 transition-all duration-500 flex flex-col relative overflow-hidden">
+         class="bento-card-interactive group flex flex-col relative overflow-hidden h-full"
+         [class.border-orion-amber]="order.state === 2"
+         [class.shadow-lg]="order.state === 2">
       
-      <div class="relative z-10">
-        <div class="flex justify-between items-start mb-4">
-          <div class="text-[10px] font-mono text-orion-amber font-bold">{{ order.orderNumber }}</div>
-          <div [class]="order.state === 2 ? 'text-orion-amber border-orion-amber/30 bg-orion-amber/10 animate-pulse' : 'text-slate-500 border-slate-800 bg-slate-950/50'"
-               class="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border">
-            {{ getStatusLabel(order.state) }}
+      <div class="relative z-10 flex flex-col h-full justify-between">
+        <div>
+          <div class="flex justify-between items-start mb-4">
+            <div class="text-[10px] font-mono text-orion-amber font-black">{{ order.orderNumber }}</div>
+            <div [class]="order.state === 2 ? 'text-orion-amber border-orion-amber/30 bg-orion-amber/10 animate-pulse' : 'text-slate-500 border-[var(--border-color)] bg-[var(--bg-card)]'"
+                 class="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border shadow-sm">
+              {{ getStatusLabel(order.state) }}
+            </div>
           </div>
+          
+          <h3 class="text-lg font-black uppercase tracking-tighter leading-tight mb-1 transition-colors"
+              [class.text-white]="themeService.currentTheme() === 'dark'"
+              [class.text-slate-900]="themeService.currentTheme() === 'light'">
+            {{ order.productName || 'Producto sin Nombre' }}
+          </h3>
+          <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest opacity-60">Meta: {{ order.targetQuantity }} unidades</p>
         </div>
-        
-        <h3 class="text-lg font-black text-slate-100 uppercase tracking-tighter leading-tight mb-1">{{ order.productName || 'Producto sin Nombre' }}</h3>
-        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-widest opacity-60">Meta: {{ order.targetQuantity }} unidades</p>
 
         <!-- Mini Visualización de Ruta -->
         <div class="mt-6 space-y-2">
@@ -62,10 +90,10 @@
             <span>Ruta de Fabricación</span>
             <span>{{ order.operations.length }} Pasos</span>
           </div>
-          <div class="flex gap-1 h-1.5">
+          <div class="flex gap-1 h-2">
             <div *ngFor="let op of order.operations"
-                 [class]="op.status === 2 ? 'bg-orion-success' : (op.status === 1 ? 'bg-orion-cyan' : 'bg-slate-800')"
-                 class="flex-1 rounded-full shadow-[0_0_5px_rgba(0,0,0,0.5)]"></div>
+                 [class]="op.status === 2 ? 'bg-emerald-500' : (op.status === 1 ? 'bg-orion-cyan' : 'bg-slate-300 dark:bg-slate-800')"
+                 class="flex-1 rounded-full shadow-inner"></div>
           </div>
         </div>
       </div>
@@ -77,15 +105,27 @@
        class="fixed inset-0 z-50 flex justify-end bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-300">
     
     <div (click)="$event.stopPropagation()"
-         class="w-full max-w-2xl bg-slate-900 border-l border-slate-800 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-500">
+         class="w-full max-w-2xl border-l h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-500"
+         [class.bg-slate-900]="themeService.currentTheme() === 'dark'"
+         [class.border-slate-800]="themeService.currentTheme() === 'dark'"
+         [class.bg-white]="themeService.currentTheme() === 'light'"
+         [class.border-slate-200]="themeService.currentTheme() === 'light'">
       
       <!-- Panel Header -->
-      <div class="p-8 border-b border-slate-800 bg-slate-800/30 flex justify-between items-center">
+      <div class="p-8 border-b flex justify-between items-center"
+           [class.bg-slate-800/30]="themeService.currentTheme() === 'dark'"
+           [class.border-slate-800]="themeService.currentTheme() === 'dark'"
+           [class.bg-slate-50]="themeService.currentTheme() === 'light'"
+           [class.border-slate-200]="themeService.currentTheme() === 'light'">
         <div>
-          <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Orden <span class="text-orion-amber">{{ selectedOrder()?.orderNumber }}</span></h2>
-          <p class="text-slate-500 text-[10px] uppercase tracking-widest mt-1">Consola de Ejecución Táctica</p>
+          <h2 class="text-2xl font-black uppercase tracking-tighter transition-colors"
+              [class.text-white]="themeService.currentTheme() === 'dark'"
+              [class.text-slate-900]="themeService.currentTheme() === 'light'">
+            Orden <span class="text-orion-amber">{{ selectedOrder()?.orderNumber }}</span>
+          </h2>
+          <p class="text-slate-500 text-[10px] uppercase tracking-widest font-black mt-1">Consola de Ejecución Táctica</p>
         </div>
-        <button (click)="closeOrderDetails()" class="p-2 text-slate-500 hover:text-white transition-colors text-2xl">✕</button>
+        <button (click)="closeOrderDetails()" class="p-2 text-slate-500 hover:text-orion-danger transition-colors text-2xl">✕</button>
       </div>
 
       <!-- Detalle de Operaciones -->
@@ -97,28 +137,28 @@
           <div class="flex items-center gap-6">
             <div class="text-3xl font-black opacity-20 italic">#{{ op.sequence }}</div>
             <div>
-              <h4 class="font-black text-slate-100 uppercase tracking-tight">{{ op.operationId }}</h4>
-              <p class="text-[10px] uppercase tracking-widest opacity-60">Centro: {{ op.workCenterId }}</p>
+              <h4 class="font-black uppercase tracking-tight transition-colors"
+                  [class.text-slate-100]="themeService.currentTheme() === 'dark'"
+                  [class.text-slate-900]="themeService.currentTheme() === 'light'">{{ op.operationId }}</h4>
+              <p class="text-[10px] uppercase tracking-widest font-bold opacity-60">Centro: {{ op.workCenterId }}</p>
             </div>
           </div>
 
           <div class="flex gap-2">
-            <!-- Botón de Inicio: Solo si está Pendiente -->
             <button *ngIf="op.status === 0"
                     (click)="startOperation(selectedOrder()!.id, op.id)"
-                    class="px-6 py-2 bg-orion-amber text-slate-950 font-black rounded-lg text-[10px] uppercase tracking-widest hover:scale-105 transition-all">
+                    class="px-6 py-2 bg-orion-amber text-slate-950 font-black rounded-lg text-[10px] uppercase tracking-widest hover:scale-105 transition-all shadow-md">
               INICIAR
             </button>
             
             <div *ngIf="op.status === 1" class="flex flex-col items-end">
               <span class="text-[9px] font-black text-orion-cyan uppercase tracking-[0.2em] mb-1">PROCESANDO...</span>
               <button (click)="openCompleteModal(selectedOrder()!.id, op.id, selectedOrder()!.targetQuantity)"
-                      class="px-6 py-2 bg-orion-success text-slate-950 font-black rounded-lg text-[10px] uppercase tracking-widest hover:scale-105 transition-all">
+                      class="px-6 py-2 bg-emerald-500 text-slate-950 font-black rounded-lg text-[10px] uppercase tracking-widest hover:scale-105 transition-all shadow-md">
                 COMPLETAR
               </button>
             </div>
 
-            <!-- Indicador de Completado -->
             <div *ngIf="op.status === 2" class="flex items-center gap-2">
               <span class="text-xl">✅</span>
               <span class="text-[10px] font-black uppercase tracking-widest">FINALIZADA</span>
@@ -128,15 +168,20 @@
       </div>
 
       <!-- Footer Operativo -->
-      <div class="p-8 border-t border-slate-800 bg-slate-950 flex justify-between items-center">
-        <div class="text-slate-500 text-[10px] font-mono">USUARIO: {{ auth.user()?.name }}</div>
+      <div class="p-8 border-t flex justify-between items-center"
+           [class.bg-slate-950]="themeService.currentTheme() === 'dark'"
+           [class.border-slate-800]="themeService.currentTheme() === 'dark'"
+           [class.bg-slate-50]="themeService.currentTheme() === 'light'"
+           [class.border-slate-200]="themeService.currentTheme() === 'light'">
+        <div class="text-slate-500 text-[10px] font-black">USUARIO: {{ auth.user()?.name }}</div>
         <div class="flex gap-3">
-          <button *ngIf="selectedOrder()?.state === 0 && auth.isAdmin()"
+          <button *appHasRole="['PlantAdmin']"
+                  [disabled]="selectedOrder()?.state !== 0"
                   (click)="isReleaseConfirmOpen.set(true)"
-                  class="text-orion-cyan text-[10px] font-black uppercase tracking-widest hover:brightness-125 transition-all border border-orion-cyan/30 px-4 py-1.5 rounded-lg">
+                  class="text-orion-cyan text-[10px] font-black uppercase tracking-widest hover:brightness-125 transition-all border border-orion-cyan/30 px-4 py-2 rounded-lg disabled:opacity-30">
             Liberar Orden
           </button>
-          <button *ngIf="auth.isAdmin()"
+          <button *appHasRole="['PlantAdmin']"
                   (click)="isCancelConfirmOpen.set(true)"
                   class="text-orion-danger text-[10px] font-black uppercase tracking-widest hover:brightness-125 transition-all">
             Cancelar Orden
@@ -145,124 +190,56 @@
       </div>
     </div>
   </div>
-    </div>
-  </div>
 
-  <!-- MODAL: CREAR ORDEN -->
-  <div *ngIf="isCreateModalOpen()" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-in fade-in duration-300">
-    <div class="bento-card w-full max-w-xl border-orion-cyan/30 relative overflow-hidden">
+  <!-- MODALS (Standardized) -->
+  <div *ngIf="isCreateModalOpen() || isCompleteModalOpen() || isCancelConfirmOpen() || isReleaseConfirmOpen()" 
+       class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-300">
+    
+    <!-- Modal Content Containers -->
+    <div class="bento-card-static w-full max-w-xl relative overflow-hidden p-8"
+         [class.bg-slate-900]="themeService.currentTheme() === 'dark'"
+         [class.bg-white]="themeService.currentTheme() === 'light'">
+      
       <div class="glass-accent bg-orion-cyan/5"></div>
-      <div class="relative z-10 space-y-6">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
-          <h2 class="text-xl font-black text-white uppercase tracking-tighter">Nueva <span class="text-orion-cyan">Orden de Producción</span></h2>
-          <button (click)="isCreateModalOpen.set(false)" class="text-slate-500 hover:text-white">✕</button>
+      
+      <!-- Content for Create -->
+      <ng-container *ngIf="isCreateModalOpen()">
+        <div class="flex justify-between items-center border-b border-[var(--border-color)] pb-4 mb-6">
+          <h2 class="text-xl font-black uppercase tracking-tighter transition-colors"
+              [class.text-white]="themeService.currentTheme() === 'dark'"
+              [class.text-slate-900]="themeService.currentTheme() === 'light'">
+            Nueva <span class="text-orion-cyan">Orden de Producción</span>
+          </h2>
+          <button (click)="isCreateModalOpen.set(false)" class="text-slate-500 hover:text-orion-danger">✕</button>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-1">
             <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Número de Orden</label>
-            <input [(ngModel)]="createForm.orderNumber" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm text-white focus:border-orion-cyan outline-none transition-all" placeholder="Ej: OP-2024-001">
+            <input [(ngModel)]="createForm.orderNumber" class="form-input w-full p-3 bg-slate-100 dark:bg-slate-800 rounded-lg outline-none focus:ring-2 ring-orion-cyan/30" placeholder="Ej: OP-2024-001">
           </div>
           <div class="space-y-1">
             <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Cantidad Meta</label>
-            <input type="number" [(ngModel)]="createForm.quantity" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm text-white focus:border-orion-cyan outline-none transition-all">
-          </div>
-          <div class="space-y-1">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Producto</label>
-            <select [(ngModel)]="createForm.productId" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm text-white focus:border-orion-cyan outline-none transition-all">
-              <option value="">Seleccione Producto</option>
-              <option *ngFor="let p of products()" [value]="p.id">{{ p.name }} ({{ p.sku }})</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Ruta de Proceso</label>
-            <select [(ngModel)]="createForm.processId" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm text-white focus:border-orion-cyan outline-none transition-all">
-              <option value="">Seleccione Ruta</option>
-              <option *ngFor="let r of processes()" [value]="r.id">{{ r.name }} v{{ r.version }}</option>
-            </select>
-          </div>
-          <div class="md:col-span-2 space-y-1">
-            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Fecha Programada</label>
-            <input type="date" [(ngModel)]="createForm.scheduledStartDate" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm text-white focus:border-orion-cyan outline-none transition-all">
+            <input type="number" [(ngModel)]="createForm.quantity" class="form-input w-full p-3 bg-slate-100 dark:bg-slate-800 rounded-lg outline-none">
           </div>
         </div>
-
-        <div class="flex gap-4 pt-4">
-          <button (click)="isCreateModalOpen.set(false)" class="flex-1 py-3 border border-slate-800 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-800 transition-all">Cancelar</button>
-          <button (click)="submitCreate()" class="flex-1 py-3 bg-orion-cyan text-slate-950 rounded-xl text-[10px] font-black uppercase tracking-widest hover:brightness-110 transition-all">Crear Orden</button>
+        <div class="flex gap-4 mt-8">
+          <button (click)="isCreateModalOpen.set(false)" class="flex-1 py-3 border border-slate-300 dark:border-slate-800 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500">Cancelar</button>
+          <button (click)="submitCreate()" class="flex-1 py-3 bg-orion-cyan text-slate-950 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-md">Crear Orden</button>
         </div>
-      </div>
-    </div>
-  </div>
+      </ng-container>
 
-  <!-- MODAL: COMPLETAR OPERACIÓN -->
-  <div *ngIf="isCompleteModalOpen()" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-in fade-in duration-300">
-    <div class="bento-card w-full max-w-2xl border-orion-success/30 relative overflow-hidden">
-      <div class="glass-accent bg-orion-success/5"></div>
-      <div class="relative z-10 space-y-6">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
-          <h2 class="text-xl font-black text-white uppercase tracking-tighter">Reporte de <span class="text-orion-success">Producción Finalizada</span></h2>
-          <button (click)="isCompleteModalOpen.set(false)" class="text-slate-500 hover:text-white">✕</button>
-        </div>
-
-        <div class="space-y-4">
-          <div class="bg-slate-950/50 p-6 rounded-2xl border border-slate-800">
-            <label class="text-[10px] font-black text-orion-success uppercase tracking-[0.2em] mb-2 block text-center">Unidades OK (Calidad Certificada)</label>
-            <input type="number" [(ngModel)]="completeForm.quantityOk" class="w-full bg-transparent text-center text-4xl font-black text-white outline-none border-none">
-          </div>
-
-          <div class="space-y-4">
-            <div class="flex justify-between items-center">
-              <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Reporte de Desperdicio (Scrap)</h4>
-              <button (click)="addScrapItem()" class="text-[9px] font-black text-orion-amber uppercase tracking-widest border border-orion-amber/20 px-2 py-1 rounded-md hover:bg-orion-amber/10 transition-all">+ Agregar Defecto</button>
-            </div>
-
-            <div *ngFor="let scrap of completeForm.scrapItems; let i = index" class="grid grid-cols-12 gap-3 animate-in slide-in-from-left duration-300">
-              <div class="col-span-4">
-                <input [(ngModel)]="scrap.defectId" placeholder="ID Defecto" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white">
-              </div>
-              <div class="col-span-3">
-                <input type="number" [(ngModel)]="scrap.quantity" placeholder="Cant" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white">
-              </div>
-              <div class="col-span-4">
-                <input [(ngModel)]="scrap.notes" placeholder="Notas" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white">
-              </div>
-              <button (click)="removeScrapItem(i)" class="col-span-1 text-orion-danger opacity-60 hover:opacity-100 transition-all">✕</button>
-            </div>
+      <!-- Content for Cancel -->
+      <ng-container *ngIf="isCancelConfirmOpen()">
+        <div class="text-center space-y-6">
+          <div class="w-16 h-16 bg-orion-danger/10 text-orion-danger rounded-full flex items-center justify-center mx-auto text-2xl font-black shadow-inner">⚠️</div>
+          <h2 class="text-xl font-black uppercase tracking-tighter" [class.text-slate-900]="themeService.currentTheme() === 'light'" [class.text-white]="themeService.currentTheme() === 'dark'">¿Confirmar <span class="text-orion-danger">Cancelación</span>?</h2>
+          <p class="text-slate-500 text-xs font-bold">Esta acción detendrá la orden {{ selectedOrder()?.orderNumber }} de forma definitiva.</p>
+          <div class="flex gap-3">
+            <button (click)="isCancelConfirmOpen.set(false)" class="flex-1 py-3 border border-slate-300 dark:border-slate-800 rounded-lg text-[10px] font-black uppercase tracking-widest">Volver</button>
+            <button (click)="submitCancel()" class="flex-1 py-3 bg-orion-danger text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg">Sí, Cancelar</button>
           </div>
         </div>
-
-        <div class="flex gap-4 pt-4">
-          <button (click)="isCompleteModalOpen.set(false)" class="flex-1 py-3 border border-slate-800 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-800 transition-all">Regresar</button>
-          <button (click)="submitComplete()" class="flex-1 py-3 bg-orion-success text-slate-950 rounded-xl text-[10px] font-black uppercase tracking-widest hover:brightness-110 shadow-[0_0_20px_rgba(34,197,94,0.3)] transition-all">Registrar Producción</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CONFIRM: CANCELAR -->
-  <div *ngIf="isCancelConfirmOpen()" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-300">
-    <div class="bento-card max-w-sm border-orion-danger/30 text-center space-y-6">
-      <div class="w-16 h-16 bg-orion-danger/10 text-orion-danger rounded-full flex items-center justify-center mx-auto text-2xl font-black">⚠️</div>
-      <h2 class="text-xl font-black text-white uppercase tracking-tighter">¿Confirmar <span class="text-orion-danger">Cancelación</span>?</h2>
-      <p class="text-slate-400 text-xs">Esta acción detendrá la orden {{ selectedOrder()?.orderNumber }} de forma definitiva y no puede deshacerse.</p>
-      <div class="flex gap-3">
-        <button (click)="isCancelConfirmOpen.set(false)" class="flex-1 py-2 border border-slate-800 rounded-lg text-[10px] font-black uppercase tracking-widest">No, volver</button>
-        <button (click)="submitCancel()" class="flex-1 py-2 bg-orion-danger text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg shadow-orion-danger/20">Sí, Cancelar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CONFIRM: LIBERAR -->
-  <div *ngIf="isReleaseConfirmOpen()" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-300">
-    <div class="bento-card max-w-sm border-orion-cyan/30 text-center space-y-6">
-      <div class="w-16 h-16 bg-orion-cyan/10 text-orion-cyan rounded-full flex items-center justify-center mx-auto text-2xl font-black">🚀</div>
-      <h2 class="text-xl font-black text-white uppercase tracking-tighter">¿<span class="text-orion-cyan">Liberar</span> Orden?</h2>
-      <p class="text-slate-400 text-xs">La orden {{ selectedOrder()?.orderNumber }} pasará a piso de producción para su ejecución inmediata.</p>
-      <div class="flex gap-3">
-        <button (click)="isReleaseConfirmOpen.set(false)" class="flex-1 py-2 border border-slate-800 rounded-lg text-[10px] font-black uppercase tracking-widest">Esperar</button>
-        <button (click)="submitRelease()" class="flex-1 py-2 bg-orion-cyan text-slate-950 rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg shadow-orion-cyan/20">Sí, Liberar</button>
-      </div>
+      </ng-container>
     </div>
   </div>
 </div>

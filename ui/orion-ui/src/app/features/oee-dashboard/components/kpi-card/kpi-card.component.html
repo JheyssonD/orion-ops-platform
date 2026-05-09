@@ -1,30 +1,32 @@
-<div class="bg-orion-card/40 backdrop-blur-xl border border-orion-border rounded-3xl p-6 transition-all duration-300 hover:border-orion-cyan/30 hover:bg-orion-card/60 hover:-translate-y-1 shadow-sm hover:shadow-xl h-full flex flex-col justify-between"
-     [class.border-l-4]="borderSide"
-     [style.border-left-color]="borderColor">
+<div class="bento-card h-full flex flex-col justify-between group relative overflow-hidden"
+     [style.border-left]="borderSide ? '4px solid ' + borderColor : ''">
   
-  <div class="flex flex-col gap-2">
+  <div class="glass-accent"></div>
+
+  <div class="flex flex-col gap-2 relative z-10">
     <div class="flex justify-between items-start">
-      <p class="text-slate-500 text-[10px] font-black uppercase tracking-widest">{{ title }}</p>
-      <span class="text-xs">{{ icon }}</span>
+      <p class="text-secondary text-[10px] font-black uppercase tracking-[0.2em] opacity-60">{{ title }}</p>
+      <span class="text-2xl filter grayscale group-hover:grayscale-0 transition-all duration-500 scale-90 group-hover:scale-110">{{ icon }}</span>
     </div>
 
     <div *ngIf="value !== undefined; else skeletonValue" class="mt-2">
-      <h2 class="font-black tracking-tighter" [ngClass]="valueSizeClass">
-        {{ value }}{{ unit }}
+      <h2 class="font-mono font-black tracking-tighter leading-none transition-colors"
+          [class.text-white]="themeService.currentTheme() === 'dark'"
+          [class.text-slate-900]="themeService.currentTheme() === 'light'"
+          [ngClass]="valueSizeClass">
+        {{ value }}<span class="text-sm ml-1 opacity-30">{{ unit }}</span>
       </h2>
     </div>
   </div>
 
-  <!-- Progress Bar Container -->
-  <div *ngIf="showProgress" class="w-full bg-slate-800/50 h-1.5 rounded-full overflow-hidden mt-6 relative">
+  <div *ngIf="showProgress" class="w-full bg-slate-500/10 h-2 rounded-full overflow-hidden mt-6 relative border border-black/5 dark:border-white/5">
     <div *ngIf="value !== undefined"
          class="h-full transition-all duration-1000 {{ progressClass }}" 
-         [style.width.%]="value || 0"
-         style="min-width: 2px;">
+         [style.width.%]="value || 0">
     </div>
   </div>
 
   <ng-template #skeletonValue>
-    <div class="h-10 w-24 bg-slate-700/50 rounded-xl animate-pulse"></div>
+    <div class="h-10 w-24 bg-slate-500/10 rounded-xl animate-pulse mt-2"></div>
   </ng-template>
 </div>
