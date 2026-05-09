@@ -93,4 +93,9 @@ export class AuthService {
 
     return rolesHierarchy[currentRole] >= rolesHierarchy[roleRequired];
   }
+
+  /** @internal solo para pruebas unitarias */
+  public setUserContextForTest(context: UserContext | null) {
+    this.userContext.set(context);
+  }
 }

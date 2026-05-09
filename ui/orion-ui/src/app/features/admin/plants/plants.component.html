@@ -1,109 +1,126 @@
-<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto">
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-    <div>
-      <h1 class="text-2xl md:text-3xl font-black text-white uppercase tracking-widest">Gestión de Plantas</h1>
-      <p class="text-slate-500 font-medium mt-1">Configuración global de clientes y provisión de módulos.</p>
+<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
+  
+  <!-- Header: Estilo Industrial -->
+  <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bento-card border-l-4 border-orion-cyan relative overflow-hidden">
+    <div class="glass-accent bg-orion-cyan/10"></div>
+    <div class="relative z-10">
+      <h1 class="text-2xl md:text-4xl font-black text-slate-100 uppercase tracking-tighter mb-1">
+        Gestión de <span class="text-orion-cyan">Infraestructura</span>
+      </h1>
+      <p class="text-slate-500 font-medium uppercase tracking-widest text-[10px]">Administración Global de Unidades Operativas</p>
     </div>
-    <button (click)="openCreateModal()" 
-            class="w-full md:w-auto px-6 py-2 bg-orion-cyan text-slate-900 font-bold rounded-lg shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:scale-105 transition-transform active:scale-95">
-      + NUEVA PLANTA
-    </button>
-  </div>
-
-  <!-- Create Plant Modal -->
-  <div *ngIf="isModalOpen()" 
-       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-300">
     
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-      <div class="p-6 md:p-8 border-b border-slate-800 bg-slate-800/30">
-        <h2 class="text-xl font-black text-white uppercase tracking-widest">Registrar Nueva Planta</h2>
-        <p class="text-slate-500 text-sm mt-1">Configura los parámetros base de la nueva infraestructura.</p>
-      </div>
-
-      <form [formGroup]="plantForm" (ngSubmit)="submitCreate()" class="p-6 md:p-8 space-y-6">
-        <div class="space-y-2">
-          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nombre de la Planta</label>
-          <input type="text" formControlName="name" placeholder="Ej. Planta Monterrey"
-                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-700 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none">
-        </div>
-
-        <div class="space-y-2">
-          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Identificador (ID Único)</label>
-          <input type="text" formControlName="identifier" placeholder="ej-planta-mty"
-                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white font-mono placeholder:text-slate-700 focus:border-orion-cyan focus:ring-1 focus:ring-orion-cyan transition-all outline-none">
-          <p class="text-[10px] text-slate-600">Solo minúsculas y guiones (ej. planta-mexico-01).</p>
-        </div>
-
-        <div class="space-y-3">
-          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Módulos Iniciales</label>
-          <div class="flex flex-wrap gap-2">
-            <div *ngFor="let module of availableModules"
-                 (click)="toggleFeatureInForm(module.id)"
-                 [class]="plantForm.value.initialFeatures?.includes(module.id) ? 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan' : 'bg-slate-950 border-slate-800 text-slate-600'"
-                 class="px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-all hover:scale-105 select-none">
-              {{ module.label }}
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-col md:flex-row gap-4 pt-4">
-          <button type="button" (click)="closeCreateModal()"
-                  class="order-2 md:order-1 flex-1 px-6 py-3 border border-slate-800 text-slate-400 font-bold rounded-xl hover:bg-slate-800 transition-colors">
-            CANCELAR
-          </button>
-          <button type="submit" [disabled]="plantForm.invalid || isSubmitting()"
-                  class="order-1 md:order-2 flex-1 px-6 py-3 bg-orion-cyan text-slate-900 font-bold rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:grayscale flex items-center justify-center gap-2">
-            <div *ngIf="isSubmitting()" class="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
-            {{ isSubmitting() ? 'PROCESANDO...' : 'REGISTRAR PLANTA' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+    <button *appHasRole="['SystemAdmin']"
+            (click)="openCreateModal()" 
+            class="relative z-10 px-8 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl shadow-[0_0_30px_rgba(6,182,212,0.3)] hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-xs">
+      + Registrar Planta
+    </button>
+  </header>
 
   <!-- Loading State -->
-  <div *ngIf="isLoading() && !isModalOpen()" class="flex justify-center p-20">
-    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-orion-cyan"></div>
+  <div *ngIf="isLoading() && !isModalOpen()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div *ngFor="let i of [1,2,3,4]" class="h-64 bento-card animate-pulse bg-slate-800/50"></div>
   </div>
 
-  <!-- Plant Cards -->
-  <div *ngIf="!isLoading() || isModalOpen()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  <!-- Plant Bento Grid -->
+  <div *ngIf="!isLoading() || isModalOpen()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
     <div *ngFor="let plant of plants()" 
-         class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl hover:border-slate-700 transition-colors flex flex-col">
+         class="bento-card group hover:border-orion-cyan/40 transition-all duration-500 flex flex-col min-h-[320px] relative overflow-hidden">
       
+      <!-- Status Glow -->
+      <div [class]="plant.isActive ? 'bg-orion-cyan/5' : 'bg-orion-danger/5'" class="absolute inset-0 transition-colors"></div>
+
       <!-- Card Header -->
-      <div class="p-6 border-b border-slate-800 bg-slate-800/30">
-        <div class="flex justify-between items-start">
-          <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center text-2xl shadow-inner">
+      <div class="relative z-10 mb-6">
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-12 h-12 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center text-2xl shadow-inner group-hover:border-orion-cyan/50 transition-colors">
             🏢
           </div>
-          <span [class]="plant.isActive ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'"
-                class="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded border">
-            {{ plant.isActive ? 'Active' : 'Inactive' }}
-          </span>
+          <div [class]="plant.isActive ? 'text-orion-success border-orion-success/30 bg-orion-success/10' : 'text-orion-danger border-orion-danger/30 bg-orion-danger/10'"
+               class="text-[9px] font-black uppercase tracking-[0.2em] px-2 py-1 rounded border backdrop-blur-md">
+            {{ plant.isActive ? 'OPERATIVA' : 'SUSPENDIDA' }}
+          </div>
         </div>
-        <h3 class="text-lg font-bold text-white mt-4 line-clamp-1">{{ plant.name }}</h3>
-        <p class="text-xs text-slate-500 font-mono mt-1">Slug: {{ plant.identifier }}</p>
+        <h3 class="text-xl font-black text-slate-100 uppercase tracking-tighter leading-tight">{{ plant.name }}</h3>
+        <p class="text-[10px] text-slate-500 font-mono mt-1 opacity-60">ID: {{ plant.identifier }}</p>
       </div>
 
       <!-- Modules List -->
-      <div class="p-6 space-y-4 flex-1">
-        <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Módulos Provistos</h4>
-        <div class="flex flex-wrap gap-2">
+      <div class="relative z-10 space-y-3 flex-1">
+        <h4 class="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Capacidades Provistas</h4>
+        <div class="flex flex-wrap gap-1.5">
           <div *ngFor="let module of availableModules"
-               (click)="toggleModule(plant.id, module.id)"
-               [class]="plant.features.includes(module.id) ? 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan shadow-[0_0_10px_rgba(6,182,212,0.1)]' : 'bg-slate-800 border-slate-700 text-slate-500 opacity-50 grayscale'"
-               class="px-3 py-1.5 rounded-md border text-[11px] font-bold cursor-pointer transition-all hover:scale-105 active:scale-95 select-none">
+               (click)="auth.isSystemAdmin() ? toggleModule(plant.id, module.id) : null"
+               [class]="plant.features.includes(module.id) ? 'bg-orion-cyan/20 border-orion-cyan text-orion-cyan' : 'bg-slate-950/50 border-slate-800 text-slate-600 opacity-40'"
+               class="px-2 py-1 rounded-md border text-[9px] font-bold transition-all select-none"
+               [class.cursor-pointer]="auth.isSystemAdmin()"
+               [class.hover:scale-105]="auth.isSystemAdmin()">
             {{ module.label }}
           </div>
         </div>
       </div>
 
-      <!-- Card Footer -->
-      <div class="px-6 py-4 bg-slate-800/20 flex justify-end gap-3 mt-auto">
-        <button class="text-xs font-bold text-slate-400 hover:text-white transition-colors">CONFIGURAR</button>
-        <button class="text-xs font-bold text-orion-danger hover:brightness-125 transition-all">SUSPENDER</button>
+      <!-- Actions Footer -->
+      <div class="relative z-10 pt-6 mt-auto border-t border-slate-800/50 flex justify-between items-center">
+        <button *appHasRole="['SystemAdmin']"
+                class="text-[10px] font-black text-slate-400 hover:text-orion-cyan transition-colors uppercase tracking-widest">
+          Configurar
+        </button>
+        <button *appHasRole="['SystemAdmin']"
+                class="text-[10px] font-black text-orion-danger/60 hover:text-orion-danger transition-colors uppercase tracking-widest">
+          {{ plant.isActive ? 'Suspender' : 'Activar' }}
+        </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Create Modal: Refined -->
+  <div *ngIf="isModalOpen()" 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-in fade-in duration-300">
+    
+    <div class="bg-slate-900 border border-orion-border/50 w-full max-w-lg rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+      <div class="p-8 border-b border-slate-800 bg-slate-800/20">
+        <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Nueva <span class="text-orion-cyan">Unidad Operativa</span></h2>
+        <p class="text-slate-500 text-[10px] uppercase tracking-widest mt-1">Configuración de parámetros base de infraestructura.</p>
+      </div>
+
+      <form [formGroup]="plantForm" (ngSubmit)="submitCreate()" class="p-8 space-y-6">
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nombre de la Planta</label>
+          <input type="text" formControlName="name" placeholder="Ej. PLANTA MONTERREY"
+                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-700 focus:border-orion-cyan transition-all outline-none">
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Slug Industrial (ID Único)</label>
+          <input type="text" formControlName="identifier" placeholder="planta-mty-01"
+                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white font-mono text-sm placeholder:text-slate-700 focus:border-orion-cyan transition-all outline-none">
+        </div>
+
+        <div class="space-y-4">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Aprovisionamiento de Módulos</label>
+          <div class="grid grid-cols-2 gap-2">
+            <div *ngFor="let module of availableModules"
+                 (click)="toggleFeatureInForm(module.id)"
+                 [class]="plantForm.value.initialFeatures?.includes(module.id) ? 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan shadow-[0_0_15px_rgba(6,182,212,0.1)]' : 'bg-slate-950 border-slate-800 text-slate-600'"
+                 class="px-3 py-2 rounded-xl border text-[10px] font-black uppercase tracking-tight cursor-pointer transition-all hover:bg-slate-800 select-none text-center">
+              {{ module.label }}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-4 pt-6">
+          <button type="button" (click)="closeCreateModal()"
+                  class="flex-1 px-6 py-4 border border-slate-800 text-slate-500 font-black rounded-2xl hover:bg-slate-800 transition-colors uppercase tracking-widest text-[10px]">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="plantForm.invalid || isSubmitting()"
+                  class="flex-1 px-6 py-4 bg-orion-cyan text-slate-950 font-black rounded-2xl shadow-[0_0_30px_rgba(6,182,212,0.2)] hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 uppercase tracking-widest text-[10px] flex items-center justify-center gap-2">
+            <div *ngIf="isSubmitting()" class="w-3 h-3 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
+            {{ isSubmitting() ? 'Procesando...' : 'Registrar Planta' }}
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

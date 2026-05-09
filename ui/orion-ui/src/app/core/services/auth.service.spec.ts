@@ -14,22 +14,38 @@ describe('AuthService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should initialize with SystemAdmin if no context is set (demo mode)', () => {
-    expect(service.user()?.role).toBe('SystemAdmin');
-    expect(service.user()?.plantId).toBeNull();
+  it('should initialize with null context', () => {
+    expect(service.user()).toBeNull();
+    expect(service.isAuthenticated()).toBeFalsy();
   });
 
   it('should identify system admin correctly', () => {
+    service.setUserContextForTest({
+      id: '1',
+      name: 'Admin',
+      role: 'SystemAdmin',
+      plantId: null,
+      enabledFeatures: []
+    });
     expect(service.isSystemAdmin()).toBeTruthy();
     expect(service.isPlantAdmin()).toBeFalsy();
+    expect(service.isAdmin()).toBeTruthy();
   });
 
   it('should check permissions based on hierarchy', () => {
+    // Set as SystemAdmin first
+    service.setUserContextForTest({
+      id: '1',
+      name: 'Admin',
+      role: 'SystemAdmin',
+      plantId: null,
+      enabledFeatures: []
+    });
     // SystemAdmin (4) should have permission for Operator (2)
     expect(service.hasPermission('Operator')).toBeTruthy();
     
     // Switch to Operator
-    service.login({
+    service.setUserContextForTest({
       id: '2',
       name: 'Operator User',
       role: 'Operator',
@@ -51,7 +67,7 @@ describe('AuthService', () => {
       enabledFeatures: []
     };
     
-    service.login(adminContext);
+    service.setUserContextForTest(adminContext);
     expect(service.currentPlantId()).toBeNull();
   });
 });

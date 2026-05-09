@@ -30,7 +30,7 @@ describe('plantInterceptor', () => {
 
   it('should add X-Plant-Id header if plantId is present in context', () => {
     const plantId = 'test-plant-uuid';
-    authService.login({
+    authService.setUserContextForTest({
       id: '1',
       name: 'Test User',
       role: 'PlantAdmin',
@@ -46,7 +46,7 @@ describe('plantInterceptor', () => {
   });
 
   it('should NOT add X-Plant-Id header if plantId is null (SystemAdmin)', () => {
-    authService.login({
+    authService.setUserContextForTest({
       id: '1',
       name: 'System Admin',
       role: 'SystemAdmin',

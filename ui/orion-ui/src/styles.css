@@ -63,3 +63,29 @@ body {
   background: linear-gradient(90deg, rgb(var(--orion-danger-rgb)) 0%, #dc2626 100%);
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
 }
+
+/* Industrial Bento Utilities */
+.bento-card {
+  @apply bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[2rem] p-6 shadow-2xl relative transition-all duration-300;
+  background: linear-gradient(145deg, rgba(var(--bg-card-rgb), 0.9) 0%, rgba(var(--bg-card-rgb), 0.7) 100%);
+  backdrop-filter: blur(10px);
+}
+
+.glass-accent {
+  @apply absolute top-0 right-0 w-32 h-32 blur-[80px] rounded-full -translate-y-1/2 translate-x-1/2 opacity-20 pointer-events-none;
+}
+
+.animate-bento {
+  animation: bentoIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bentoIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

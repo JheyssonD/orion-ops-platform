@@ -1,28 +1,21 @@
 import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
-
-interface Plant {
-  id: string;
-  name: string;
-  identifier: string;
-  isActive: boolean;
-  features: string[];
-}
-
+import { PlantService } from '../../../core/services/plant.service';
+import { Plant } from '../../../core/models/plant.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { HasRoleDirective } from '../../../shared/directives/has-role.directive';
 
 @Component({
   selector: 'app-plant-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, HasRoleDirective],
   templateUrl: './plants.component.html',
   styleUrl: './plants.component.scss'
 })
 export class PlantManagementComponent implements OnInit, OnDestroy {
-  private readonly http = inject(HttpClient);
+  private readonly plantService = inject(PlantService);
   private readonly fb = inject(FormBuilder);
   public readonly auth = inject(AuthService);
   private readonly notificationService = inject(NotificationService);
@@ -45,7 +38,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
 
   public loadPlants() {
     this.isLoading.set(true);
-    this.http.get<Plant[]>('/api/admin/plants').subscribe({
+    this.plantService.getPlants().subscribe({
       next: (data) => {
         this.plants.set(data);
         this.isLoading.set(false);
@@ -89,7 +82,13 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
     if (this.plantForm.invalid || this.isSubmitting()) return;
 
     this.isSubmitting.set(true);
-    this.http.post('/api/admin/plants', this.plantForm.value).subscribe({
+    const request = {
+      name: this.plantForm.value.name!,
+      identifier: this.plantForm.value.identifier!,
+      features: this.plantForm.value.initialFeatures || []
+    };
+
+    this.plantService.createPlant(request).subscribe({
       next: () => {
         this.loadPlants();
         this.notificationService.success('Planta Creada', 'La nueva unidad operativa ha sido registrada.');
@@ -98,7 +97,6 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isSubmitting.set(false);
-        // The interceptor will handle the visual Toast
       }
     });
   }
@@ -119,13 +117,16 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
     this.plants.set(updatedPlants);
 
     // Persist
-    this.http.patch(`/api/admin/plants/${plantId}/features`, updatedFeatures).subscribe({
+    this.plantService.updatePlant(plantId, {
+      name: plant.name,
+      isActive: plant.isActive,
+      features: updatedFeatures
+    }).subscribe({
       next: () => {
         this.notificationService.success('Módulos Actualizados', 'Las capacidades de la planta han sido modificadas.');
       },
       error: () => {
-        // Rollback on error
-        this.loadPlants();
+        this.loadPlants(); // Rollback
       }
     });
   }
