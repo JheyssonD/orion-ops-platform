@@ -1,25 +1,33 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Orion.Api.Features.Catalogs.Machines;
 using Orion.Api.Features.Dashboard;
 using System;
 using System.Threading.Tasks;
 
-namespace Orion.Api.Controllers;
+namespace Orion.Api.Features.Catalogs.Machines;
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class DashboardController : ControllerBase
+public class MachinesController : ControllerBase
 {
     private readonly ISender _sender;
 
-    public DashboardController(ISender sender)
+    public MachinesController(ISender sender)
     {
         _sender = sender;
     }
 
-    [HttpGet("machine/{machineId}/oee")]
+    [HttpGet]
+    public async Task<IActionResult> GetMachines()
+    {
+        var result = await _sender.Send(new GetMachinesQuery());
+        return Ok(result.Value);
+    }
+
+    [HttpGet("{machineId}/oee")]
     public async Task<IActionResult> GetMachineOee(Guid machineId, [FromQuery] DateTime from, [FromQuery] DateTime to)
     {
         var result = await _sender.Send(new GetMachineOeeQuery(machineId, from, to));
