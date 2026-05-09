@@ -1,17 +1,45 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { OrderService } from '../../core/services/order.service';
+import { OrderAnalyticsService, OrderSummary } from '../../core/services/order-analytics.service';
+import { ProductionOrder, OrderState } from '../../core/models/order.model';
 
 @Component({
   selector: 'app-orders-dashboard',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div class="p-8">
-      <h1 class="text-3xl font-black text-white uppercase tracking-widest mb-4 text-orion-amber">Dashboard Órdenes</h1>
-      <div class="bg-slate-800 border border-slate-700 p-12 rounded-2xl text-center">
-        <p class="text-slate-400 font-medium">Analítica de Órdenes en construcción...</p>
-      </div>
-    </div>
-  `
+  templateUrl: './orders-dashboard.component.html',
+  styleUrl: './orders-dashboard.component.scss'
 })
-export class OrdersDashboardComponent {}
+export class OrdersDashboardComponent implements OnInit {
+  private readonly orderService = inject(OrderService);
+  private readonly analyticsService = inject(OrderAnalyticsService);
+
+  public orders = signal<ProductionOrder[]>([]);
+  public isLoading = signal(false);
+
+  public summary = computed<OrderSummary>(() => {
+    return this.analyticsService.calculateSummary(this.orders());
+  });
+
+  public ngOnInit() {
+    this.loadData();
+  }
+
+  public loadData() {
+    this.isLoading.set(true);
+    this.orderService.getOrders().subscribe({
+      next: (data) => {
+        this.orders.set(data);
+        this.isLoading.set(false);
+      },
+      error: () => this.isLoading.set(false)
+    });
+  }
+
+  public getStatusPercentage(count: number): number {
+    const total = this.orders().length;
+    if (total === 0) return 0;
+    return (count / total) * 100;
+  }
+}
