@@ -69,6 +69,10 @@ export class CatalogService {
     return this.http.get<Machine[]>(`${this.apiUrl}/machines`);
   }
 
+  createMachine(machine: Partial<Machine>): Observable<string> {
+    return this.http.post<string>(`${this.apiUrl}/machines`, machine);
+  }
+
   getOperations(): Observable<Operation[]> {
     return this.http.get<Operation[]>(`${this.apiUrl}/operations`);
   }

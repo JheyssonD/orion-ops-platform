@@ -18,14 +18,14 @@ public class ProcessesController : ControllerBase
         _sender = sender;
     }
 
-    [HttpGet("processes")]
+    [HttpGet]
     public async Task<IActionResult> GetProcesses()
     {
         var result = await _sender.Send(new GetProcessesQuery());
         return Ok(result.Value);
     }
 
-    [HttpPost("processes")]
+    [HttpPost]
     public async Task<IActionResult> CreateProcess([FromBody] CreateProcessCommand command)
     {
         var result = await _sender.Send(command);

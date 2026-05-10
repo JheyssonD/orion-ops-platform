@@ -27,7 +27,8 @@ public class ProfileController : ControllerBase
     public async Task<IActionResult> GetProfile()
     {
         // Use the token email claim to find the user
-        var email = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Email)?.Value;
+        var email = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Email)?.Value 
+                    ?? User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
         if (string.IsNullOrEmpty(email)) return Unauthorized();
 
         var user = await _userRepository.GetByEmailCrossTenantAsync(email);

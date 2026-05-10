@@ -25,6 +25,10 @@ export class ThemeService {
     this.currentTheme.update(t => t === 'light' ? 'dark' : 'light');
   }
 
+  public isDark(): boolean {
+    return this.currentTheme() === 'dark';
+  }
+
   private getInitialTheme(): Theme {
     const saved = localStorage.getItem(this.STORAGE_KEY) as Theme;
     if (saved) return saved;

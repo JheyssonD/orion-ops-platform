@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5000' // Adjust if your backend port is different
+  apiUrl: '' // Use empty string to leverage Angular proxy (proxy.conf.json)
 };

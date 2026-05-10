@@ -27,6 +27,13 @@ public class MachinesController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpPost]
+    public async Task<IActionResult> CreateMachine([FromBody] CreateMachineCommand command)
+    {
+        var result = await _sender.Send(command);
+        return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+    }
+
     [HttpGet("{machineId}/oee")]
     public async Task<IActionResult> GetMachineOee(Guid machineId, [FromQuery] DateTime from, [FromQuery] DateTime to)
     {

@@ -51,8 +51,23 @@ Este documento certifica el funcionamiento y el blindaje técnico de los módulo
 
 ---
 
-## 4. Certificación de Calidad Técnica
-- **Tests Unitarios y Features:** +20 pruebas en verde (incluyendo 7 específicas de Producción) cubriendo seguridad, analíticas, identidades y lógica de piso.
+## 4. Módulo: Gestión de Catálogos (Maquinaria)
+**Ubicación:** `/admin/machines`
+
+### 🛠️ Capacidades:
+- **Inventario de Activos:** Registro centralizado de máquinas industriales y equipos de piso.
+- **Vinculación Operativa:** Asociación lógica de máquinas con sus respectivos Centros de Trabajo (WorkCenters).
+- **Identificación Unificada:** Control de códigos internos y nombres descriptivos para trazabilidad.
+
+### 🛡️ Blindaje (Security Shielding):
+- **Integridad de Catálogo:** Los comandos de creación incluyen validaciones estrictas para asegurar que ningún activo sea registrado sin código o sin un centro de trabajo válido.
+- **Aislamiento Multitenant:** Al igual que en los demás módulos, las máquinas son ancladas a la planta activa del usuario mediante el `CurrentPlantId` del contexto de base de datos.
+- **Validación de Relaciones:** Se impide el registro de máquinas vinculadas a identificadores de centros de trabajo nulos o vacíos (`Guid.Empty`).
+
+---
+
+## 5. Certificación de Calidad Técnica
+- **Tests Unitarios y Features:** +24 pruebas en verde (incluyendo 7 específicas de Producción y 4 de Maquinaria) cubriendo seguridad, analíticas, identidades y lógica de piso.
 - **Arquitectura:** Alineada al 100% con DDD, CQRS y los DMEs 01-16.
 - **Estética:** Industrial Premium (Slate/Neon/Glassmorphism).
 

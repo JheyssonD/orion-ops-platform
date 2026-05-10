@@ -4,7 +4,7 @@ import { timer, switchMap, filter, catchError, of, combineLatest } from 'rxjs';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { OeeMetrics, MachineStatus, Shift } from '../../../core/models/oee-metrics.model';
 import { CatalogService } from '../../../core/services/catalog.service';
-import { environment } from '../../../../../environments/environment';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
