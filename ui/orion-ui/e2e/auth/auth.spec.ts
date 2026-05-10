@@ -17,7 +17,7 @@ test.describe('Auth: Flujos de Autenticación', () => {
   test('SystemAdmin puede iniciar sesión y es redirigido al dashboard', async ({ page }) => {
     await page.fill('input[type="email"]', 'admin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
 
     await expect(page).toHaveURL(/\/oee-dashboard/);
@@ -27,7 +27,7 @@ test.describe('Auth: Flujos de Autenticación', () => {
   test('PlantAdmin puede iniciar sesión y solo ve menú de su rol', async ({ page }) => {
     await page.fill('input[type="email"]', 'plantadmin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
 
     await expect(page).toHaveURL(/\/oee-dashboard/);
@@ -42,7 +42,7 @@ test.describe('Auth: Flujos de Autenticación', () => {
   test('Login con contraseña incorrecta muestra error y permanece en /login', async ({ page }) => {
     await page.fill('input[type="email"]', 'admin@orion.com');
     await page.fill('input[type="password"]', 'contraseña_incorrecta');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
 
     // Debe seguir en /login
@@ -63,7 +63,7 @@ test.describe('Auth: Flujos de Autenticación', () => {
     // Login como PlantAdmin
     await page.fill('input[type="email"]', 'plantadmin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
 
     // Intentar navegar directamente a la ruta de SystemAdmin
@@ -79,7 +79,7 @@ test.describe('Auth: Flujos de Autenticación', () => {
     // Login
     await page.fill('input[type="email"]', 'admin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveURL(/\/oee-dashboard/);
 

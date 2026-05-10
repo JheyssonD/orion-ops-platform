@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace Orion.Api.Features.Catalogs.Machines;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/catalogs/[controller]")]
 [Authorize]
 public class MachinesController : ControllerBase
 {

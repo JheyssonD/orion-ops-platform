@@ -6,7 +6,7 @@ test.describe('Order Planning & Control Tower (Hardened)', () => {
     await page.goto('/login');
     await page.fill('input[type="email"]', 'plantadmin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("ACCEDER AL SISTEMA")');
+    await page.click('button#btn-login');
     await page.waitForURL('/oee-dashboard');
     
     // Go to Orders

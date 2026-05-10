@@ -18,20 +18,16 @@ public record GetProductsQuery() : IRequest<Result<List<ProductDto>>>;
 public class GetProductsHandler : IRequestHandler<GetProductsQuery, Result<List<ProductDto>>>
 {
     private readonly OrionDbContext _context;
-    private readonly IPlantProvider _plantProvider;
 
-    public GetProductsHandler(OrionDbContext context, IPlantProvider plantProvider)
+    public GetProductsHandler(OrionDbContext context)
     {
         _context = context;
-        _plantProvider = plantProvider;
     }
 
     public async Task<Result<List<ProductDto>>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
     {
-        var plantId = _plantProvider.PlantId;
-
         var products = await _context.Products
-            .Where(p => p.PlantId == plantId)
+            .Where(p => p.PlantId == _context.CurrentPlantId)
             .OrderBy(p => p.Name)
             .Select(p => new ProductDto(p.Id, p.Name, p.Sku))
             .ToListAsync(cancellationToken);

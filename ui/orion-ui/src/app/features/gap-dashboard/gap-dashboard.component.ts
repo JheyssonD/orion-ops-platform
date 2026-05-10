@@ -6,10 +6,19 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="p-8">
-      <h1 class="text-3xl font-black text-white uppercase tracking-widest mb-4 text-orion-danger">Análisis de Gaps</h1>
-      <div class="bg-slate-800 border border-slate-700 p-12 rounded-2xl text-center">
-        <p class="text-slate-400 font-medium">Módulo de Productividad y Desvíos en construcción...</p>
+    <div class="page-container-standard">
+      <header class="page-header-premium amber">
+        <div class="glass-accent bg-orion-amber/10"></div>
+        <div class="header-title-group">
+          <h1>Análisis de <span class="text-orion-amber">Gaps</span></h1>
+          <p>Módulo de Productividad y Desvíos Operacionales</p>
+        </div>
+      </header>
+
+      <div class="bento-card-static text-center p-20">
+        <div class="text-6xl mb-6 opacity-40">🚧</div>
+        <h3 class="text-xl font-black uppercase text-slate-400">Módulo en Construcción</h3>
+        <p class="text-slate-500 mt-2 font-medium">Estamos calibrando los motores de analítica predictiva.</p>
       </div>
     </div>
   `

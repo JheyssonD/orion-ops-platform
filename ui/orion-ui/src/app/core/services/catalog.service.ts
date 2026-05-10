@@ -51,7 +51,6 @@ export interface Machine {
 export class CatalogService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/api/catalogs`;
-  private routingUrl = `${environment.apiUrl}/api/routing`;
 
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(`${this.apiUrl}/products`);
@@ -63,6 +62,10 @@ export class CatalogService {
 
   getWorkCenters(): Observable<WorkCenter[]> {
     return this.http.get<WorkCenter[]>(`${this.apiUrl}/work-centers`);
+  }
+
+  createWorkCenter(workCenter: Partial<WorkCenter>): Observable<string> {
+    return this.http.post<string>(`${this.apiUrl}/work-centers`, workCenter);
   }
 
   getMachines(): Observable<Machine[]> {
@@ -78,10 +81,10 @@ export class CatalogService {
   }
 
   getRoutings(): Observable<Routing[]> {
-    return this.http.get<Routing[]>(`${this.routingUrl}/processes`);
+    return this.http.get<Routing[]>(`${this.apiUrl}/processes`);
   }
 
   createRouting(routing: any): Observable<string> {
-    return this.http.post<string>(`${this.routingUrl}/processes`, routing);
+    return this.http.post<string>(`${this.apiUrl}/processes`, routing);
   }
 }

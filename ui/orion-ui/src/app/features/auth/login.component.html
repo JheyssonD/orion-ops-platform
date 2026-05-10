@@ -90,7 +90,7 @@
           </div>
         }
         
-        <button type="submit" [disabled]="loading()"
+        <button id="btn-login" type="submit" [disabled]="loading()"
                 class="login-button w-full py-5 bg-amber-500 text-slate-950 font-black rounded-2xl text-[12px] uppercase tracking-[0.3em] transition-all shadow-[0_10px_25px_-5px_rgba(245,158,11,0.6)] active:scale-[0.98] disabled:opacity-50 disabled:grayscale">
           {{ loading() ? 'AUTENTICANDO...' : 'ACCEDER AL SISTEMA' }}
         </button>

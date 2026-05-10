@@ -107,6 +107,8 @@ public class OrionDbContext : DbContext
         // Core Configuration
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<IdempotencyKey>().HasKey(k => new { k.Key, k.PlantId });
+        modelBuilder.Entity<Machine>().HasIndex(m => new { m.Code, m.PlantId }).IsUnique();
+        modelBuilder.Entity<WorkCenter>().HasIndex(w => new { w.Name, w.PlantId }).IsUnique();
 
         modelBuilder.Entity<Plant>()
             .HasMany(p => p.Features)

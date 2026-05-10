@@ -26,6 +26,7 @@ public class GetProcessesHandler : IRequestHandler<GetProcessesQuery, Result<Lis
     public async Task<Result<List<ProcessResponse>>> Handle(GetProcessesQuery request, CancellationToken cancellationToken)
     {
         var result = await _context.Processes
+            .Where(p => p.PlantId == _context.CurrentPlantId)
             .Include(p => p.Versions)
             .Select(p => new ProcessResponse(
                 p.Id, 

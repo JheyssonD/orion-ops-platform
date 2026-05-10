@@ -47,6 +47,12 @@ export const routes: Routes = [
         data: { roles: ['SystemAdmin', 'PlantAdmin'] }
       },
       {
+        path: 'admin/work-centers',
+        loadComponent: () => import('./features/catalogs/work-centers/work-centers.component').then(m => m.WorkCentersComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['SystemAdmin', 'PlantAdmin'] }
+      },
+      {
         path: 'admin/machines',
         loadComponent: () => import('./features/catalogs/machines/machines.component').then(m => m.MachinesComponent),
         canActivate: [roleGuard],

@@ -1,15 +1,11 @@
-<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
+<div class="page-container-standard">
   
   <!-- Header Operativo -->
-  <header class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bento-card-static border-l-4 border-orion-amber relative overflow-hidden">
+  <header class="page-header-premium amber">
     <div class="glass-accent bg-orion-amber/5"></div>
-    <div class="relative z-10 pl-4">
-      <h1 class="text-2xl md:text-4xl font-black uppercase tracking-tighter mb-1 transition-colors"
-          [class.text-white]="themeService.currentTheme() === 'dark'"
-          [class.text-slate-900]="themeService.currentTheme() === 'light'">
-        Consola de <span class="text-orion-amber">Producción</span>
-      </h1>
-      <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Ejecución y Control de Órdenes en Tiempo Real</p>
+    <div class="header-title-group">
+      <h1>Consola de <span class="text-orion-amber">Producción</span></h1>
+      <p>Ejecución y Control de Órdenes en Tiempo Real</p>
     </div>
 
     <!-- Filtros y Acciones -->
@@ -75,8 +71,8 @@
 
       <button *ifRole="['PlantAdmin']"
               (click)="openCreateModal()"
-              class="px-6 py-3 bg-orion-cyan text-slate-950 font-black rounded-xl text-[11px] uppercase tracking-[0.2em] hover:scale-105 hover:shadow-lg transition-all flex items-center gap-2">
-        <span>+</span> Crear Orden
+              class="btn-primary">
+        <span class="material-icons text-sm">add</span> Crear Orden
       </button>
     </div>
   </header>
@@ -381,7 +377,9 @@
           <div class="space-y-4">
             <div class="flex justify-between items-center">
               <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Reporte de Desperdicio (Scrap)</h4>
-              <button (click)="addScrapItem()" class="text-[9px] font-black text-orion-amber uppercase tracking-widest border border-orion-amber/20 px-3 py-1.5 rounded-lg hover:bg-orion-amber/10 transition-all">+ Agregar Defecto</button>
+              <button (click)="addScrapItem()" class="text-[9px] font-black text-orion-amber uppercase tracking-widest border border-orion-amber/20 px-3 py-1.5 rounded-lg hover:bg-orion-amber/10 transition-all flex items-center gap-1">
+                <span class="material-icons text-[10px]">add</span> Agregar Defecto
+              </button>
             </div>
 
             <div class="max-h-[200px] overflow-y-auto pr-2 space-y-3">

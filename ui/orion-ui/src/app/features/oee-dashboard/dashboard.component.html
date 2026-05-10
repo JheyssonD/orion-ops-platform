@@ -1,34 +1,23 @@
-<div class="p-4 md:p-8 space-y-10 animate-in fade-in duration-700">
-  <!-- Header: Industrial Glass Header (Static and Clean) -->
-  <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 bento-card-static relative overflow-hidden">
+<div class="page-container-standard">
+  <!-- Header: Industrial Glass Header -->
+  <header class="page-header-premium cyan">
     <div class="glass-accent bg-orion-cyan/5 w-64 h-64 -left-32"></div>
-    <div class="relative z-10 pl-4">
-      <div class="flex items-center gap-4 mb-3">
-        <span class="px-3 py-1 bg-orion-cyan/10 text-orion-cyan text-[10px] font-black rounded-lg uppercase tracking-[0.2em] border border-orion-cyan/20">Industrial Monitor</span>
-        <div class="flex items-center gap-2 text-[10px] font-bold text-secondary opacity-60 uppercase tracking-widest">
-          <span>v2.6.0</span>
-          <span class="w-1 h-1 rounded-full bg-slate-400"></span>
-          <span>Real-Time</span>
-        </div>
-      </div>
-      <h1 class="text-3xl md:text-5xl font-black uppercase tracking-tighter transition-colors"
-          [class.text-white]="themeService.currentTheme() === 'dark'"
-          [class.text-slate-900]="themeService.currentTheme() === 'light'">
-        {{ oeeService.metrics()?.machineName || 'Línea de Producción' }}
-      </h1>
+    <div class="header-title-group">
+      <h1>Monitor <span class="text-orion-cyan">Industrial</span></h1>
+      <p>OEE Real-Time: {{ oeeService.metrics()?.machineName || 'Línea de Producción' }}</p>
+    </div>
       
       <div class="flex flex-wrap items-center gap-4 mt-6" *appHasRole="['SystemAdmin', 'PlantAdmin']">
         <div class="flex items-center gap-3">
           <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Máquina:</span>
           <div class="relative group/select">
             <select 
-              class="bg-[var(--bg-card)] border border-[var(--border-color)] text-primary text-[11px] font-black rounded-xl px-4 py-2.5 outline-none focus:border-orion-cyan transition-all appearance-none pr-10 shadow-sm uppercase tracking-wider cursor-pointer min-w-[180px]"
+              class="form-input-premium min-w-[200px] font-black uppercase tracking-widest"
               (change)="onMachineChange($event)">
               <option *ngFor="let machine of oeeService.machines()" [value]="machine.id" [selected]="machine.id === oeeService.selectedMachineId()">
                 {{ machine.name }} ({{ machine.code }})
               </option>
             </select>
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary text-[8px]">▼</span>
           </div>
         </div>
 
@@ -36,17 +25,15 @@
           <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Turno:</span>
           <div class="relative group/select">
             <select 
-              class="bg-[var(--bg-card)] border border-[var(--border-color)] text-primary text-[11px] font-black rounded-xl px-4 py-2.5 outline-none focus:border-orion-cyan transition-all appearance-none pr-10 shadow-sm uppercase tracking-wider cursor-pointer"
+              class="form-input-premium min-w-[200px] font-black uppercase tracking-widest"
               (change)="onShiftChange($event)">
               <option *ngFor="let shift of oeeService.shifts()" [value]="shift.id" [selected]="shift.id === oeeService.selectedShiftId()">
                 {{ shift.name }} ({{ shift.startTime }} - {{ shift.endTime }})
               </option>
             </select>
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary text-[8px]">▼</span>
           </div>
         </div>
       </div>
-    </div>
     
     <div class="flex items-center gap-8 relative z-10">
       <div class="hidden sm:flex flex-col items-end border-r border-orion-border pr-8">

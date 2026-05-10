@@ -21,6 +21,12 @@ public class WorkCenter : BaseEntity
     {
         return new WorkCenter(Guid.NewGuid(), PlantId, name, description);
     }
+
+    public void Update(string name, string? description)
+    {
+        Name = name;
+        Description = description;
+    }
 }
 
 public class Machine : BaseEntity

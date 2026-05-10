@@ -27,6 +27,7 @@ public class GetMachinesHandler : IRequestHandler<GetMachinesQuery, Result<List<
     {
         var machines = await _context.Machines
             .Include(m => m.WorkCenter)
+            .Where(m => m.PlantId == _context.CurrentPlantId)
             .Select(m => new MachineResponse(
                 m.Id,
                 m.Name,

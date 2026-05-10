@@ -5,7 +5,7 @@ test.describe('SystemAdmin: Gestión de Plantas', () => {
     await page.goto('/login');
     await page.fill('input[type="email"]', 'admin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
   });
 

@@ -1,15 +1,15 @@
-<div class="page-container" [class.dark-theme]="themeService.currentTheme() === 'dark'">
+<div class="page-container-standard">
   
   <!-- HEADER -->
-  <header class="page-header">
-    <div class="header-info">
-      <div class="breadcrumb">Catálogos / Hojas de Ruta</div>
-      <h1>Gestión de Procesos</h1>
+  <header class="page-header-premium cyan">
+    <div class="glass-accent bg-orion-cyan/5"></div>
+    <div class="header-title-group">
+      <h1>Hojas de <span class="text-orion-cyan">Ruta</span></h1>
       <p>Configuración de flujos de trabajo y dependencias operacionales</p>
     </div>
-    <div class="header-actions">
+    <div class="relative z-10 flex gap-3">
       <button *ngIf="viewMode() === 'list'" class="btn-primary" (click)="enterDesigner()">
-        <span class="icon">＋</span> Nueva Hoja de Ruta
+        <span class="material-icons text-sm">add</span> Nueva Hoja de Ruta
       </button>
       <button *ngIf="viewMode() === 'designer'" class="btn-secondary" (click)="cancelDesigner()">
         Cancelar
@@ -34,23 +34,23 @@
       </div>
 
       <!-- ROUTES LIST -->
-      <div class="card table-card full-width">
-        <div class="card-header">
-          <h2>Hojas de Ruta Registradas</h2>
-          <div class="search-box">
-            <input type="text" placeholder="Buscar por código o nombre...">
+      <div class="card table-container-premium full-width">
+        <div class="p-6 border-b border-slate-800/50 flex justify-between items-center bg-slate-900/30">
+          <h2 class="text-sm font-black uppercase tracking-widest text-slate-400">Hojas de Ruta Registradas</h2>
+          <div class="relative">
+            <input type="text" placeholder="BUSCAR PROCESO..." class="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-[10px] font-mono text-orion-cyan outline-none w-64 focus:border-orion-cyan transition-all">
           </div>
         </div>
         
-        <div class="table-container shadow-inner">
-          <table *ngIf="routings().length > 0; else emptyState">
+        <div class="overflow-x-auto">
+          <table *ngIf="routings().length > 0; else emptyState" class="industrial-table">
             <thead>
               <tr>
                 <th>Código</th>
                 <th>Nombre</th>
                 <th>Versión</th>
                 <th>Pasos</th>
-                <th>Acciones</th>
+                <th class="text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -60,8 +60,12 @@
                 <td><span class="badge version">v{{ route.version }}</span></td>
                 <td>{{ route.steps.length || 0 }} etapas</td>
                 <td>
-                  <button class="btn-icon" title="Ver Detalle">👁️</button>
-                  <button class="btn-icon" title="Clonar">📋</button>
+                  <button class="btn-icon" title="Ver Detalle">
+                    <span class="material-icons text-sm">visibility</span>
+                  </button>
+                  <button class="btn-icon" title="Clonar">
+                    <span class="material-icons text-sm">content_copy</span>
+                  </button>
                 </td>
               </tr>
             </tbody>
@@ -131,8 +135,8 @@
               </div>
             </div>
           </div>
-          <button class="btn-outline w-full" (click)="addStep()" [disabled]="!currentStep().operationId || !currentStep().workCenterId">
-            ＋ Añadir a la Ruta
+          <button class="btn-outline w-full flex items-center justify-center gap-2" (click)="addStep()" [disabled]="!currentStep().operationId || !currentStep().workCenterId">
+            <span class="material-icons text-sm">add</span> Añadir a la Ruta
           </button>
         </div>
 
@@ -145,7 +149,9 @@
                 <strong>{{ getOperationName(step.operationId) }}</strong>
                 <span>{{ getWorkCenterName(step.workCenterId) }}</span>
               </div>
-              <button class="btn-delete" (click)="removeStep(i)">✕</button>
+              <button class="btn-delete" (click)="removeStep(i)">
+                <span class="material-icons text-xs">delete</span>
+              </button>
             </div>
             <div *ngIf="(newRouting().steps?.length || 0) === 0" class="empty-steps">
               Sin etapas definidas

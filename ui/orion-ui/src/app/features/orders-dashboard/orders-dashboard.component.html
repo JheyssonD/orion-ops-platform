@@ -1,18 +1,16 @@
-<div class="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
+<div class="page-container-standard">
   
   <!-- Header Analítico -->
-  <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bento-card border-l-4 border-orion-cyan relative overflow-hidden">
+  <header class="page-header-premium cyan">
     <div class="glass-accent bg-orion-cyan/10"></div>
-    <div class="relative z-10">
-      <h1 class="text-2xl md:text-4xl font-black text-slate-100 uppercase tracking-tighter mb-1">
-        Dashboard de <span class="text-orion-cyan">Producción</span>
-      </h1>
-      <p class="text-slate-500 font-medium uppercase tracking-widest text-[10px]">Analítica de Cumplimiento y Capacidad Operativa</p>
+    <div class="header-title-group">
+      <h1>Dashboard de <span class="text-orion-cyan">Producción</span></h1>
+      <p>Analítica de Cumplimiento y Capacidad Operativa</p>
     </div>
     
     <div class="relative z-10 flex gap-4">
-      <button (click)="loadData()" class="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg border border-slate-700 text-[10px] font-black uppercase tracking-widest transition-all">
-        Actualizar Datos
+      <button (click)="loadData()" class="btn-secondary">
+        <span class="material-icons text-sm">refresh</span> Actualizar Datos
       </button>
     </div>
   </header>

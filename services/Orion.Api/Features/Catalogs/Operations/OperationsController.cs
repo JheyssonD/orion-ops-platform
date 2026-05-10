@@ -7,13 +7,13 @@ using System.Threading.Tasks;
 namespace Orion.Api.Features.Catalogs.Operations;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/catalogs/[controller]")]
 [Authorize]
-public class CatalogOperationsController : ControllerBase
+public class OperationsController : ControllerBase
 {
     private readonly ISender _sender;
 
-    public CatalogOperationsController(ISender sender)
+    public OperationsController(ISender sender)
     {
         _sender = sender;
     }

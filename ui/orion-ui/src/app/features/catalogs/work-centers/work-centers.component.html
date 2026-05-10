@@ -1,0 +1,107 @@
+<div class="page-container-standard">
+  <header class="page-header-premium amber">
+    <div class="glass-accent bg-orion-amber/5"></div>
+    <div class="header-title-group">
+      <h1>Centros de <span class="text-orion-amber">Trabajo</span></h1>
+      <p>Administración de áreas operativas y estaciones de producción</p>
+    </div>
+    <button 
+      id="btn-new-work-center"
+      (click)="openCreateModal()"
+      class="btn-primary">
+      <span class="material-icons text-sm">add</span>
+      Nuevo Centro
+    </button>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex justify-center py-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!isLoading()" class="table-container-premium">
+    <table class="industrial-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th class="text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+        <tr *ngFor="let wc of workCenters()" class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+          <td class="px-6 py-4 text-sm font-medium text-indigo-600 dark:text-indigo-400">{{ wc.name }}</td>
+          <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ wc.description || 'Sin descripción' }}</td>
+          <td class="px-6 py-4 text-sm text-right">
+            <button class="text-gray-400 hover:text-indigo-600 transition-colors mr-3">
+              <span class="material-icons text-base">edit</span>
+            </button>
+            <button class="text-gray-400 hover:text-red-600 transition-colors">
+              <span class="material-icons text-base">delete</span>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="workCenters().length === 0">
+          <td colspan="3" class="px-6 py-12 text-center text-gray-500">
+            No hay centros de trabajo registrados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Create Modal -->
+  <div *ngIf="isModalOpen()" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+        <h3 class="text-xl font-bold dark:text-white">Nuevo Centro de Trabajo</h3>
+        <button (click)="closeCreateModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="workCenterForm" (ngSubmit)="submitCreate()" class="p-6 space-y-4">
+        <div>
+          <label class="form-label-premium">Nombre del Centro</label>
+          <input 
+            id="work-center-name"
+            type="text" 
+            formControlName="name"
+            placeholder="Ej: Mecanizado, Ensamble..."
+            class="form-input-premium">
+          <div *ngIf="workCenterForm.get('name')?.touched && workCenterForm.get('name')?.errors?.['required']" class="text-red-500 text-[10px] font-bold mt-1">
+            El nombre es obligatorio.
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label-premium">Descripción (Opcional)</label>
+          <textarea 
+            id="work-center-description"
+            formControlName="description"
+            rows="3"
+            placeholder="Describa el propósito de esta área..."
+            class="form-input-premium resize-none h-24"></textarea>
+        </div>
+
+        <div class="flex gap-3 mt-8">
+          <button 
+            type="button"
+            (click)="closeCreateModal()"
+            class="btn-secondary flex-1">
+            Cancelar
+          </button>
+          <button 
+            id="btn-save-work-center"
+            type="submit"
+            [disabled]="workCenterForm.invalid || isSubmitting()"
+            class="btn-primary flex-1">
+            <span *ngIf="isSubmitting()" class="animate-spin border-2 border-white border-t-transparent rounded-full h-4 w-4"></span>
+            Registrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

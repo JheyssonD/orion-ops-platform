@@ -59,16 +59,16 @@ export class ShellComponent {
 
     const items = [
       { id: 'oee-dashboard', path: '/oee-dashboard', label: 'Dashboard OEE', icon: '📊', roles: ['PlantAdmin', 'Operator', 'Viewer'] },
-      { id: 'admin-products', path: '/admin/products', label: 'Gestión de Productos', icon: '📦', roles: ['PlantAdmin'], skipFeatureCheck: true },
-      { id: 'admin-workcenters', path: '/admin/workcenters', label: 'Gestión de Centros de Trabajo', icon: '🛠️', roles: ['PlantAdmin'], skipFeatureCheck: true },
-      { id: 'admin-machines', path: '/admin/machines', label: 'Gestión de Máquinas', icon: '🏭', roles: ['PlantAdmin'], skipFeatureCheck: true },
-      { id: 'admin-routings', path: '/admin/routings', label: 'Hojas de Ruta', icon: '🗺️', roles: ['PlantAdmin'], skipFeatureCheck: true },
-      { id: 'orders', path: '/orders', label: 'Gestión de Órdenes', icon: '📝', roles: ['PlantAdmin', 'Operator'] },
+      { id: 'admin-products', path: '/admin/products', label: 'Productos', icon: '📦', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'admin-workcenters', path: '/admin/work-centers', label: 'Centros de Trabajo', icon: '🛠️', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'admin-machines', path: '/admin/machines', label: 'Máquinas', icon: '🏭', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'admin-routings', path: '/admin/routings', label: 'Rutas', icon: '🗺️', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'orders', path: '/orders', label: 'Órdenes', icon: '📝', roles: ['PlantAdmin', 'Operator'] },
       { id: 'hourly-production', path: '/hourly-production', label: 'Producción x Hora', icon: '🕒', roles: ['PlantAdmin', 'Operator', 'Viewer'] },
       { id: 'orders-dashboard', path: '/orders-dashboard', label: 'Dashboard Órdenes', icon: '📈', roles: ['PlantAdmin', 'Viewer'] },
       { id: 'gap-dashboard', path: '/gap-dashboard', label: 'Análisis de Gaps', icon: '📉', roles: ['PlantAdmin', 'Viewer'] },
-      { id: 'admin-users', path: '/admin/users', label: 'Gestión de Usuarios', icon: '👥', roles: ['PlantAdmin'], skipFeatureCheck: true },
-      { id: 'admin-plants', path: '/admin/plants', label: 'Gestión de Plantas', icon: '🏢', roles: ['SystemAdmin'], skipFeatureCheck: true },
+      { id: 'admin-users', path: '/admin/users', label: 'Usuarios', icon: '👥', roles: ['PlantAdmin'], skipFeatureCheck: true },
+      { id: 'admin-plants', path: '/admin/plants', label: 'Plantas', icon: '🏢', roles: ['SystemAdmin'], skipFeatureCheck: true },
       { id: 'profile', path: '/profile', label: 'Mi Perfil', icon: '⚙️', roles: ['SystemAdmin', 'PlantAdmin', 'Operator', 'Viewer'], skipFeatureCheck: true }
     ];
 

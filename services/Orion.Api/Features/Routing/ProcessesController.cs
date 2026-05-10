@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Orion.Api.Features.Routing;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/catalogs/[controller]")]
 [Authorize]
 public class ProcessesController : ControllerBase
 {

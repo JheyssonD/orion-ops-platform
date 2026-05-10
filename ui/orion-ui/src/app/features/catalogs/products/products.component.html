@@ -1,11 +1,12 @@
-<div class="page-container" [class.dark-theme]="themeService.currentTheme() === 'dark'">
-  <header class="page-header">
-    <div class="header-info">
-      <h1>Catálogo de Productos</h1>
+<div class="page-container-standard">
+  <header class="page-header-premium cyan">
+    <div class="glass-accent bg-orion-cyan/5"></div>
+    <div class="header-title-group">
+      <h1>Catálogo de <span class="text-orion-cyan">Productos</span></h1>
       <p>Gestión maestra de SKUs y componentes industriales</p>
     </div>
     <button class="btn-primary" id="btn-new-product" (click)="openCreateModal()">
-      <span class="icon">＋</span> Nuevo Producto
+      <span class="material-icons text-sm">add</span> Nuevo Producto
     </button>
   </header>
 
@@ -27,7 +28,9 @@
         <div class="card-header">
           <span class="sku-tag">{{ product.sku }}</span>
           <div class="actions">
-            <button class="btn-icon">⋮</button>
+            <button class="btn-icon">
+              <span class="material-icons text-sm">more_vert</span>
+            </button>
           </div>
         </div>
         <div class="card-body">
@@ -52,22 +55,26 @@
       </div>
 
       <form [formGroup]="productForm" (ngSubmit)="submitCreate()" class="drawer-body">
-        <div class="form-group">
-          <label for="product-name">Nombre del Producto</label>
-          <input type="text" id="product-name" formControlName="name" placeholder="Ej: Motor Industrial 5HP"
-                 [class.error]="productForm.get('name')?.invalid && productForm.get('name')?.touched">
-          <small class="error-msg" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
-            El nombre es requerido (mín. 3 caracteres)
-          </small>
-        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="form-label-premium" for="product-name">Nombre del Producto</label>
+            <input type="text" id="product-name" formControlName="name" placeholder="Ej: Motor Industrial 5HP"
+                   class="form-input-premium"
+                   [class.border-red-500]="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+            <small class="text-red-500 text-[10px] font-bold" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+              El nombre es requerido (mín. 3 caracteres)
+            </small>
+          </div>
 
-        <div class="form-group">
-          <label for="product-sku">SKU / Código Maestro</label>
-          <input type="text" id="product-sku" formControlName="sku" placeholder="Ej: MOT-5HP-001"
-                 [class.error]="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
-          <small class="error-msg" *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
-            El SKU es requerido (mín. 3 caracteres)
-          </small>
+          <div>
+            <label class="form-label-premium" for="product-sku">SKU / Código Maestro</label>
+            <input type="text" id="product-sku" formControlName="sku" placeholder="Ej: MOT-5HP-001"
+                   class="form-input-premium is-mono"
+                   [class.border-red-500]="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+            <small class="text-red-500 text-[10px] font-bold" *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+              El SKU es requerido (mín. 3 caracteres)
+            </small>
+          </div>
         </div>
 
         <div class="drawer-footer">

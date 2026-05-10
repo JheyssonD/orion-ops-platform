@@ -1,16 +1,18 @@
-<div class="p-6">
-  <div class="flex justify-between items-center mb-6">
-    <div>
-      <h1 class="text-2xl font-bold" [class.text-white]="themeService.isDark()">Gestión de Maquinaria</h1>
-      <p class="text-gray-500 dark:text-gray-400">Administración de equipos industriales y estaciones de trabajo</p>
+<div class="page-container-standard">
+  <header class="page-header-premium cyan">
+    <div class="glass-accent bg-orion-cyan/5"></div>
+    <div class="header-title-group">
+      <h1>Gestión de <span class="text-orion-cyan">Maquinaria</span></h1>
+      <p>Administración de equipos industriales y estaciones de trabajo</p>
     </div>
     <button 
+      id="btn-new-machine"
       (click)="openCreateModal()"
-      class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors flex items-center gap-2">
+      class="btn-primary">
       <span class="material-icons text-sm">add</span>
       Nueva Máquina
     </button>
-  </div>
+  </header>
 
   <!-- Loading State -->
   <div *ngIf="isLoading()" class="flex justify-center py-20">
@@ -18,14 +20,14 @@
   </div>
 
   <!-- Table -->
-  <div *ngIf="!isLoading()" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-    <table class="w-full text-left border-collapse">
+  <div *ngIf="!isLoading()" class="table-container-premium">
+    <table class="industrial-table">
       <thead>
-        <tr class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
-          <th class="px-6 py-4 text-sm font-semibold text-gray-600 dark:text-gray-300">Código</th>
-          <th class="px-6 py-4 text-sm font-semibold text-gray-600 dark:text-gray-300">Nombre</th>
-          <th class="px-6 py-4 text-sm font-semibold text-gray-600 dark:text-gray-300">Centro de Trabajo</th>
-          <th class="px-6 py-4 text-sm font-semibold text-gray-600 dark:text-gray-300 text-right">Acciones</th>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Centro de Trabajo</th>
+          <th class="text-right">Acciones</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -67,28 +69,31 @@
 
       <form [formGroup]="machineForm" (ngSubmit)="submitCreate()" class="p-6 space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Código de Máquina</label>
+          <label class="form-label-premium">Código de Máquina</label>
           <input 
+            id="machine-code"
             type="text" 
             formControlName="code"
             placeholder="Ej: M-001"
-            class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all">
+            class="form-input-premium is-mono">
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre Descriptivo</label>
+          <label class="form-label-premium">Nombre Descriptivo</label>
           <input 
+            id="machine-name"
             type="text" 
             formControlName="name"
             placeholder="Ej: Torno CNC #1"
-            class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all">
+            class="form-input-premium">
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Centro de Trabajo</label>
+          <label class="form-label-premium">Centro de Trabajo</label>
           <select 
+            id="machine-work-center"
             formControlName="workCenterId"
-            class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all">
+            class="form-input-premium">
             <option value="" disabled selected>Seleccione un centro...</option>
             <option *ngFor="let wc of workCenters()" [value]="wc.id">{{ wc.name }}</option>
           </select>
@@ -98,13 +103,14 @@
           <button 
             type="button"
             (click)="closeCreateModal()"
-            class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+            class="btn-secondary flex-1">
             Cancelar
           </button>
           <button 
+            id="btn-save-machine"
             type="submit"
             [disabled]="machineForm.invalid || isSubmitting()"
-            class="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+            class="btn-primary flex-1">
             <span *ngIf="isSubmitting()" class="animate-spin border-2 border-white border-t-transparent rounded-full h-4 w-4"></span>
             Registrar
           </button>

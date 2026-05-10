@@ -6,11 +6,11 @@ test.describe('PlantAdmin: Gestión de Productos (Catálogo)', () => {
     await page.goto('/login');
     await page.fill('input[type="email"]', 'plantadmin@orion.com');
     await page.fill('input[type="password"]', 'password123');
-    await page.click('button:has-text("LOGIN")');
+    await page.click('button#btn-login');
     await page.waitForLoadState('networkidle');
     
     // Navigate to Products Catalog
-    await page.click('text=Gestión de Productos');
+    await page.click('text=Productos');
     await expect(page).toHaveURL(/\/admin\/products/);
   });
 
