@@ -36,7 +36,7 @@ This repository is a full-stack portfolio project that reflects industrial syste
 ## Prerequisites
 
 - .NET 10 SDK
-- Node.js 20+ and npm
+- Node.js 24.15+ (or 22.22.3+) and npm
 - SQL Server LocalDB (or adjust the connection string)
 
 ## Quick start
