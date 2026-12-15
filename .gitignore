@@ -76,3 +76,10 @@ ui/orion-ui/playwright-report/
 ui/orion-ui/blob-report/
 ui/orion-ui/playwright/.cache/
 ui/orion-ui/e2e/**/*-snapshots/
+# Angular build / cache
+ui/orion-ui/dist/
+ui/orion-ui/.angular/
+
+# Misc local junk
+test_write.txt
+*.tmp
