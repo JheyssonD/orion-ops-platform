@@ -1,4 +1,12 @@
-import { Component, inject, OnInit, signal, OnDestroy, HostListener } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  OnDestroy,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserService } from '../../../core/services/user.service';
@@ -14,7 +22,8 @@ import { HasRoleDirective } from '../../../shared/directives/has-role.directive'
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, HasRoleDirective],
   templateUrl: './users.component.html',
-  styleUrl: './users.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './users.component.scss',
 })
 export class UserManagementComponent implements OnInit, OnDestroy {
   private readonly userService = inject(UserService);
@@ -34,7 +43,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
     { id: 'SystemAdmin', name: 'Administrador de Sistema' },
     { id: 'PlantAdmin', name: 'Administrador de Planta' },
     { id: 'Operator', name: 'Operador de Planta' },
-    { id: 'Viewer', name: 'Observador' }
+    { id: 'Viewer', name: 'Observador' },
   ];
 
   public userForm = this.fb.group({
@@ -42,7 +51,7 @@ export class UserManagementComponent implements OnInit, OnDestroy {
     name: ['', [Validators.required, Validators.minLength(3)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     plantId: [null as string | null],
-    role: ['Operator' as UserRole, [Validators.required]]
+    role: ['Operator' as UserRole, [Validators.required]],
   });
 
   public ngOnInit() {
@@ -51,16 +60,16 @@ export class UserManagementComponent implements OnInit, OnDestroy {
 
   private loadData() {
     this.isLoading.set(true);
-    
+
     // Load Users
     this.userService.getUsers().subscribe({
       next: (data) => this.users.set(data),
-      complete: () => this.isLoading.set(false)
+      complete: () => this.isLoading.set(false),
     });
 
     // Load Plants for the selection modal
     this.plantService.getPlants().subscribe({
-      next: (data) => this.plants.set(data)
+      next: (data) => this.plants.set(data),
     });
   }
 
@@ -95,19 +104,22 @@ export class UserManagementComponent implements OnInit, OnDestroy {
       name: this.userForm.value.name!,
       password: this.userForm.value.password!,
       role: this.userForm.value.role!,
-      plantId: this.userForm.value.plantId || null
+      plantId: this.userForm.value.plantId || null,
     };
 
     this.userService.createUser(request).subscribe({
       next: () => {
         this.loadData();
-        this.notificationService.success('Usuario Creado', 'La identidad ha sido provisionada exitosamente.');
+        this.notificationService.success(
+          'Usuario Creado',
+          'La identidad ha sido provisionada exitosamente.',
+        );
         this.closeCreateModal();
         this.isSubmitting.set(false);
       },
       error: () => {
         this.isSubmitting.set(false);
-      }
+      },
     });
   }
 
@@ -115,8 +127,11 @@ export class UserManagementComponent implements OnInit, OnDestroy {
     this.userService.toggleUserStatus(user.id, !user.isActive).subscribe({
       next: () => {
         this.loadData();
-        this.notificationService.success('Estado Actualizado', `El usuario ha sido ${!user.isActive ? 'activado' : 'desactivado'}.`);
-      }
+        this.notificationService.success(
+          'Estado Actualizado',
+          `El usuario ha sido ${!user.isActive ? 'activado' : 'desactivado'}.`,
+        );
+      },
     });
   }
 }

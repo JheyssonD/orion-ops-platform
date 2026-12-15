@@ -1,6 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { NotificationService } from '../../core/services/notification.service';
@@ -11,7 +17,8 @@ import { firstValueFrom } from 'rxjs';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './profile.component.html',
-  styleUrl: './profile.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './profile.component.scss',
 })
 export class ProfileComponent implements OnInit {
   public readonly auth = inject(AuthService);
@@ -26,9 +33,9 @@ export class ProfileComponent implements OnInit {
     {
       currentPassword: ['', [Validators.required, Validators.minLength(6)]],
       newPassword: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]]
+      confirmPassword: ['', [Validators.required]],
     },
-    { validators: this.passwordMatchValidator }
+    { validators: this.passwordMatchValidator },
   );
 
   private passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
@@ -47,10 +54,13 @@ export class ProfileComponent implements OnInit {
       await firstValueFrom(
         this.http.put('/api/profile/password', {
           currentPassword: this.passwordForm.value.currentPassword,
-          newPassword: this.passwordForm.value.newPassword
-        })
+          newPassword: this.passwordForm.value.newPassword,
+        }),
       );
-      this.notifications.success('Credenciales Actualizadas', 'Tu contraseña ha sido cambiada exitosamente.');
+      this.notifications.success(
+        'Credenciales Actualizadas',
+        'Tu contraseña ha sido cambiada exitosamente.',
+      );
       this.isSuccess.set(true);
       this.passwordForm.reset();
     } catch {
@@ -65,7 +75,7 @@ export class ProfileComponent implements OnInit {
       SystemAdmin: 'Administrador de Sistema',
       PlantAdmin: 'Administrador de Planta',
       Operator: 'Operador',
-      Viewer: 'Observador'
+      Viewer: 'Observador',
     };
     return roleMap[this.auth.user()?.role ?? ''] ?? 'Sin rol';
   }

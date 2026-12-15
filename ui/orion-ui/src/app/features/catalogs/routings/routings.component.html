@@ -1,5 +1,4 @@
 <div class="page-container-standard">
-  
   <!-- HEADER -->
   <header class="page-header-premium cyan">
     <div class="glass-accent bg-orion-cyan/5"></div>
@@ -14,7 +13,12 @@
       <button *ngIf="viewMode() === 'designer'" class="btn-secondary" (click)="cancelDesigner()">
         Cancelar
       </button>
-      <button *ngIf="viewMode() === 'designer'" class="btn-primary" (click)="saveRouting()" [disabled]="!newRouting().name || newRouting().steps?.length === 0">
+      <button
+        *ngIf="viewMode() === 'designer'"
+        class="btn-primary"
+        (click)="saveRouting()"
+        [disabled]="!newRouting().name || newRouting().steps?.length === 0"
+      >
         Guardar Proceso
       </button>
     </div>
@@ -23,7 +27,6 @@
   <!-- LIST VIEW -->
   <div *ngIf="viewMode() === 'list'" class="content-area list-view">
     <div class="grid-layout">
-      
       <!-- STATS CARDS -->
       <div class="card stat-card total-routes">
         <div class="stat-icon">📊</div>
@@ -35,13 +38,21 @@
 
       <!-- ROUTES LIST -->
       <div class="card table-container-premium full-width">
-        <div class="p-6 border-b border-slate-800/50 flex justify-between items-center bg-slate-900/30">
-          <h2 class="text-sm font-black uppercase tracking-widest text-slate-400">Hojas de Ruta Registradas</h2>
+        <div
+          class="p-6 border-b border-slate-800/50 flex justify-between items-center bg-slate-900/30"
+        >
+          <h2 class="text-sm font-black uppercase tracking-widest text-slate-400">
+            Hojas de Ruta Registradas
+          </h2>
           <div class="relative">
-            <input type="text" placeholder="BUSCAR PROCESO..." class="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-[10px] font-mono text-orion-cyan outline-none w-64 focus:border-orion-cyan transition-all">
+            <input
+              type="text"
+              placeholder="BUSCAR PROCESO..."
+              class="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-[10px] font-mono text-orion-cyan outline-none w-64 focus:border-orion-cyan transition-all"
+            />
           </div>
         </div>
-        
+
         <div class="overflow-x-auto">
           <table *ngIf="routings().length > 0; else emptyState" class="industrial-table">
             <thead>
@@ -55,9 +66,13 @@
             </thead>
             <tbody>
               <tr *ngFor="let route of routings()">
-                <td><span class="badge code">{{ route.code }}</span></td>
+                <td>
+                  <span class="badge code">{{ route.code }}</span>
+                </td>
                 <td class="font-bold">{{ route.name }}</td>
-                <td><span class="badge version">v{{ route.version }}</span></td>
+                <td>
+                  <span class="badge version">v{{ route.version }}</span>
+                </td>
                 <td>{{ route.steps.length || 0 }} etapas</td>
                 <td>
                   <button class="btn-icon" title="Ver Detalle">
@@ -85,18 +100,21 @@
   <!-- DESIGNER VIEW -->
   <div *ngIf="viewMode() === 'designer'" class="content-area designer-view">
     <div class="designer-grid">
-      
       <!-- FORM PANEL -->
       <div class="card designer-panel shadow-lg">
         <div class="panel-section">
           <h3>Información General</h3>
           <div class="form-group">
             <label>Nombre del Proceso</label>
-            <input type="text" [(ngModel)]="newRouting().name" placeholder="Ej: Ensamble Motor X1">
+            <input
+              type="text"
+              [(ngModel)]="newRouting().name"
+              placeholder="Ej: Ensamble Motor X1"
+            />
           </div>
           <div class="form-group">
             <label>Código Identificador</label>
-            <input type="text" [(ngModel)]="newRouting().code" readonly>
+            <input type="text" [(ngModel)]="newRouting().code" readonly />
           </div>
         </div>
 
@@ -105,13 +123,15 @@
           <div class="form-row">
             <div class="form-group col-4">
               <label>Secuencia</label>
-              <input type="number" [(ngModel)]="currentStep().sequence" step="10">
+              <input type="number" [(ngModel)]="currentStep().sequence" step="10" />
             </div>
             <div class="form-group col-8">
               <label>Operación</label>
               <select [(ngModel)]="currentStep().operationId">
                 <option value="">Seleccione...</option>
-                <option *ngFor="let op of operations()" [value]="op.id">{{ op.name }} ({{ op.code }})</option>
+                <option *ngFor="let op of operations()" [value]="op.id">
+                  {{ op.name }} ({{ op.code }})
+                </option>
               </select>
             </div>
           </div>
@@ -128,14 +148,32 @@
             <label>Depende de (Opcional)</label>
             <div class="dependency-selector">
               <div *ngFor="let step of newRouting().steps" class="checkbox-item">
-                <input type="checkbox" [id]="'dep-' + step.sequence" 
-                       [checked]="currentStep().requiredSequences?.includes(step.sequence)"
-                       (change)="$event.target.checked ? (currentStep().requiredSequences && currentStep().requiredSequences!.push(step.sequence)) : (currentStep().requiredSequences && currentStep().requiredSequences!.splice(currentStep().requiredSequences!.indexOf(step.sequence), 1))">
-                <label [for]="'dep-' + step.sequence">Paso {{ step.sequence }} ({{ getOperationName(step.operationId) }})</label>
+                <input
+                  type="checkbox"
+                  [id]="'dep-' + step.sequence"
+                  [checked]="currentStep().requiredSequences?.includes(step.sequence)"
+                  (change)="
+                    $event.target.checked
+                      ? currentStep().requiredSequences &&
+                        currentStep().requiredSequences!.push(step.sequence)
+                      : currentStep().requiredSequences &&
+                        currentStep().requiredSequences!.splice(
+                          currentStep().requiredSequences!.indexOf(step.sequence),
+                          1
+                        )
+                  "
+                />
+                <label [for]="'dep-' + step.sequence"
+                  >Paso {{ step.sequence }} ({{ getOperationName(step.operationId) }})</label
+                >
               </div>
             </div>
           </div>
-          <button class="btn-outline w-full flex items-center justify-center gap-2" (click)="addStep()" [disabled]="!currentStep().operationId || !currentStep().workCenterId">
+          <button
+            class="btn-outline w-full flex items-center justify-center gap-2"
+            (click)="addStep()"
+            [disabled]="!currentStep().operationId || !currentStep().workCenterId"
+          >
             <span class="material-icons text-sm">add</span> Añadir a la Ruta
           </button>
         </div>
@@ -167,7 +205,7 @@
           <span class="badge live">Vista en Vivo</span>
         </div>
         <div class="graph-container">
-            <app-route-graph [definition]="mermaidDefinition()"></app-route-graph>
+          <app-route-graph [definition]="mermaidDefinition()"></app-route-graph>
         </div>
       </div>
     </div>

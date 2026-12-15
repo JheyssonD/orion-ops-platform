@@ -1,4 +1,12 @@
-import { Component, inject, OnInit, signal, OnDestroy, HostListener } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  OnDestroy,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CatalogService, Product } from '../../../core/services/catalog.service';
@@ -10,7 +18,8 @@ import { ThemeService } from '../../../core/services/theme.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './products.component.html',
-  styleUrl: './products.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './products.component.scss',
 })
 export class ProductsComponent implements OnInit, OnDestroy {
   private readonly catalogService = inject(CatalogService);
@@ -26,7 +35,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public productForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
-    sku: ['', [Validators.required, Validators.minLength(3)]]
+    sku: ['', [Validators.required, Validators.minLength(3)]],
   });
 
   public ngOnInit() {
@@ -40,7 +49,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this.products.set(data);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 
@@ -75,20 +84,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.isSubmitting.set(true);
     const request = {
       name: this.productForm.value.name!,
-      sku: this.productForm.value.sku!
+      sku: this.productForm.value.sku!,
     };
 
     this.catalogService.createProduct(request).subscribe({
       next: () => {
         this.loadData();
-        this.notificationService.success('Producto Creado', 'El SKU ha sido registrado en el catálogo maestro.');
+        this.notificationService.success(
+          'Producto Creado',
+          'El SKU ha sido registrado en el catálogo maestro.',
+        );
         this.closeCreateModal();
         this.isSubmitting.set(false);
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.notificationService.error('Error', err.error?.Message || 'No se pudo crear el producto.');
-      }
+        this.notificationService.error(
+          'Error',
+          err.error?.Message || 'No se pudo crear el producto.',
+        );
+      },
     });
   }
 }

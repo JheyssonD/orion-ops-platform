@@ -1,4 +1,11 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OrderService } from '../../core/services/order.service';
 import { OrderAnalyticsService, OrderSummary } from '../../core/services/order-analytics.service';
@@ -9,7 +16,8 @@ import { ProductionOrder, OrderState } from '../../core/models/order.model';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './orders-dashboard.component.html',
-  styleUrl: './orders-dashboard.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './orders-dashboard.component.scss',
 })
 export class OrdersDashboardComponent implements OnInit {
   private readonly orderService = inject(OrderService);
@@ -33,7 +41,7 @@ export class OrdersDashboardComponent implements OnInit {
         this.orders.set(data);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 

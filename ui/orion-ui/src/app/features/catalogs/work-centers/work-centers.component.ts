@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CatalogService, WorkCenter } from '../../../core/services/catalog.service';
@@ -10,7 +10,8 @@ import { ThemeService } from '../../../core/services/theme.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './work-centers.component.html',
-  styleUrls: ['./work-centers.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./work-centers.component.css'],
 })
 export class WorkCentersComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -25,7 +26,7 @@ export class WorkCentersComponent implements OnInit {
 
   public workCenterForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
-    description: ['']
+    description: [''],
   });
 
   ngOnInit() {
@@ -36,8 +37,12 @@ export class WorkCentersComponent implements OnInit {
     this.isLoading.set(true);
     this.catalogService.getWorkCenters().subscribe({
       next: (data) => this.workCenters.set(data),
-      error: () => this.notificationService.error('Error', 'No se pudo cargar el catálogo de centros de trabajo'),
-      complete: () => this.isLoading.set(false)
+      error: () =>
+        this.notificationService.error(
+          'Error',
+          'No se pudo cargar el catálogo de centros de trabajo',
+        ),
+      complete: () => this.isLoading.set(false),
     });
   }
 
@@ -61,9 +66,12 @@ export class WorkCentersComponent implements OnInit {
         this.loadData();
       },
       error: (err) => {
-        this.notificationService.error('Error', err.error?.detail || 'No se pudo registrar el centro de trabajo');
+        this.notificationService.error(
+          'Error',
+          err.error?.detail || 'No se pudo registrar el centro de trabajo',
+        );
       },
-      complete: () => this.isSubmitting.set(false)
+      complete: () => this.isSubmitting.set(false),
     });
   }
 }

@@ -1,4 +1,13 @@
-import { Component, Input, ElementRef, ViewChild, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import mermaid from 'mermaid';
 
@@ -13,19 +22,22 @@ import mermaid from 'mermaid';
       </div>
     </div>
   `,
-  styles: [`
-    .mermaid-container {
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 1rem;
-      padding: 1rem;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: [
+    `
+      .mermaid-container {
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 1rem;
+        padding: 1rem;
+      }
+    `,
+  ],
 })
 export class RouteGraphComponent implements AfterViewInit, OnChanges {
   @Input() definition: string = '';
@@ -39,8 +51,8 @@ export class RouteGraphComponent implements AfterViewInit, OnChanges {
       flowchart: {
         useMaxWidth: true,
         htmlLabels: true,
-        curve: 'basis'
-      }
+        curve: 'basis',
+      },
     });
   }
 
@@ -61,7 +73,7 @@ export class RouteGraphComponent implements AfterViewInit, OnChanges {
       const element = this.container.nativeElement;
       element.innerHTML = `<div class="mermaid">${this.definition}</div>`;
       await mermaid.run({
-        nodes: [element.querySelector('.mermaid') as HTMLElement]
+        nodes: [element.querySelector('.mermaid') as HTMLElement],
       });
     } catch (error) {
       console.error('Mermaid rendering failed', error);

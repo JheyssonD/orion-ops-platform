@@ -6,50 +6,80 @@
       <h1>Monitor <span class="text-orion-cyan">Industrial</span></h1>
       <p>OEE Real-Time: {{ oeeService.metrics()?.machineName || 'Línea de Producción' }}</p>
     </div>
-      
-      <div class="flex flex-wrap items-center gap-4 mt-6" *appHasRole="['SystemAdmin', 'PlantAdmin']">
-        <div class="flex items-center gap-3">
-          <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Máquina:</span>
-          <div class="relative group/select">
-            <select 
-              class="form-input-premium min-w-[200px] font-black uppercase tracking-widest"
-              (change)="onMachineChange($event)">
-              <option *ngFor="let machine of oeeService.machines()" [value]="machine.id" [selected]="machine.id === oeeService.selectedMachineId()">
-                {{ machine.name }} ({{ machine.code }})
-              </option>
-            </select>
-          </div>
-        </div>
 
-        <div class="flex items-center gap-3">
-          <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70">Turno:</span>
-          <div class="relative group/select">
-            <select 
-              class="form-input-premium min-w-[200px] font-black uppercase tracking-widest"
-              (change)="onShiftChange($event)">
-              <option *ngFor="let shift of oeeService.shifts()" [value]="shift.id" [selected]="shift.id === oeeService.selectedShiftId()">
-                {{ shift.name }} ({{ shift.startTime }} - {{ shift.endTime }})
-              </option>
-            </select>
-          </div>
+    <div class="flex flex-wrap items-center gap-4 mt-6" *appHasRole="['SystemAdmin', 'PlantAdmin']">
+      <div class="flex items-center gap-3">
+        <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70"
+          >Máquina:</span
+        >
+        <div class="relative group/select">
+          <select
+            class="form-input-premium min-w-[200px] font-black uppercase tracking-widest"
+            (change)="onMachineChange($event)"
+          >
+            <option
+              *ngFor="let machine of oeeService.machines()"
+              [value]="machine.id"
+              [selected]="machine.id === oeeService.selectedMachineId()"
+            >
+              {{ machine.name }} ({{ machine.code }})
+            </option>
+          </select>
         </div>
       </div>
-    
+
+      <div class="flex items-center gap-3">
+        <span class="text-[10px] font-black text-secondary uppercase tracking-widest opacity-70"
+          >Turno:</span
+        >
+        <div class="relative group/select">
+          <select
+            class="form-input-premium min-w-[200px] font-black uppercase tracking-widest"
+            (change)="onShiftChange($event)"
+          >
+            <option
+              *ngFor="let shift of oeeService.shifts()"
+              [value]="shift.id"
+              [selected]="shift.id === oeeService.selectedShiftId()"
+            >
+              {{ shift.name }} ({{ shift.startTime }} - {{ shift.endTime }})
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
     <div class="flex items-center gap-8 relative z-10">
       <div class="hidden sm:flex flex-col items-end border-r border-orion-border pr-8">
-        <span class="text-[10px] text-secondary font-black uppercase tracking-[0.2em] mb-2 opacity-60">Estado Operativo</span>
+        <span
+          class="text-[10px] text-secondary font-black uppercase tracking-[0.2em] mb-2 opacity-60"
+          >Estado Operativo</span
+        >
         <div class="flex items-center gap-4">
           <div class="flex flex-col items-end">
-            <span class="text-2xl font-black uppercase tracking-tighter transition-colors"
-                  [class.text-white]="themeService.currentTheme() === 'dark'"
-                  [class.text-slate-900]="themeService.currentTheme() === 'light'">
-              {{ (oeeService.metrics()?.status === 'Running' ? 'OPERANDO' : (oeeService.metrics()?.status || 'SIN DATOS')) }}
+            <span
+              class="text-2xl font-black uppercase tracking-tighter transition-colors"
+              [class.text-white]="themeService.currentTheme() === 'dark'"
+              [class.text-slate-900]="themeService.currentTheme() === 'light'"
+            >
+              {{
+                oeeService.metrics()?.status === 'Running'
+                  ? 'OPERANDO'
+                  : oeeService.metrics()?.status || 'SIN DATOS'
+              }}
             </span>
-            <span class="text-[9px] font-black text-emerald-500 uppercase tracking-widest drop-shadow-sm">Sistema Activo</span>
+            <span
+              class="text-[9px] font-black text-emerald-500 uppercase tracking-widest drop-shadow-sm"
+              >Sistema Activo</span
+            >
           </div>
           <span class="relative flex h-5 w-5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-40"></span>
-            <span class="relative inline-flex rounded-full h-5 w-5 bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.4)]"></span>
+            <span
+              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-40"
+            ></span>
+            <span
+              class="relative inline-flex rounded-full h-5 w-5 bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.4)]"
+            ></span>
           </span>
         </div>
       </div>
@@ -58,46 +88,50 @@
 
   <!-- Bento Grid Main: 4 Core KPIs -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch">
-    <app-kpi-card 
-      title="Disponibilidad" 
-      [value]="oeeService.metrics()?.availability" 
+    <app-kpi-card
+      title="Disponibilidad"
+      [value]="oeeService.metrics()?.availability"
       icon="⚙️"
       borderColor="rgb(var(--orion-cyan-rgb))"
       progressClass="progress-neon-cyan"
       style="animation-delay: 0.1s"
-      class="animate-bento bento-card-interactive h-full">
+      class="animate-bento bento-card-interactive h-full"
+    >
     </app-kpi-card>
 
-    <app-kpi-card 
-      title="Performance" 
-      [value]="oeeService.metrics()?.performance" 
+    <app-kpi-card
+      title="Performance"
+      [value]="oeeService.metrics()?.performance"
       icon="🚀"
       borderColor="rgb(var(--orion-amber-rgb))"
       progressClass="progress-neon-amber"
       style="animation-delay: 0.2s"
-      class="animate-bento bento-card-interactive h-full">
+      class="animate-bento bento-card-interactive h-full"
+    >
     </app-kpi-card>
 
-    <app-kpi-card 
-      title="Calidad" 
-      [value]="oeeService.metrics()?.quality" 
+    <app-kpi-card
+      title="Calidad"
+      [value]="oeeService.metrics()?.quality"
       icon="✨"
       borderColor="rgb(var(--orion-success-rgb))"
       progressClass="progress-neon-success"
       style="animation-delay: 0.3s"
-      class="animate-bento bento-card-interactive h-full">
+      class="animate-bento bento-card-interactive h-full"
+    >
     </app-kpi-card>
 
-    <app-kpi-card 
-      title="OEE Global" 
-      [value]="oeeService.metrics()?.oee" 
+    <app-kpi-card
+      title="OEE Global"
+      [value]="oeeService.metrics()?.oee"
       icon="🏆"
       borderColor="rgb(var(--orion-cyan-rgb))"
       progressClass="progress-neon-cyan"
       valueSizeClass="text-5xl sm:text-6xl text-orion-cyan drop-shadow-[0_0_15px_rgba(6,182,212,0.4)]"
       [showProgress]="true"
       style="animation-delay: 0.4s"
-      class="animate-bento bento-card-interactive h-full">
+      class="animate-bento bento-card-interactive h-full"
+    >
     </app-kpi-card>
   </div>
 
@@ -112,7 +146,8 @@
         progressClass="progress-neon-amber"
         valueColorClass="text-orion-amber"
         style="animation-delay: 0.5s"
-        class="animate-bento bento-card-interactive h-full">
+        class="animate-bento bento-card-interactive h-full"
+      >
       </app-pareto-card>
     </div>
 
@@ -125,7 +160,8 @@
         progressClass="progress-neon-danger"
         valueColorClass="text-orion-danger"
         style="animation-delay: 0.6s"
-        class="animate-bento bento-card-interactive h-full">
+        class="animate-bento bento-card-interactive h-full"
+      >
       </app-pareto-card>
     </div>
   </div>

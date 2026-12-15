@@ -10,10 +10,10 @@ This repository is a full-stack portfolio project that reflects industrial syste
 
 | Layer | Technology |
 | --- | --- |
-| API | .NET 8, ASP.NET Core, MediatR, EF Core, Serilog, SignalR, JWT |
+| API | .NET 10, ASP.NET Core, MediatR, EF Core, Serilog, SignalR, JWT |
 | Domain | Aggregates, Result types, plant-scoped tenancy |
 | Persistence | SQL Server LocalDB, Outbox processor, migrations |
-| UI | Angular 21, Tailwind CSS, Vitest, Playwright (e2e local) |
+| UI | Angular 22, Tailwind CSS, Vitest, Playwright (e2e local) |
 
 ## Architecture (Phase 1 — Low-Cost)
 
@@ -35,7 +35,7 @@ This repository is a full-stack portfolio project that reflects industrial syste
 
 ## Prerequisites
 
-- .NET 8 SDK
+- .NET 10 SDK
 - Node.js 20+ and npm
 - SQL Server LocalDB (or adjust the connection string)
 
@@ -94,7 +94,7 @@ Password for all seeded accounts: `password123`
 
 ```text
 services/          .NET solution (Api, Domain, Infrastructure, Tests)
-ui/orion-ui/       Angular 21 frontend
+ui/orion-ui/       Angular 22 frontend
 docs/dme/          Documento Maestro de Ingeniería (constitution)
 .github/workflows/ CI (dotnet test + Angular build)
 ```

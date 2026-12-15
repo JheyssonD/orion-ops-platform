@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core'; 
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CatalogService, Machine, WorkCenter } from '../../../core/services/catalog.service';
@@ -10,7 +10,8 @@ import { ThemeService } from '../../../core/services/theme.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './machines.component.html',
-  styleUrls: ['./machines.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./machines.component.css'],
 })
 export class MachinesComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -27,7 +28,7 @@ export class MachinesComponent implements OnInit {
   public machineForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     code: ['', [Validators.required, Validators.minLength(2)]],
-    workCenterId: ['', [Validators.required]]
+    workCenterId: ['', [Validators.required]],
   });
 
   ngOnInit() {
@@ -38,13 +39,15 @@ export class MachinesComponent implements OnInit {
     this.isLoading.set(true);
     this.catalogService.getMachines().subscribe({
       next: (data) => this.machines.set(data),
-      error: () => this.notificationService.error('Error', 'No se pudo cargar el catálogo de máquinas'),
-      complete: () => this.isLoading.set(false)
+      error: () =>
+        this.notificationService.error('Error', 'No se pudo cargar el catálogo de máquinas'),
+      complete: () => this.isLoading.set(false),
     });
 
     this.catalogService.getWorkCenters().subscribe({
       next: (data) => this.workCenters.set(data),
-      error: () => this.notificationService.error('Error', 'No se pudo cargar los centros de trabajo')
+      error: () =>
+        this.notificationService.error('Error', 'No se pudo cargar los centros de trabajo'),
     });
   }
 
@@ -68,9 +71,12 @@ export class MachinesComponent implements OnInit {
         this.loadData();
       },
       error: (err) => {
-        this.notificationService.error('Error', err.error?.detail || 'No se pudo registrar la máquina');
+        this.notificationService.error(
+          'Error',
+          err.error?.detail || 'No se pudo registrar la máquina',
+        );
       },
-      complete: () => this.isSubmitting.set(false)
+      complete: () => this.isSubmitting.set(false),
     });
   }
 }

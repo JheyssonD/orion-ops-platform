@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using Orion.Api.Features.Catalogs.Machines;
 using Orion.Domain.Abstractions;
+using Orion.Domain.Aggregates.Catalogs;
 using Orion.Infrastructure.Persistence;
 using Orion.Domain.Common;
 using System;
@@ -31,12 +32,15 @@ public class CreateMachineTests
     {
         // Arrange
         var plantId = Guid.NewGuid();
-        var workCenterId = Guid.NewGuid();
         _plantProviderMock.Setup(p => p.PlantId).Returns(plantId);
-        
+
         using var context = new OrionDbContext(_options, _plantProviderMock.Object, _clockMock.Object);
+        var workCenter = WorkCenter.Create(plantId, "Centro CNC");
+        context.WorkCenters.Add(workCenter);
+        await context.SaveChangesAsync();
+
         var handler = new CreateMachineHandler(context);
-        var command = new CreateMachineCommand("Torno CNC #1", "CNC-01", workCenterId);
+        var command = new CreateMachineCommand("Torno CNC #1", "CNC-01", workCenter.Id);
 
         // Act
         var result = await handler.Handle(command, CancellationToken.None);
@@ -47,7 +51,7 @@ public class CreateMachineTests
         Assert.NotNull(machine);
         Assert.Equal("Torno CNC #1", machine.Name);
         Assert.Equal("CNC-01", machine.Code);
-        Assert.Equal(workCenterId, machine.WorkCenterId);
+        Assert.Equal(workCenter.Id, machine.WorkCenterId);
         Assert.Equal(plantId, machine.PlantId);
     }
 

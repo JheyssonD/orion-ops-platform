@@ -1,4 +1,11 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../core/services/order.service';
@@ -13,7 +20,8 @@ import { HttpClient } from '@angular/common/http';
   standalone: true,
   imports: [CommonModule, IfRoleDirective, FormsModule],
   templateUrl: './orders.component.html',
-  styleUrl: './orders.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './orders.component.scss',
 })
 export class OrdersComponent implements OnInit {
   private readonly orderService = inject(OrderService);
@@ -25,7 +33,7 @@ export class OrdersComponent implements OnInit {
   public isLoading = signal(false);
   public selectedOrder = signal<ProductionOrder | null>(null);
   public filterStatus = signal<OrderState | 'all'>('all');
-  
+
   // Option 2: View States
   public viewMode = signal<'grid' | 'list'>('grid');
   public selectedOrderIds = signal<Set<string>>(new Set());
@@ -41,10 +49,10 @@ export class OrdersComponent implements OnInit {
   public isReleaseConfirmOpen = signal(false);
 
   // Form Data
-  public activeOp = signal<{orderId: string, opId: string} | null>(null);
+  public activeOp = signal<{ orderId: string; opId: string } | null>(null);
   public completeForm = {
     quantityOk: 0,
-    scrapItems: [] as any[]
+    scrapItems: [] as any[],
   };
 
   public createForm = {
@@ -52,7 +60,7 @@ export class OrdersComponent implements OnInit {
     productId: '',
     processId: '',
     quantity: 0,
-    scheduledStartDate: new Date().toISOString().split('T')[0]
+    scheduledStartDate: new Date().toISOString().split('T')[0],
   };
 
   // Catalog Data
@@ -66,13 +74,14 @@ export class OrdersComponent implements OnInit {
     const search = this.productSearch().toLowerCase();
 
     if (filter !== 'all') {
-      list = list.filter(o => o.state === filter);
+      list = list.filter((o) => o.state === filter);
     }
 
     if (search) {
-      list = list.filter(o => 
-        o.orderNumber.toLowerCase().includes(search) || 
-        (o.productName || '').toLowerCase().includes(search)
+      list = list.filter(
+        (o) =>
+          o.orderNumber.toLowerCase().includes(search) ||
+          (o.productName || '').toLowerCase().includes(search),
       );
     }
 
@@ -90,7 +99,7 @@ export class OrdersComponent implements OnInit {
         this.orders.set(data);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 
@@ -108,7 +117,7 @@ export class OrdersComponent implements OnInit {
 
   public startOperation(orderId: string, operationId: string) {
     this.orderService.startOperation(orderId, operationId).subscribe({
-      next: () => this.loadOrders()
+      next: () => this.loadOrders(),
     });
   }
 
@@ -118,7 +127,7 @@ export class OrdersComponent implements OnInit {
   }
 
   public toggleView() {
-    this.viewMode.update(v => v === 'grid' ? 'list' : 'grid');
+    this.viewMode.update((v) => (v === 'grid' ? 'list' : 'grid'));
     this.selectedOrderIds.set(new Set());
   }
 
@@ -131,7 +140,7 @@ export class OrdersComponent implements OnInit {
 
   public onProcessChange() {
     const processId = this.createForm.processId;
-    const process = this.processes().find(p => p.id === processId);
+    const process = this.processes().find((p) => p.id === processId);
     if (process && process.operations) {
       this.selectedProcessSteps.set(process.operations);
     } else {
@@ -140,8 +149,8 @@ export class OrdersComponent implements OnInit {
   }
 
   private loadCatalogs() {
-    this.http.get<any[]>('/api/catalogs/products').subscribe(data => this.products.set(data));
-    this.http.get<any[]>('/api/routing').subscribe(data => this.processes.set(data));
+    this.http.get<any[]>('/api/catalogs/products').subscribe((data) => this.products.set(data));
+    this.http.get<any[]>('/api/routing').subscribe((data) => this.processes.set(data));
   }
 
   public submitCreate() {
@@ -149,12 +158,12 @@ export class OrdersComponent implements OnInit {
       next: () => {
         this.isCreateModalOpen.set(false);
         this.loadOrders();
-      }
+      },
     });
   }
 
   public openCompleteModal(orderId: string, opId: string, targetQty: number) {
-    this.activeOp.set({orderId, opId});
+    this.activeOp.set({ orderId, opId });
     this.completeForm.quantityOk = targetQty;
     this.completeForm.scrapItems = [];
     this.isCompleteModalOpen.set(true);
@@ -172,18 +181,20 @@ export class OrdersComponent implements OnInit {
     const op = this.activeOp();
     if (!op) return;
 
-    this.orderService.completeOperation({
-      orderId: op.orderId,
-      operationId: op.opId,
-      quantityOk: this.completeForm.quantityOk,
-      scrapItems: this.completeForm.scrapItems
-    }).subscribe({
-      next: () => {
-        this.isCompleteModalOpen.set(false);
-        this.loadOrders();
-        this.closeOrderDetails();
-      }
-    });
+    this.orderService
+      .completeOperation({
+        orderId: op.orderId,
+        operationId: op.opId,
+        quantityOk: this.completeForm.quantityOk,
+        scrapItems: this.completeForm.scrapItems,
+      })
+      .subscribe({
+        next: () => {
+          this.isCompleteModalOpen.set(false);
+          this.loadOrders();
+          this.closeOrderDetails();
+        },
+      });
   }
 
   public submitRelease() {
@@ -194,7 +205,7 @@ export class OrdersComponent implements OnInit {
         this.isReleaseConfirmOpen.set(false);
         this.loadOrders();
         this.closeOrderDetails();
-      }
+      },
     });
   }
 
@@ -206,7 +217,7 @@ export class OrdersComponent implements OnInit {
         this.isCancelConfirmOpen.set(false);
         this.loadOrders();
         this.closeOrderDetails();
-      }
+      },
     });
   }
 
@@ -221,7 +232,7 @@ export class OrdersComponent implements OnInit {
         this.selectedOrderIds.set(new Set());
         this.loadOrders();
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 
@@ -236,33 +247,44 @@ export class OrdersComponent implements OnInit {
         this.selectedOrderIds.set(new Set());
         this.loadOrders();
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 
   public getStatusLabel(state: OrderState): string {
-    switch(state) {
-      case OrderState.Planned: return 'Planeada';
-      case OrderState.Released: return 'Liberada';
-      case OrderState.InProgress: return 'En Curso';
-      case OrderState.Completed: return 'Completada';
-      case OrderState.Cancelled: return 'Cancelada';
-      default: return 'Desconocido';
+    switch (state) {
+      case OrderState.Planned:
+        return 'Planeada';
+      case OrderState.Released:
+        return 'Liberada';
+      case OrderState.InProgress:
+        return 'En Curso';
+      case OrderState.Completed:
+        return 'Completada';
+      case OrderState.Cancelled:
+        return 'Cancelada';
+      default:
+        return 'Desconocido';
     }
   }
 
   public getOpStatusClass(status: OperationStatus): string {
     const isDark = this.themeService.currentTheme() === 'dark';
-    switch(status) {
-      case OperationStatus.Pending: 
-        return isDark ? 'bg-slate-800 border-slate-700 text-slate-500' : 'bg-slate-100 border-slate-200 text-slate-400';
-      case OperationStatus.InProgress: 
+    switch (status) {
+      case OperationStatus.Pending:
+        return isDark
+          ? 'bg-slate-800 border-slate-700 text-slate-500'
+          : 'bg-slate-100 border-slate-200 text-slate-400';
+      case OperationStatus.InProgress:
         return 'bg-orion-cyan/10 border-orion-cyan text-orion-cyan animate-pulse';
-      case OperationStatus.Completed: 
+      case OperationStatus.Completed:
         return 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600';
-      case OperationStatus.Skipped: 
-        return isDark ? 'bg-slate-800 border-slate-700 text-slate-600 opacity-50' : 'bg-slate-50 border-slate-200 text-slate-300 opacity-50';
-      default: return '';
+      case OperationStatus.Skipped:
+        return isDark
+          ? 'bg-slate-800 border-slate-700 text-slate-600 opacity-50'
+          : 'bg-slate-50 border-slate-200 text-slate-300 opacity-50';
+      default:
+        return '';
     }
   }
 }

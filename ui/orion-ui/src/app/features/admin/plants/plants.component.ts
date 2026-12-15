@@ -1,4 +1,11 @@
-import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,7 +20,8 @@ import { HasRoleDirective } from '../../../shared/directives/has-role.directive'
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, HasRoleDirective],
   templateUrl: './plants.component.html',
-  styleUrl: './plants.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './plants.component.scss',
 })
 export class PlantManagementComponent implements OnInit, OnDestroy {
   private readonly plantService = inject(PlantService);
@@ -27,12 +35,16 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
   public isLoading = signal(false);
   public isSubmitting = signal(false);
   public isModalOpen = signal(false);
-  public createdPlantCredentials = signal<{ email: string; pass: string; plantName: string } | null>(null);
+  public createdPlantCredentials = signal<{
+    email: string;
+    pass: string;
+    plantName: string;
+  } | null>(null);
 
   public plantForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     identifier: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
-    initialFeatures: [[] as string[]]
+    initialFeatures: [[] as string[]],
   });
 
   public ngOnInit() {
@@ -46,7 +58,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
         this.plants.set(data);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 
@@ -55,7 +67,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
     { id: 'orders', label: 'Gestión de Órdenes' },
     { id: 'orders-dashboard', label: 'Dashboard Órdenes' },
     { id: 'hourly-production', label: 'Producción x Hora' },
-    { id: 'gap-dashboard', label: 'Análisis de Gaps' }
+    { id: 'gap-dashboard', label: 'Análisis de Gaps' },
   ];
 
   public openCreateModal() {
@@ -76,7 +88,7 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
   public toggleFeatureInForm(featureId: string) {
     const current = this.plantForm.value.initialFeatures || [];
     const updated = current.includes(featureId)
-      ? current.filter(id => id !== featureId)
+      ? current.filter((id) => id !== featureId)
       : [...current, featureId];
     this.plantForm.patchValue({ initialFeatures: updated });
   }
@@ -88,19 +100,22 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
     const request = {
       name: this.plantForm.value.name!,
       identifier: this.plantForm.value.identifier!,
-      features: this.plantForm.value.initialFeatures || []
+      features: this.plantForm.value.initialFeatures || [],
     };
 
     this.plantService.createPlant(request).subscribe({
       next: (response) => {
         this.loadPlants();
-        this.notificationService.success('Planta Creada', 'La nueva unidad operativa ha sido registrada.');
-        
+        this.notificationService.success(
+          'Planta Creada',
+          'La nueva unidad operativa ha sido registrada.',
+        );
+
         // Simular o capturar credenciales auto-generadas
         this.createdPlantCredentials.set({
           plantName: request.name,
           email: `admin@${request.identifier}.orion.com`,
-          pass: 'Orion2024!' // Password estándar inicial
+          pass: 'Orion2024!', // Password estándar inicial
         });
 
         this.closeCreateModal();
@@ -108,37 +123,42 @@ export class PlantManagementComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isSubmitting.set(false);
-      }
+      },
     });
   }
 
   public toggleModule(plantId: string, moduleId: string) {
-    const plant = this.plants().find(p => p.id === plantId);
+    const plant = this.plants().find((p) => p.id === plantId);
     if (!plant) return;
 
     const currentFeatures = plant.features ? [...plant.features] : [];
     const updatedFeatures = currentFeatures.includes(moduleId)
-      ? currentFeatures.filter(f => f !== moduleId)
+      ? currentFeatures.filter((f) => f !== moduleId)
       : [...currentFeatures, moduleId];
 
     // Optimistic Update
-    const updatedPlants = this.plants().map(p => 
-      p.id === plantId ? { ...p, features: updatedFeatures } : p
+    const updatedPlants = this.plants().map((p) =>
+      p.id === plantId ? { ...p, features: updatedFeatures } : p,
     );
     this.plants.set(updatedPlants);
 
     // Persist
-    this.plantService.updatePlant(plantId, {
-      name: plant.name,
-      isActive: plant.isActive,
-      features: updatedFeatures
-    }).subscribe({
-      next: () => {
-        this.notificationService.success('Módulos Actualizados', 'Las capacidades de la planta han sido modificadas.');
-      },
-      error: () => {
-        this.loadPlants(); // Rollback
-      }
-    });
+    this.plantService
+      .updatePlant(plantId, {
+        name: plant.name,
+        isActive: plant.isActive,
+        features: updatedFeatures,
+      })
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            'Módulos Actualizados',
+            'Las capacidades de la planta han sido modificadas.',
+          );
+        },
+        error: () => {
+          this.loadPlants(); // Rollback
+        },
+      });
   }
 }
